@@ -1,0 +1,87 @@
+import { buildRecipeNodePayload, buildMinerNodePayload, buildLogisticNodePayload } from './nodePayloads';
+
+const round = (n) => (n == null ? null : Math.round(n * 100) / 100);
+
+export function serializeGraphForShare(graphData) {
+    const nodes = graphData.nodes.map(node => {
+        const base = {
+            id: node.id,
+            x: round(node.x),
+            y: round(node.y),
+            fx: round(node.fx),
+            fy: round(node.fy),
+            overclock: node.overclock,
+            instanceId: node.instance ? node.instance.id : null,
+        };
+
+        if (node.data && node.data.node) {
+            return { ...base, kind: 'miner', springId: node.data.recipe.id, purity: node.data.purity };
+        }
+        if (node.machine && node.machine.name === 'Logistic') {
+            return { ...base, kind: 'logistic', nodeId: node.data.recipe.id };
+        }
+        if (node.data && node.data.recipe) {
+            return { ...base, kind: 'recipe', recipeId: node.data.recipe.id };
+        }
+
+        return { ...base, kind: 'raw', raw: node };
+    });
+
+    const links = graphData.links.map(link => ({
+        sourceId: link.source.id,
+        targetId: link.target.id,
+        instanceId: link.instance ? link.instance.id : null,
+    }));
+
+    return { nodes, links };
+}
+
+export function deserializeGraphFromShare(compact, tables) {
+    const nodeById = new Map();
+
+    const nodes = compact.nodes.map(entry => {
+        let node;
+        if (entry.kind === 'miner') {
+            const spring = tables.spring.find(s => s.id === entry.springId);
+            node = buildMinerNodePayload(spring, entry.purity, tables);
+        } else if (entry.kind === 'logistic') {
+            const machineNode = tables.machine_node.find(n => n.id === entry.nodeId);
+            node = buildLogisticNodePayload(machineNode, tables);
+        } else if (entry.kind === 'recipe') {
+            const recipe = tables.recipe.find(r => r.id === entry.recipeId);
+            node = buildRecipeNodePayload(recipe, tables);
+        } else {
+            node = entry.raw;
+        }
+
+        node.id = entry.id;
+        node.x = entry.x;
+        node.y = entry.y;
+        node.fx = entry.fx;
+        node.fy = entry.fy;
+        node.overclock = entry.overclock;
+
+        if (entry.instanceId != null && node.upgradeTypes) {
+            node.instance = node.upgradeTypes.find(u => u.id === entry.instanceId) || node.instance;
+        }
+
+        nodeById.set(node.id, node);
+        return node;
+    });
+
+    const pathTypes = tables.path_type.slice().sort((a, b) => a.rank - b.rank).filter(p => p.rank >= 0);
+    const defaultPathType = pathTypes[0];
+
+    const links = compact.links.map(entry => {
+        const found = entry.instanceId != null ? pathTypes.find(p => p.id === entry.instanceId) : null;
+        const instance = found || defaultPathType;
+        return {
+            source: nodeById.get(entry.sourceId),
+            target: nodeById.get(entry.targetId),
+            instance,
+            upgradeTypes: pathTypes,
+        };
+    });
+
+    return { nodes, links };
+}

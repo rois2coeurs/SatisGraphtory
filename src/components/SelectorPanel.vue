@@ -1,0 +1,467 @@
+<script setup>
+/* eslint-disable vue/no-mutating-props */
+import { computed, ref, watch } from 'vue';
+import * as d3 from 'd3';
+import { updateNodeTierExternal, wheelZoomCalculation } from '../graph/nodeActions';
+
+const props = defineProps({
+    selected: { type: Object, required: true },
+    items: { type: Array, required: true },
+    overclock: { type: Number, required: true },
+    engine: { type: Object, required: true },
+});
+
+const bump = ref(0);
+const forceUpdate = () => { bump.value += 1; };
+
+const sortedItems = computed(() => {
+    const list = props.items.filter(item => !item.hidden).slice();
+    list.sort((a, b) => a.name.localeCompare(b.name));
+    return list;
+});
+
+const sliderValue = ref(100);
+const quantity = ref(0);
+const time = ref(1);
+const selectedSource = ref([]);
+
+watch(() => props.selected, (selected) => {
+    sliderValue.value = selected.overclock ?? 100;
+    quantity.value = selected.quantityPerInfinite || 0;
+    time.value = selected.timePerInfinite || 1;
+    selectedSource.value = selected.allowedOut ? [...selected.allowedOut] : [];
+    forceUpdate();
+}, { immediate: true });
+
+function debounce(fn, wait) {
+    let timeout;
+    return (...args) => {
+        clearTimeout(timeout);
+        timeout = setTimeout(() => fn(...args), wait);
+    };
+}
+
+const debouncedUpdateGraph = debounce(() => props.engine.updateGraphHelper(), 200);
+
+function update() {
+    const selected = props.selected;
+    if (selected.machine) {
+        const el = d3.select('#node-level-accessor-' + selected.id);
+        updateNodeTierExternal(el);
+
+        selected.overclock = sliderValue.value;
+        const el2 = d3.select('#node-overclock-accessor-' + selected.id);
+        wheelZoomCalculation.call(null, selected, sliderValue.value, el2);
+    } else {
+        const el = d3.select('#path-parent' + selected.source.id + '-' + selected.target.id);
+        updateNodeTierExternal(el);
+    }
+}
+
+const debouncedUpdate = debounce(update, 200);
+
+const hasUpgradeTypes = computed(() => {
+    bump.value;
+    return props.selected.upgradeTypes.length > 1;
+});
+
+const instanceName = computed(() => {
+    bump.value;
+    return props.selected.instance ? props.selected.instance.name : '';
+});
+
+function upgrade() {
+    const selected = props.selected;
+    let index = selected.upgradeTypes.indexOf(selected.instance);
+    if (index + 1 >= selected.upgradeTypes.length) return;
+    selected.instance = selected.upgradeTypes[index + 1];
+    update();
+    forceUpdate();
+}
+
+function downgrade() {
+    const selected = props.selected;
+    const index = selected.upgradeTypes.indexOf(selected.instance) - 1;
+    if (index < 0) return;
+    selected.instance = selected.upgradeTypes[index];
+    update();
+    forceUpdate();
+}
+
+function onOverclockChange() {
+    debouncedUpdate();
+}
+
+const shouldShowOverclock = computed(() => {
+    bump.value;
+    const selected = props.selected;
+    return props.overclock !== -1 && selected.machine && selected.machine.name !== 'Container' && selected.machine.name !== 'Logistic';
+});
+
+const recipeInfo = computed(() => {
+    bump.value;
+    const selected = props.selected;
+    if (!shouldShowOverclock.value || !selected.data) return null;
+
+    if (selected.data.node) {
+        const purity = (selected.data.recipe.purities || []).find(p => p.name === selected.data.purity);
+        if (!purity) return null;
+        return {
+            time: 60,
+            output: { item: selected.data.recipe.item, quantityPerCycle: purity.quantity },
+            inputs: [],
+        };
+    }
+
+    const recipe = selected.data.recipe;
+    if (!recipe || recipe.quantity == null || !recipe.time) return null;
+    return {
+        time: recipe.time,
+        output: { item: recipe.item, quantityPerCycle: recipe.quantity },
+        inputs: (recipe.inputs || []).map(inp => ({ item: inp.item, quantityPerCycle: inp.quantity })),
+    };
+});
+
+function baseRatePerMinute(quantityPerCycle, cycleTime) {
+    const speed = (props.selected.instance && props.selected.instance.speed) || 100;
+    return (quantityPerCycle / cycleTime) * 60 * (speed / 100);
+}
+
+function rateAtCurrentOverclock(quantityPerCycle, cycleTime) {
+    return baseRatePerMinute(quantityPerCycle, cycleTime) * (sliderValue.value / 100);
+}
+
+function round2(n) {
+    return Math.round(n * 100) / 100;
+}
+
+function setOverclockFromRate(quantityPerCycle, cycleTime, desiredRate) {
+    const base = baseRatePerMinute(quantityPerCycle, cycleTime);
+    if (!base) return;
+    sliderValue.value = round2(Math.min(250, Math.max(0, (desiredRate / base) * 100)));
+    debouncedUpdate();
+}
+
+const outputRate = computed(() => {
+    const info = recipeInfo.value;
+    return info ? round2(rateAtCurrentOverclock(info.output.quantityPerCycle, info.time)) : 0;
+});
+
+function handleOutputRateChange(value) {
+    const info = recipeInfo.value;
+    if (!info) return;
+    setOverclockFromRate(info.output.quantityPerCycle, info.time, Number(value) || 0);
+}
+
+const inputRates = computed(() => {
+    const info = recipeInfo.value;
+    if (!info) return [];
+    return info.inputs.map(inp => ({
+        item: inp.item,
+        quantityPerCycle: inp.quantityPerCycle,
+        rate: round2(rateAtCurrentOverclock(inp.quantityPerCycle, info.time)),
+    }));
+});
+
+function handleInputRateChange(inputRow, value) {
+    const info = recipeInfo.value;
+    if (!info) return;
+    setOverclockFromRate(inputRow.quantityPerCycle, info.time, Number(value) || 0);
+}
+
+const infiniteSourceEligible = computed(() => {
+    bump.value;
+    const selected = props.selected;
+    return (selected.machine && selected.machine.name === 'Container' && selected.open_in_slots === 1)
+        || (selected.infiniteSource && selected.open_in_slots === 0);
+});
+
+const hasInfiniteSource = computed(() => {
+    bump.value;
+    return !!(props.selected.machine && props.selected.infiniteSource);
+});
+
+const shouldShowAnything = computed(() => (
+    infiniteSourceEligible.value || hasUpgradeTypes.value || shouldShowOverclock.value || hasInfiniteSource.value
+));
+
+function updateContained() {
+    const selected = props.selected;
+    selected.containedItems = (selected.allowedOut || []).map(id => props.items.find(item => item.id === id));
+}
+
+function handleInfiniteSourceToggle(value) {
+    const selected = props.selected;
+    if (value) {
+        selected.open_in_slots = 0;
+        selected.allowedInClobbered = selected.allowedIn;
+        selected.allowedIn = [];
+        selected.infiniteSource = true;
+        updateContained();
+    } else {
+        selected.open_in_slots = 1;
+        delete selected.infiniteSource;
+        delete selected.quantityPerInfinite;
+        delete selected.timePerInfinite;
+        selected.allowedIn = selected.allowedInClobbered;
+    }
+    forceUpdate();
+    debouncedUpdateGraph();
+}
+
+function handleSourceChange(value) {
+    props.selected.allowedOut = value;
+    updateContained();
+    debouncedUpdateGraph();
+}
+
+function handleQuantityChange(value) {
+    props.selected.quantityPerInfinite = parseInt(value, 10) || 0;
+    debouncedUpdateGraph();
+}
+
+function handleTimeChange(value) {
+    props.selected.timePerInfinite = parseInt(value, 10) || 1;
+    debouncedUpdateGraph();
+}
+</script>
+
+<template>
+    <v-card
+        v-if="shouldShowAnything"
+        class="selector-panel"
+        elevation="8"
+    >
+        <div
+            v-if="hasUpgradeTypes || shouldShowOverclock"
+            class="selector-header"
+        >
+            <div
+                v-if="hasUpgradeTypes"
+                class="d-flex align-center"
+            >
+                <v-btn
+                    icon
+                    size="small"
+                    color="secondary"
+                    variant="text"
+                    @click="downgrade"
+                >
+                    <v-icon>mdi-chevron-down</v-icon>
+                </v-btn>
+                <span class="font-weight-medium">{{ instanceName }}</span>
+                <v-btn
+                    icon
+                    size="small"
+                    color="primary"
+                    variant="text"
+                    @click="upgrade"
+                >
+                    <v-icon>mdi-chevron-up</v-icon>
+                </v-btn>
+            </div>
+            <div
+                v-else
+                class="font-weight-medium"
+            >
+                {{ instanceName }}
+            </div>
+        </div>
+
+        <v-card-text>
+            <template v-if="shouldShowOverclock">
+                <div class="d-flex align-center ga-3 mb-1">
+                    <v-icon color="secondary">
+                        mdi-speedometer
+                    </v-icon>
+                    <v-slider
+                        v-model="sliderValue"
+                        :min="0"
+                        :max="250"
+                        :step="1"
+                        thumb-label
+                        hide-details
+                        class="flex-grow-1"
+                        @update:model-value="onOverclockChange"
+                    />
+                    <v-text-field
+                        v-model.number="sliderValue"
+                        type="number"
+                        suffix="%"
+                        density="compact"
+                        hide-details
+                        style="max-width: 90px"
+                        @update:model-value="onOverclockChange"
+                    />
+                </div>
+
+                <div
+                    v-if="recipeInfo"
+                    class="throughput-section"
+                >
+                    <div class="text-overline text-medium-emphasis">
+                        Throughput
+                    </div>
+
+                    <div class="throughput-row output-row">
+                        <v-avatar
+                            size="24"
+                            rounded="0"
+                        >
+                            <v-img
+                                :src="recipeInfo.output.item.icon"
+                                :alt="recipeInfo.output.item.name"
+                            />
+                        </v-avatar>
+                        <span class="throughput-name">{{ recipeInfo.output.item.name }}</span>
+                        <v-icon
+                            size="small"
+                            color="success"
+                        >
+                            mdi-arrow-right-bold
+                        </v-icon>
+                        <v-text-field
+                            :model-value="outputRate"
+                            type="number"
+                            suffix="/min"
+                            density="compact"
+                            hide-details
+                            class="throughput-field"
+                            @update:model-value="handleOutputRateChange"
+                        />
+                    </div>
+
+                    <div
+                        v-for="row in inputRates"
+                        :key="row.item.id"
+                        class="throughput-row"
+                    >
+                        <v-avatar
+                            size="24"
+                            rounded="0"
+                        >
+                            <v-img
+                                :src="row.item.icon"
+                                :alt="row.item.name"
+                            />
+                        </v-avatar>
+                        <span class="throughput-name">{{ row.item.name }}</span>
+                        <v-icon
+                            size="small"
+                            color="grey"
+                        >
+                            mdi-arrow-left-bold
+                        </v-icon>
+                        <v-text-field
+                            :model-value="row.rate"
+                            type="number"
+                            suffix="/min"
+                            density="compact"
+                            hide-details
+                            class="throughput-field"
+                            @update:model-value="value => handleInputRateChange(row, value)"
+                        />
+                    </div>
+
+                    <div class="text-caption text-medium-emphasis mt-1">
+                        Overclock and every rate above are linked - changing one recalculates the rest.
+                    </div>
+                </div>
+            </template>
+
+            <v-checkbox
+                v-if="infiniteSourceEligible"
+                :model-value="!!selected.infiniteSource"
+                label="Use as Infinite Source"
+                density="compact"
+                hide-details
+                class="mt-2"
+                @update:model-value="handleInfiniteSourceToggle"
+            />
+
+            <div v-if="hasInfiniteSource">
+                <v-select
+                    v-model="selectedSource"
+                    :items="sortedItems"
+                    item-title="name"
+                    item-value="id"
+                    label="Contents"
+                    multiple
+                    chips
+                    density="compact"
+                    @update:model-value="handleSourceChange"
+                />
+                <div class="d-flex align-center ga-2">
+                    <v-text-field
+                        v-model.number="quantity"
+                        type="number"
+                        label="Quantity (each)"
+                        density="compact"
+                        style="max-width: 140px"
+                        @update:model-value="handleQuantityChange"
+                    />
+                    <span>every</span>
+                    <v-text-field
+                        v-model.number="time"
+                        type="number"
+                        label="Seconds"
+                        density="compact"
+                        style="max-width: 100px"
+                        @update:model-value="handleTimeChange"
+                    />
+                </div>
+            </div>
+        </v-card-text>
+    </v-card>
+</template>
+
+<style scoped>
+.selector-panel {
+  position: absolute;
+  left: 280px;
+  bottom: 20px;
+  min-width: 320px;
+  max-width: 420px;
+  z-index: 1200;
+}
+
+.selector-header {
+  padding: 10px 16px;
+  background: rgba(var(--v-theme-secondary), 0.12);
+  border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+}
+
+.throughput-section {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px dashed rgba(var(--v-border-color), var(--v-border-opacity));
+}
+
+.throughput-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.throughput-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 0.85em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.throughput-field {
+  flex: 0 0 130px;
+}
+
+.throughput-field :deep(input) {
+  text-align: right;
+}
+
+.output-row .throughput-name {
+  font-weight: 600;
+}
+</style>

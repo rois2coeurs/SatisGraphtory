@@ -1,0 +1,254 @@
+import { reactive } from "vue";
+import * as d3 from "d3";
+import { parse, stringify } from "flatted/esm";
+import pako from "pako";
+import Base64 from "Base64";
+
+import { svgKeyDown, svgKeyUp } from "./keyboardEvents";
+import {
+    analyzeGraph,
+    deselect_path_and_nodes,
+    initSimulation,
+    updateGraph,
+    zoom_actions,
+} from "./graphActions";
+import { appendMarkerAttributes } from "./markerActions";
+import { add_node, updateAllOverclockCalculations } from "./nodeActions";
+import { saveHash } from "./util";
+import {
+    serializeGraphForShare,
+    deserializeGraphFromShare,
+} from "./shareSerialization";
+
+export const inflateGraphData = (data) =>
+    parse(pako.inflate(Base64.atob(data), { to: "string" }));
+
+export function createGraphEngine(parentAccessor) {
+    const t = {
+        state: reactive({ snapToGrid: true }),
+        props: { parentAccessor },
+    };
+
+    t.setState = (patch) => Object.assign(t.state, patch);
+
+    t.addNode = (nodeData) => {
+        add_node(nodeData, t);
+    };
+
+    t.resetCamera = () => {
+        t.inputSvg
+            .transition()
+            .duration(750)
+            .call(t.zoom_handler.transform, d3.zoomIdentity);
+        t.updateGraphHelper();
+    };
+
+    t.jiggle = () => {
+        t.graphData.nodes.forEach((node) => {
+            node.x = 0;
+            node.y = 0;
+        });
+        t.updateGraphHelper();
+    };
+
+    t.fixNodes = () => {
+        t.graphData.nodes.forEach((node) => {
+            node.fx = node.x;
+            node.fy = node.y;
+        });
+        t.updateGraphHelper();
+    };
+
+    t.unfixNodes = () => {
+        t.graphData.nodes.forEach((node) => {
+            node.fx = null;
+            node.fy = null;
+            node.vx = 0;
+            node.vy = 0;
+        });
+        t.updateGraphHelper();
+    };
+
+    t.createGraph = (inputSvg, nodes = [], links = []) => {
+        t.graphData = { nodes, links };
+
+        t.id = Math.max(...t.graphData.nodes.map((elem) => elem.id)) + 1;
+        if (t.id === Number.NEGATIVE_INFINITY) {
+            t.id = 0;
+        }
+        t.inputSvg = inputSvg;
+
+        t.svgGroup = inputSvg
+            .append("g")
+            .attr("class", "objects")
+            .attr("id", "svgGroup");
+
+        const graphObjects = t.svgGroup;
+
+        inputSvg.on("click", function () {
+            deselect_path_and_nodes.call(this, t);
+        });
+
+        d3.select(window)
+            .on("keydown", function (d) {
+                svgKeyDown.call(this, d, t);
+            })
+            .on("keyup", function (d) {
+                svgKeyUp.call(this, d, t);
+            });
+
+        t.zoom_handler = d3
+            .zoom()
+            .on("zoom", () => zoom_actions(graphObjects))
+            .scaleExtent([0.1, 6]);
+        t.zoom_handler(inputSvg);
+        inputSvg.on("dblclick.zoom", null);
+
+        const defs = graphObjects.append("defs");
+        appendMarkerAttributes(
+            defs
+                .append("svg:marker")
+                .attr("id", "default-path-arrow")
+                .attr("refX", 35),
+        );
+
+        appendMarkerAttributes(
+            defs
+                .append("svg:marker")
+                .attr("id", "highlight-path-arrow-orange")
+                .attr("fill", "orange")
+                .attr("refX", 24),
+        );
+
+        appendMarkerAttributes(
+            defs
+                .append("svg:marker")
+                .attr("id", "dragged-end-arrow")
+                .attr("refX", 7),
+        );
+
+        const filter = defs
+            .append("filter")
+            .attr("id", "drop-shadow")
+            .attr("height", "130%")
+            .attr("width", "130%")
+            .attr("filterUnits", "userSpaceOnUse");
+
+        filter
+            .append("feGaussianBlur")
+            .attr("in", "SourceAlpha")
+            .attr("stdDeviation", 5)
+            .attr("result", "blur");
+
+        filter
+            .append("feOffset")
+            .attr("in", "blur")
+            .attr("result", "offsetBlur");
+
+        filter
+            .append("feFlood")
+            .attr("in", "offsetBlur")
+            .attr("flood-color", "white")
+            .attr("flood-opacity", "1")
+            .attr("result", "offsetColor");
+
+        filter
+            .append("feComposite")
+            .attr("in", "offsetColor")
+            .attr("in2", "offsetBlur")
+            .attr("operator", "in")
+            .attr("result", "offsetBlur");
+
+        const feMerge = filter.append("feMerge");
+        feMerge.append("feMergeNode").attr("in", "offsetBlur");
+        feMerge.append("feMergeNode").attr("in", "SourceGraphic");
+
+        t.dragLine = graphObjects
+            .append("g")
+            .append("svg:path")
+            .attr("class", "link dragline line-object hidden")
+            .attr("d", "M0,0L0,0")
+            .attr("stroke", () => d3.color("#000000"))
+            .style("marker-end", "url(#dragged-end-arrow)");
+
+        const graphLinksGroup = graphObjects
+            .append("g")
+            .attr("class", "links-g-group");
+
+        const graphNodesGroup = graphObjects
+            .append("g")
+            .attr("class", "nodes-g-group");
+
+        const simulation = initSimulation();
+
+        t.graphNodesGroup = graphNodesGroup;
+        t.graphLinksGroup = graphLinksGroup;
+        t.simulation = simulation;
+        t.updateGraphHelper();
+    };
+
+    t.updateGraphHelper = () => {
+        updateGraph.call(t, t.simulation, t.graphNodesGroup, t.graphLinksGroup);
+    };
+
+    t.clearGraphDataRaw = () => {
+        const parent = d3.select(d3.select("#mainRender").node().parentElement);
+        d3.select("#mainRender").selectAll("*").remove();
+        d3.select("#mainRender").remove();
+
+        return parent.append("svg").attr("id", "mainRender");
+    };
+
+    t.clearGraphData = () => {
+        deselect_path_and_nodes.call(t, t);
+        const svg = t.clearGraphDataRaw();
+        t.createGraph(svg);
+    };
+
+    t.loadGraphData = (data) => {
+        const svg = t.clearGraphDataRaw();
+        const version = data.satisgraphtory && data.satisgraphtory.version;
+        if (version >= 0.02) {
+            const tables = t.props.parentAccessor.state.recipe;
+            const { nodes, links } = deserializeGraphFromShare(
+                data.graphData,
+                tables,
+            );
+            t.createGraph(svg, nodes, links);
+        } else {
+            t.createGraph(svg, data.graphData.nodes, data.graphData.links);
+        }
+    };
+
+    t.compressGraphData = () => {
+        const compressedData = {
+            satisgraphtory: { version: 0.02 },
+            graphData: serializeGraphForShare(t.graphData),
+            playerData: {},
+            secret: {},
+        };
+        return Base64.btoa(
+            pako.deflate(stringify(compressedData), { to: "string" }),
+        );
+    };
+
+    t.uploadDataWithResponse = () => saveHash({ data: t.compressGraphData() });
+
+    t.analyze = () => {
+        analyzeGraph.call(t);
+        t.updateGraphHelper();
+    };
+
+    t.optimize = () => {
+        analyzeGraph.call(t, true);
+        updateAllOverclockCalculations();
+        t.updateGraphHelper();
+    };
+
+    t.mount = () => {
+        t.loadGraphData(t.props.parentAccessor.state.coreGraphData);
+        t.analyze();
+    };
+
+    return t;
+}
