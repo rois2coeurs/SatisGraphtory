@@ -5,6 +5,7 @@ import TinyQueue from "./TinyQueue";
 import { strongly_connected_components_standalone } from "./algorithms";
 import { spliceUtil } from "./util";
 import { updateNodeTierExternal } from "./nodeActions";
+import { isFluidItemId } from "./fluidItems";
 
 export const recalculateStorageContainers = function () {
     const nodeUnion = new Set(Object.keys(this.nodeIn));
@@ -302,11 +303,49 @@ export const addPath = function (passedThis, source, target) {
         targetSlotsUsed,
     );
 
-    const path_type = passedThis.props.parentAccessor.state.path_type.path_type;
-    path_type.sort((path1, path2) => path1.rank - path2.rank);
-    const upgrades = path_type.filter((path) => path.rank >= 0);
+    const allPathTypes = passedThis.props.parentAccessor.state.path_type.path_type;
+    const itemsTable = passedThis.props.parentAccessor.state.recipe.item;
 
-    // TODO: Set the correct instance by default
+    const isLogisticOrContainer = (node) =>
+        node.machine.name === "Container" || node.machine.name === "Logistic";
+
+    // Prefer an already-known transport type on either endpoint - a
+    // splitter/merger/container that's already carrying pipes (or belts)
+    // has empty allowedIn/allowedOut until the first edge actually
+    // connects it, so its item lists alone can't tell us what it carries.
+    let transportType = source.transportType || target.transportType || null;
+    if (!transportType) {
+        const hasOverlap =
+            (source.allowedOut || []).length && (target.allowedIn || []).length;
+        const candidateItemIds = hasOverlap
+            ? (source.allowedOut || []).filter((itemId) =>
+                  (target.allowedIn || []).includes(itemId),
+              )
+            : [...(source.allowedOut || []), ...(target.allowedIn || [])];
+        transportType = candidateItemIds.some((itemId) =>
+            isFluidItemId(itemId, itemsTable),
+        )
+            ? "pipe"
+            : "belt";
+    }
+
+    // a splitter/merger/container already committed to one transport
+    // family (belt or pipe) can't also carry the other
+    if (
+        (isLogisticOrContainer(source) &&
+            source.transportType &&
+            source.transportType !== transportType) ||
+        (isLogisticOrContainer(target) &&
+            target.transportType &&
+            target.transportType !== transportType)
+    ) {
+        return;
+    }
+
+    const upgrades = allPathTypes
+        .filter((path) => path.rank >= 0 && path.transport_type === transportType)
+        .sort((path1, path2) => path1.rank - path2.rank);
+
     const instance = upgrades[0];
 
     const newEdge = {
@@ -314,6 +353,15 @@ export const addPath = function (passedThis, source, target) {
         target: target,
         instance,
         upgradeTypes: upgrades,
+    };
+
+    const commitTransportType = () => {
+        if (isLogisticOrContainer(source) && !source.transportType) {
+            source.transportType = transportType;
+        }
+        if (isLogisticOrContainer(target) && !target.transportType) {
+            target.transportType = transportType;
+        }
     };
 
     if (
@@ -362,6 +410,7 @@ export const addPath = function (passedThis, source, target) {
 
         if (filterResult.length === 0) {
             passedThis.graphData.links.push(newEdge);
+            commitTransportType();
         }
         passedThis.updateGraphHelper();
     } else {
@@ -413,6 +462,7 @@ export const addPath = function (passedThis, source, target) {
 
         if (filterResult.length === 0) {
             passedThis.graphData.links.push(newEdge);
+            commitTransportType();
         }
         passedThis.updateGraphHelper();
     }
@@ -488,6 +538,20 @@ export const removePath = function (d, t) {
         d.source.allowedIn = [];
         d.source.allowedOut = [];
     }
+
+    // a splitter/merger/container that's now fully disconnected is free to
+    // carry a different transport type (belt or pipe) next time it's used
+    [d.source, d.target].forEach((node) => {
+        if (node.machine.name !== "Container" && node.machine.name !== "Logistic") {
+            return;
+        }
+        const stillConnected =
+            (t.nodeIn[node.id] || []).length > 0 ||
+            (t.nodeOut[node.id] || []).length > 0;
+        if (!stillConnected) {
+            delete node.transportType;
+        }
+    });
 };
 
 export const calculatePathTooltipPosition = function (link_label, d3) {

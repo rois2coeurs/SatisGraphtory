@@ -1205,6 +1205,15 @@ export const updateGraph = function (
     // merge
     graphNodesData = graphNodesEnter.merge(graphNodesData);
 
+    // tint splitters/mergers/containers that have committed to carrying
+    // fluid, so it's visually obvious they're pipe-only
+    graphNodesData
+        .select("." + constants.graphNodeClass)
+        .classed(
+            constants.fluidLogisticNodeClass,
+            (d) => d.transportType === "pipe",
+        );
+
     // links
     let graphLinksData = graphLinksGroup
         .selectAll("." + "link-data-class")
@@ -1245,8 +1254,18 @@ export const updateGraph = function (
     linkFullObject
         .append("path")
         .classed(constants.lineObjectClass, true)
-        .attr("stroke", () => d3.color("#000000"))
-        .attr("marker-end", "url(#default-path-arrow)");
+        .attr("stroke", (d) =>
+            d3.color(
+                d.instance.transport_type === "pipe"
+                    ? constants.pipeColor
+                    : constants.beltColor,
+            ),
+        )
+        .attr("marker-end", (d) =>
+            d.instance.transport_type === "pipe"
+                ? "url(#pipe-path-arrow)"
+                : "url(#default-path-arrow)",
+        );
 
     insertEdgeLabel.call(this, linkFullObject);
 

@@ -15,6 +15,7 @@ import {
 import { appendMarkerAttributes } from "./markerActions";
 import { add_node, updateAllOverclockCalculations } from "./nodeActions";
 import { saveHash } from "./util";
+import constants from "./constants";
 import {
     serializeGraphForShare,
     deserializeGraphFromShare,
@@ -118,6 +119,14 @@ export function createGraphEngine(parentAccessor) {
                 .attr("id", "highlight-path-arrow-orange")
                 .attr("fill", "orange")
                 .attr("refX", 24),
+        );
+
+        appendMarkerAttributes(
+            defs
+                .append("svg:marker")
+                .attr("id", "pipe-path-arrow")
+                .attr("fill", constants.pipeColor)
+                .attr("refX", 35),
         );
 
         appendMarkerAttributes(

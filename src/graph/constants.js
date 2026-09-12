@@ -34,6 +34,10 @@ const constants = {
     DELETE_KEY: 46,
     ENTER_KEY: 13,
     nodeRadius: 50,
+
+    fluidLogisticNodeClass: "fluid-logistic-node",
+    pipeColor: "#039be5",
+    beltColor: "#000000",
 };
 
 export default constants;
