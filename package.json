@@ -1,6 +1,6 @@
 {
   "name": "satisgraphtory-vue",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Vue 3 rewrite of Satisgraphtory, ported from recovered-source (the React/MUI reconstruction of the original app). Data layer and static assets are shared; UI and state management are rebuilt for Vue.",
   "type": "module",

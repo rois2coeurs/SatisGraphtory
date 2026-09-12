@@ -33,36 +33,103 @@ export const add_node = (d, t) => {
     t.updateGraphHelper();
 };
 
-export const delete_node = function (d, t) {
-    // unselect currently selected node
-    const selectedNode = t.state.selectedNode;
-    remove_select_from_nodes(t);
+export const delete_node = function (node, t) {
+    if (t.state.selectedNode === node) {
+        remove_select_from_nodes(t);
+    }
 
     const toSplice = t.graphData.links.filter(function (l) {
-        return (
-            l.source.id === selectedNode.id || l.target.id === selectedNode.id
-        );
+        return l.source.id === node.id || l.target.id === node.id;
     });
 
     toSplice.map(function (l) {
         removePath(l, t);
     });
-    spliceUtil(t.graphData.nodes, selectedNode);
+    spliceUtil(t.graphData.nodes, node);
 };
 
-export const node_clicked = function (d, t) {
+export const duplicate_node = (original, t) => {
+    const clone = {
+        id: t.id++,
+        x: (original.x || 0) + 80,
+        y: (original.y || 0) + 80,
+        fx: (original.fx ?? original.x ?? 0) + 80,
+        fy: (original.fy ?? original.y ?? 0) + 80,
+        data: original.data,
+        machine: original.machine,
+        instance: original.instance,
+        upgradeTypes: original.upgradeTypes,
+        allowedIn: (original.allowedIn || []).slice(),
+        allowedOut: (original.allowedOut || []).slice(),
+        overclock: original.overclock,
+    };
+
+    if (original.infiniteSource) {
+        clone.infiniteSource = true;
+        clone.quantityPerInfinite = original.quantityPerInfinite;
+        clone.timePerInfinite = original.timePerInfinite;
+        clone.allowedInClobbered = (original.allowedInClobbered || []).slice();
+    }
+
+    t.graphData.nodes.push(clone);
+    t.updateGraphHelper();
+    return clone;
+};
+
+export const can_upgrade_tier = (node) =>
+    !!node.upgradeTypes &&
+    node.upgradeTypes.indexOf(node.instance) + 1 < node.upgradeTypes.length;
+
+export const can_downgrade_tier = (node) =>
+    !!node.upgradeTypes && node.upgradeTypes.indexOf(node.instance) > 0;
+
+export const upgrade_node_tier = (node) => {
+    if (!can_upgrade_tier(node)) return false;
+    const index = node.upgradeTypes.indexOf(node.instance);
+    node.instance = node.upgradeTypes[index + 1];
+    return true;
+};
+
+export const downgrade_node_tier = (node) => {
+    if (!can_downgrade_tier(node)) return false;
+    const index = node.upgradeTypes.indexOf(node.instance) - 1;
+    node.instance = node.upgradeTypes[index];
+    return true;
+};
+
+export const select_node = function (node, t) {
     // unselect currently selected node
     const previouslySelected = t.state.selectedNode;
     remove_select_from_nodes(t);
-    if (previouslySelected !== d) {
+    if (previouslySelected !== node) {
         deselect_path_and_nodes(t);
-        t.setState({ selectedNode: d });
+        t.setState({ selectedNode: node });
 
-        d3.select(this)
+        // node ids are bare integers, so "#" + id is an invalid CSS id
+        // selector when it starts with a digit; match on the attribute instead.
+        d3.select('[id="' + node.id + '"]')
             .classed(constants.graphNodeHoverClass, true)
             .classed(constants.graphNodeGrabbedClass, false)
             .classed(constants.selectedNodeClass, true);
     }
+};
+
+export const node_clicked = function (d, t) {
+    select_node(d, t);
+};
+
+export const open_context_menu = function (node, t) {
+    t.setState({
+        contextMenu: {
+            node,
+            x: d3.event.clientX,
+            y: d3.event.clientY,
+        },
+    });
+};
+
+export const close_context_menu = function (t) {
+    t.setState({ contextMenu: null });
 };
 
 export const remove_select_from_nodes = function (graphSvg) {

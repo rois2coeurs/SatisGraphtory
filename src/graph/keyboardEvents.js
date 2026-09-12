@@ -26,7 +26,7 @@ export const svgKeyDown = function (d, t) {
                 t.setState({ selectedPath: null });
                 t.updateGraphHelper();
             } else if (t.state.selectedNode) {
-                delete_node.call(this, d, t);
+                delete_node.call(this, t.state.selectedNode, t);
                 t.setState({ selectedNode: null });
                 t.updateGraphHelper();
             }

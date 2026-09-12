@@ -2,7 +2,7 @@
 /* eslint-disable vue/no-mutating-props */
 import { computed, ref, watch } from 'vue';
 import * as d3 from 'd3';
-import { updateNodeTierExternal, wheelZoomCalculation } from '../graph/nodeActions';
+import { downgrade_node_tier, updateNodeTierExternal, upgrade_node_tier, wheelZoomCalculation } from '../graph/nodeActions';
 
 const props = defineProps({
     selected: { type: Object, required: true },
@@ -71,19 +71,13 @@ const instanceName = computed(() => {
 });
 
 function upgrade() {
-    const selected = props.selected;
-    let index = selected.upgradeTypes.indexOf(selected.instance);
-    if (index + 1 >= selected.upgradeTypes.length) return;
-    selected.instance = selected.upgradeTypes[index + 1];
+    if (!upgrade_node_tier(props.selected)) return;
     update();
     forceUpdate();
 }
 
 function downgrade() {
-    const selected = props.selected;
-    const index = selected.upgradeTypes.indexOf(selected.instance) - 1;
-    if (index < 0) return;
-    selected.instance = selected.upgradeTypes[index];
+    if (!downgrade_node_tier(props.selected)) return;
     update();
     forceUpdate();
 }

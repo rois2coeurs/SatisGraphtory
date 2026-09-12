@@ -12,6 +12,7 @@ import {
     node_mouse_out,
     node_mouse_over,
     node_mouse_up,
+    open_context_menu,
     remove_select_from_nodes,
     wheelZoomCalculation,
 } from "./nodeActions";
@@ -1145,12 +1146,11 @@ export const updateGraph = function (
         .append("g")
         .classed("node-data-class", true)
         .attr("id", (d) => d.id || null)
-        // .on('contextmenu', (d, i)  => {
-        //   t.remove(d);
-        //   d3.event.preventDefault();
-        // })
-        // .on('mouseover', d => console.log(`d.id: ${d.id}`))
-        // .on('click', d => t.handleNodeClicked(d))
+        .on("contextmenu", function (d) {
+            d3.event.preventDefault();
+            d3.event.stopImmediatePropagation();
+            open_context_menu(d, t);
+        })
         .on("wheel.zoom", function (d) {
             console.debug("Wheel zoom");
             wheelZoomCalculation.call(this, d);

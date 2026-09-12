@@ -8,6 +8,7 @@ import MachineList from './components/MachineList.vue';
 import ResourceNodeList from './components/ResourceNodeList.vue';
 import GraphCanvas from './components/GraphCanvas.vue';
 import SelectorPanel from './components/SelectorPanel.vue';
+import NodeContextMenu from './components/NodeContextMenu.vue';
 import SettingsPanel from './components/SettingsPanel.vue';
 import InfoList from './components/InfoList.vue';
 import HelpFab from './components/HelpFab.vue';
@@ -185,6 +186,10 @@ onUnmounted(() => window.removeEventListener('keydown', handleGlobalKeydown));
                     :engine="graphCanvas?.engine"
                 />
                 <HelpFab v-if="ready" />
+                <NodeContextMenu
+                    v-if="ready && graphCanvas"
+                    :engine="graphCanvas?.engine"
+                />
             </div>
         </v-main>
 

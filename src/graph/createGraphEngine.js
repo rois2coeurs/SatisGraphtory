@@ -1,4 +1,4 @@
-import { reactive } from "vue";
+import { shallowReactive } from "vue";
 import * as d3 from "d3";
 import { parse, stringify } from "flatted/esm";
 import pako from "pako";
@@ -25,7 +25,7 @@ export const inflateGraphData = (data) =>
 
 export function createGraphEngine(parentAccessor) {
     const t = {
-        state: reactive({ snapToGrid: true }),
+        state: shallowReactive({ snapToGrid: true }),
         props: { parentAccessor },
     };
 
