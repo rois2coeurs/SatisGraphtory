@@ -18,6 +18,11 @@ function normalizeFluidRecipeQuantities(tables) {
                 input.quantity /= FLUID_RECIPE_SCALE;
             }
         });
+        (recipe.byproducts || []).forEach(byproduct => {
+            if (isFluidItem(byproduct.item)) {
+                byproduct.quantity /= FLUID_RECIPE_SCALE;
+            }
+        });
     });
 }
 

@@ -4,7 +4,7 @@ import * as d3 from "d3";
 import TinyQueue from "./TinyQueue";
 import { strongly_connected_components_standalone } from "./algorithms";
 import { spliceUtil } from "./util";
-import { updateNodeTierExternal } from "./nodeActions";
+import { effectiveOutputSlots, updateNodeTierExternal } from "./nodeActions";
 import { isFluidItemId } from "./fluidItems";
 
 export const recalculateStorageContainers = function () {
@@ -131,29 +131,23 @@ export const recalculateStorageContainers = function () {
             origin,
             targets,
         ) => {
-            //gather this node
-            const combinedProvides = [];
-            const combinedProvidesSource = new Set();
             nodeGroupSource.forEach((node) => {
                 if (
-                    node.machine.name !== "Container" &&
-                    node.machine.name !== "Logistic"
+                    node.machine.name === "Container" ||
+                    node.machine.name === "Logistic"
                 ) {
-                    combinedProvides.push({
-                        item: node.data.recipe,
-                        source: origin,
-                    });
-                } else {
                     if (node.infiniteSource) {
                         node.childProvides = [];
                     } else {
-                        node.childProvides = globalProvideMap[origin] || [];
-                        node.childProvides.forEach((provide) => {
+                        const combinedProvidesSource = new Set();
+                        const deduped = [];
+                        (globalProvideMap[origin] || []).forEach((provide) => {
                             if (!combinedProvidesSource.has(provide.source)) {
-                                combinedProvides.push(provide);
+                                deduped.push(provide);
                                 combinedProvidesSource.add(provide.source);
                             }
                         });
+                        node.childProvides = deduped;
                         node.allowedIn = node.childProvides.map(
                             (elem) => elem.item.item.id,
                         );
@@ -180,13 +174,64 @@ export const recalculateStorageContainers = function () {
                     globalProvideMap[target] = [];
                 }
 
-                combinedProvides.forEach((provide) => {
+                const targetNodeIds = new Set(
+                    (superNodeGraphLookupInflated[target] || []).map(
+                        (n) => n.id,
+                    ),
+                );
+
+                const combinedProvidesForTarget = [];
+                nodeGroupSource.forEach((node) => {
                     if (
-                        !new Set(
-                            globalProvideMap[target].map((elem) => elem.source),
-                        ).has(provide.source)
+                        node.machine.name !== "Container" &&
+                        node.machine.name !== "Logistic"
                     ) {
+                        const mainItemId = node.data.recipe.item.id;
+                        const seenItemIds = new Set();
+                        this.graphData.links
+                            .filter(
+                                (l) =>
+                                    l.source.id === node.id &&
+                                    targetNodeIds.has(l.target.id),
+                            )
+                            .forEach((l) => {
+                                const itemId = l.carriesItem || mainItemId;
+                                if (seenItemIds.has(itemId)) return;
+                                seenItemIds.add(itemId);
+
+                                const itemEntity =
+                                    itemId === mainItemId
+                                        ? node.data.recipe.item
+                                        : (
+                                            (
+                                                node.data.recipe
+                                                    .byproducts || []
+                                            ).find(
+                                                (b) => b.item.id === itemId,
+                                            ) || {}
+                                        ).item;
+
+                                if (itemEntity) {
+                                    combinedProvidesForTarget.push({
+                                        item: { item: itemEntity },
+                                        source: origin,
+                                    });
+                                }
+                            });
+                    } else {
+                        node.childProvides.forEach((provide) =>
+                            combinedProvidesForTarget.push(provide),
+                        );
+                    }
+                });
+
+                const existingSources = new Set(
+                    globalProvideMap[target].map((elem) => elem.source),
+                );
+                combinedProvidesForTarget.forEach((provide) => {
+                    if (!existingSources.has(provide.source)) {
                         globalProvideMap[target].push(provide);
+                        existingSources.add(provide.source);
                     }
                 });
             });
@@ -309,24 +354,54 @@ export const addPath = function (passedThis, source, target) {
     const isLogisticOrContainer = (node) =>
         node.machine.name === "Container" || node.machine.name === "Logistic";
 
+    let carriesItem = null;
+    if ((source.allowedOut || []).length > 1) {
+        const claimedItems = new Set(
+            passedThis.graphData.links
+                .filter((l) => l.source.id === source.id)
+                .map((l) => l.carriesItem)
+                .filter((item) => item !== null && item !== undefined),
+        );
+        const unclaimedOutputs = (source.allowedOut || []).filter(
+            (itemId) => !claimedItems.has(itemId),
+        );
+
+        if (unclaimedOutputs.length > 0) {
+            const targetWants = unclaimedOutputs.filter((itemId) =>
+                (target.allowedIn || []).includes(itemId),
+            );
+            carriesItem =
+                targetWants.length === 1
+                    ? targetWants[0]
+                    : unclaimedOutputs[0];
+        }
+    }
+
     // Prefer an already-known transport type on either endpoint - a
     // splitter/merger/container that's already carrying pipes (or belts)
     // has empty allowedIn/allowedOut until the first edge actually
     // connects it, so its item lists alone can't tell us what it carries.
     let transportType = source.transportType || target.transportType || null;
     if (!transportType) {
-        const hasOverlap =
-            (source.allowedOut || []).length && (target.allowedIn || []).length;
-        const candidateItemIds = hasOverlap
-            ? (source.allowedOut || []).filter((itemId) =>
-                  (target.allowedIn || []).includes(itemId),
-              )
-            : [...(source.allowedOut || []), ...(target.allowedIn || [])];
-        transportType = candidateItemIds.some((itemId) =>
-            isFluidItemId(itemId, itemsTable),
-        )
-            ? "pipe"
-            : "belt";
+        if (carriesItem !== null) {
+            transportType = isFluidItemId(carriesItem, itemsTable)
+                ? "pipe"
+                : "belt";
+        } else {
+            const hasOverlap =
+                (source.allowedOut || []).length &&
+                (target.allowedIn || []).length;
+            const candidateItemIds = hasOverlap
+                ? (source.allowedOut || []).filter((itemId) =>
+                    (target.allowedIn || []).includes(itemId),
+                )
+                : [...(source.allowedOut || []), ...(target.allowedIn || [])];
+            transportType = candidateItemIds.some((itemId) =>
+                isFluidItemId(itemId, itemsTable),
+            )
+                ? "pipe"
+                : "belt";
+        }
     }
 
     // a splitter/merger/container already committed to one transport
@@ -353,6 +428,7 @@ export const addPath = function (passedThis, source, target) {
         target: target,
         instance,
         upgradeTypes: upgrades,
+        carriesItem,
     };
 
     const commitTransportType = () => {
@@ -387,7 +463,7 @@ export const addPath = function (passedThis, source, target) {
 
         // return early if we can't do anything with this node,
         if (
-            usedOut >= source.instance.output_slots ||
+            usedOut >= effectiveOutputSlots(source) ||
             usedIn >= target.instance.input_slots
         ) {
             passedThis.updateGraphHelper();
@@ -438,7 +514,7 @@ export const addPath = function (passedThis, source, target) {
 
         // return early if we can't do anything with this node.
         if (
-            usedOut >= source.instance.output_slots ||
+            usedOut >= effectiveOutputSlots(source) ||
             usedIn >= target.instance.input_slots ||
             sharedItems.length <= 0
         ) {
@@ -498,58 +574,30 @@ export const removePath = function (d, t) {
     const outgoing = d.source.id;
     const incoming = d.target.id;
 
-    if (
-        d.target.machine.name === "Container" ||
-        d.target.machine.name === "Logistic"
-    ) {
-        d.target.childProvides = d.target.childProvides.filter(
-            (item) => item.source !== "" + outgoing,
-        );
-
-        if (d.target.containedItemsMap) {
-            d.target.containedItemsMap = d.target.containedItemsMap.filter(
-                (item) => item.source !== "" + outgoing,
-            );
-            d.target.containedItems = d.target.containedItemsMap.map(
-                (item) => item.item,
-            );
-        }
-
-        d.target.allowedIn = d.target.childProvides.map(
-            (elem) => elem.item.item.id,
-        );
-        d.target.allowedOut = d.target.childProvides.map(
-            (elem) => elem.item.item.id,
-        );
-    }
-
     spliceUtil(t.nodeOut[outgoing], d.target);
     spliceUtil(t.nodeIn[incoming], d.source);
     spliceUtil(t.graphData.links, d);
 
-    if (
-        (d.source.machine.name === "Container" ||
-            d.source.machine.name === "Logistic") &&
-        (t.nodeIn[d.source.id] || []).length === 0
-    ) {
-        d.source.childProvides = [];
-        d.source.containedItems = [];
-        d.source.containedItemsMap = [];
-        d.source.allowedIn = [];
-        d.source.allowedOut = [];
-    }
 
-    // a splitter/merger/container that's now fully disconnected is free to
-    // carry a different transport type (belt or pipe) next time it's used
     [d.source, d.target].forEach((node) => {
-        if (node.machine.name !== "Container" && node.machine.name !== "Logistic") {
+        if (
+            node.machine.name !== "Container" &&
+            node.machine.name !== "Logistic"
+        ) {
             return;
         }
         const stillConnected =
             (t.nodeIn[node.id] || []).length > 0 ||
             (t.nodeOut[node.id] || []).length > 0;
-        if (!stillConnected) {
-            delete node.transportType;
+        if (stillConnected) return;
+
+        delete node.transportType;
+        node.childProvides = [];
+        node.allowedIn = [];
+        if (!node.infiniteSource) {
+            node.containedItems = [];
+            node.containedItemsMap = [];
+            node.allowedOut = [];
         }
     });
 };

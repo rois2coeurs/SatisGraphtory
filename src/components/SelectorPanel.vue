@@ -102,7 +102,7 @@ const recipeInfo = computed(() => {
         if (!purity) return null;
         return {
             time: 60,
-            output: { item: selected.data.recipe.item, quantityPerCycle: purity.quantity },
+            outputs: [{ item: selected.data.recipe.item, quantityPerCycle: purity.quantity }],
             inputs: [],
         };
     }
@@ -111,7 +111,10 @@ const recipeInfo = computed(() => {
     if (!recipe || recipe.quantity == null || !recipe.time) return null;
     return {
         time: recipe.time,
-        output: { item: recipe.item, quantityPerCycle: recipe.quantity },
+        outputs: [
+            { item: recipe.item, quantityPerCycle: recipe.quantity },
+            ...(recipe.byproducts || []).map(b => ({ item: b.item, quantityPerCycle: b.quantity })),
+        ],
         inputs: (recipe.inputs || []).map(inp => ({ item: inp.item, quantityPerCycle: inp.quantity })),
     };
 });
@@ -136,15 +139,20 @@ function setOverclockFromRate(quantityPerCycle, cycleTime, desiredRate) {
     debouncedUpdate();
 }
 
-const outputRate = computed(() => {
+const outputRates = computed(() => {
     const info = recipeInfo.value;
-    return info ? round2(rateAtCurrentOverclock(info.output.quantityPerCycle, info.time)) : 0;
+    if (!info) return [];
+    return info.outputs.map(out => ({
+        item: out.item,
+        quantityPerCycle: out.quantityPerCycle,
+        rate: round2(rateAtCurrentOverclock(out.quantityPerCycle, info.time)),
+    }));
 });
 
-function handleOutputRateChange(value) {
+function handleOutputRateChange(outputRow, value) {
     const info = recipeInfo.value;
     if (!info) return;
-    setOverclockFromRate(info.output.quantityPerCycle, info.time, Number(value) || 0);
+    setOverclockFromRate(outputRow.quantityPerCycle, info.time, Number(value) || 0);
 }
 
 const inputRates = computed(() => {
@@ -297,17 +305,27 @@ function handleTimeChange(value) {
                         Throughput
                     </div>
 
-                    <div class="throughput-row output-row">
+                    <div
+                        v-for="(row, index) in outputRates"
+                        :key="row.item.id"
+                        class="throughput-row output-row"
+                    >
                         <v-avatar
                             size="24"
                             rounded="0"
                         >
                             <v-img
-                                :src="recipeInfo.output.item.icon"
-                                :alt="recipeInfo.output.item.name"
+                                :src="row.item.icon"
+                                :alt="row.item.name"
                             />
                         </v-avatar>
-                        <span class="throughput-name">{{ recipeInfo.output.item.name }}</span>
+                        <span class="throughput-name">
+                            {{ row.item.name }}
+                            <span
+                                v-if="index > 0"
+                                class="text-caption text-medium-emphasis"
+                            >(byproduct)</span>
+                        </span>
                         <v-icon
                             size="small"
                             color="success"
@@ -315,13 +333,13 @@ function handleTimeChange(value) {
                             mdi-arrow-right-bold
                         </v-icon>
                         <v-text-field
-                            :model-value="outputRate"
+                            :model-value="row.rate"
                             type="number"
                             suffix="/min"
                             density="compact"
                             hide-details
                             class="throughput-field"
-                            @update:model-value="handleOutputRateChange"
+                            @update:model-value="value => handleOutputRateChange(row, value)"
                         />
                     </div>
 

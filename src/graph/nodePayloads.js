@@ -13,7 +13,10 @@ export function buildRecipeNodePayload(recipe, tables) {
         data: { recipe },
         machine: recipe.machine_class,
         allowedIn: recipe.inputs.map((dict) => dict.item.id),
-        allowedOut: [recipe.item.id],
+        allowedOut: [
+            recipe.item.id,
+            ...(recipe.byproducts || []).map((b) => b.item.id),
+        ],
         instance,
         upgradeTypes: upgrades,
     };

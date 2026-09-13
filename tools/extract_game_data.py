@@ -1,17 +1,19 @@
 """
-Regenerates src/components/data.js from the game's own CommunityResources/Docs/en-US.json.
+Regenerates src/data/globalData.js from the game's own CommunityResources/Docs/en-US.json.
 
 Source of truth: Docs.json ships with every Satisfactory build (Steam install ->
 CommunityResources/Docs/en-US.json), UTF-16LE encoded, one giant array of
 {NativeClass, Classes: [...]} blocks - basically a dump of every UE4 data-driven
 class instance in the game (items, recipes, buildings, schematics, ...).
 
-This script only reconstructs the subset the app's data.js schema actually models:
-raw resources + craftable items ("item" table), the production machines that
-appear as recipe hosts ("machine_class" table), and the recipes actually produced
-in those machines ("recipe" table). It intentionally does NOT attempt: fluids as a
-first-class type, vehicles/trains/hypertubes, equipment/ammo, building construction
-costs, or schematic/milestone unlock trees (see CLAUDE.md's recovered-source notes).
+This script only reconstructs the subset the app's globalData.js schema actually
+models: raw resources + craftable items ("item" table), the production machines
+that appear as recipe hosts ("machine_class" table), and the recipes actually
+produced in those machines ("recipe" table, including any byproducts a recipe
+co-produces alongside its main item). It intentionally does NOT attempt: fluids
+as a first-class type, vehicles/trains/hypertubes, equipment/ammo, building
+construction costs, or schematic/milestone unlock trees (see CLAUDE.md's
+recovered-source notes).
 """
 
 import json
@@ -22,9 +24,9 @@ import time
 import urllib.request
 
 SRC_JSON = sys.argv[1] if len(sys.argv) > 1 else "../en-US.json"
-OUT_JS = sys.argv[2] if len(sys.argv) > 2 else "src/components/data.js"
+OUT_JS = sys.argv[2] if len(sys.argv) > 2 else "src/data/globalData.js"
 SF_TOOLS_MANIFEST = "tools/satisfactorytools_icon_manifest_256.json"
-ICONS_DIR = "src/assets/icons"
+ICONS_DIR = "public/icons"
 SF_TOOLS_RAW = "https://raw.githubusercontent.com/greeny/SatisfactoryTools/master/www/assets/images/items/"
 FALLBACK_ICON_URL = "https://raw.githubusercontent.com/rhocode/rhocode.github.io/master/img/satoolsfactory_icons/Generic.png"
 FALLBACK_ICON_NAME = "_generic.png"
@@ -264,6 +266,17 @@ def main():
             skipped.append((r.get("ClassName"), "unknown product " + product_class))
             continue
 
+        byproducts = []
+        ok = True
+        for by_class, by_qty in products[1:]:
+            if by_class not in class_to_item_id:
+                ok = False
+                skipped.append((r.get("ClassName"), "unknown byproduct " + by_class))
+                break
+            byproducts.append({"item_id": class_to_item_id[by_class], "quantity": by_qty})
+        if not ok:
+            continue
+
         inputs = []
         ok = True
         for ing_class, qty in ingredients:
@@ -290,6 +303,8 @@ def main():
             "hidden": False,
             "id": len(recipe_rows),
         }
+        if byproducts:
+            row["byproducts"] = byproducts
         if class_name.startswith("Recipe_Alternate_"):
             unlock_id = len(player_unlock_rows)
             player_unlock_rows.append(
@@ -307,6 +322,8 @@ def main():
         used_old_ids.add(r["item_id"])
         for ing in r["inputs"]:
             used_old_ids.add(ing["item_id"])
+        for by in r.get("byproducts", []):
+            used_old_ids.add(by["item_id"])
 
     old_id_to_row = {row["id"]: row for row in item_rows}
     kept_rows = [old_id_to_row[i] for i in sorted(used_old_ids)]
@@ -321,6 +338,8 @@ def main():
         r["item_id"] = old_to_new_id[r["item_id"]]
         for ing in r["inputs"]:
             ing["item_id"] = old_to_new_id[ing["item_id"]]
+        for by in r.get("byproducts", []):
+            by["item_id"] = old_to_new_id[by["item_id"]]
 
     name_to_new_item_id = {row["name"]: row["id"] for row in final_item_rows}
     name_to_machine_id = {row["name"]: row["id"] for row in machine_rows}
@@ -361,6 +380,7 @@ def main():
             "speed": 60,
             "machine_version_id": 1,
             "rank": 0,
+            "transport_type": "belt",
             "hidden": False,
             "id": 0,
         },
@@ -369,6 +389,7 @@ def main():
             "speed": 120,
             "machine_version_id": 2,
             "rank": 1,
+            "transport_type": "belt",
             "hidden": False,
             "id": 1,
         },
@@ -377,8 +398,27 @@ def main():
             "speed": 270,
             "machine_version_id": 3,
             "rank": 2,
+            "transport_type": "belt",
             "hidden": False,
             "id": 2,
+        },
+        {
+            "name": "Pipeline Mk.1",
+            "speed": 300,
+            "machine_version_id": 1,
+            "rank": 0,
+            "transport_type": "pipe",
+            "hidden": False,
+            "id": 3,
+        },
+        {
+            "name": "Pipeline Mk.2",
+            "speed": 600,
+            "machine_version_id": 2,
+            "rank": 1,
+            "transport_type": "pipe",
+            "hidden": False,
+            "id": 4,
         },
     ]
 
@@ -507,6 +547,9 @@ def main():
         )
         f.write(f"machines: {len(machine_rows)}\n")
         f.write(f"recipes: {len(recipe_rows)}\n")
+        f.write(
+            f"recipes with byproducts: {sum(1 for r in recipe_rows if r.get('byproducts'))}\n"
+        )
         f.write(f"skipped recipes: {len(skipped)}\n")
         for cn, reason in skipped[:200]:
             f.write(f"  {cn}: {reason}\n")
@@ -515,8 +558,8 @@ def main():
         json.dump(global_data, f, indent=2)
 
     js = (
-        "const globalData =\n  "
-        + json.dumps(global_data, separators=(",", ":"))
+        "const globalData = "
+        + json.dumps(global_data, indent=4)
         + ";\nexport default globalData;\n"
     )
     with open(OUT_JS, "w", encoding="utf-8", newline="\n") as f:

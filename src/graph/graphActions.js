@@ -4,6 +4,7 @@ import {
     addEfficiencyArc,
     addNodeImage,
     editEfficiencyArc,
+    effectiveOutputSlots,
     insertComponents,
     insertNodeOverclock,
     insertNodeTier,
@@ -524,14 +525,48 @@ export const analyzeGraph = function (optimize = false) {
                             [throughput.item]: maxThroughput * efficiency,
                         };
                     });
+
+                    (node.data.recipe.byproducts || []).forEach(
+                        (byproduct) => {
+                            const byproductItem = byproduct.item.id;
+                            const byproductThroughput = {
+                                speed: nodeSpeed,
+                                overclock: throughput.overclock,
+                                quantity: byproduct.quantity,
+                                item: byproductItem,
+                                time: throughput.time,
+                                power: 0,
+                                inputs: [],
+                            };
+                            const byproductMaxThroughput =
+                                (((byproductThroughput.quantity /
+                                    byproductThroughput.time) *
+                                    60 *
+                                    node.instance.speed) /
+                                    100) *
+                                byproductThroughput.overclock;
+
+                            nodeGroupSourceThroughput.push({
+                                throughput: byproductThroughput,
+                                efficiency,
+                                source: origin,
+                            });
+
+                            nodeGroupSource.forEach((groupNode) => {
+                                groupNode.itemsPerMinute[byproductItem] =
+                                    byproductMaxThroughput * efficiency;
+                            });
+                        },
+                    );
                 }
 
-                let totalItemThroughput = 0;
-                let totalLinkThroughput = 0;
-                let totalItemThroughputByItem = {};
+                const itemsProduced = Array.from(
+                    new Set(
+                        nodeGroupSourceThroughput.map((t) => t.throughput.item),
+                    ),
+                );
 
-                let linkPairs = [];
-
+                const allLinkPairs = [];
                 (derivedGraphOutgoing[origin] || []).forEach((outgoingNode) => {
                     const sources = nodeGroupSource.map((node) => node.id);
                     const targets = superNodeGraphLookupInflated[
@@ -553,155 +588,162 @@ export const analyzeGraph = function (optimize = false) {
                             }
                             const foundLink = link[0];
 
-                            linkPairs.push({
+                            allLinkPairs.push({
                                 source,
                                 target,
                                 speed: foundLink.instance.speed,
                                 link: foundLink,
                             });
-                            totalLinkThroughput += foundLink.instance.speed;
                         });
                     });
                 });
 
-                const localItemThroughput = nodeGroupSourceThroughput
-                    .map((throughput) => {
-                        const q = throughput.throughput.quantity;
-                        const t = throughput.throughput.time;
-                        const e = throughput.efficiency;
-                        const o = throughput.throughput.overclock;
-                        const s = throughput.throughput.speed;
-                        const i = throughput.throughput.item;
+                itemsProduced.forEach((item) => {
+                    const itemThroughputEntries = nodeGroupSourceThroughput.filter(
+                        (t) => t.throughput.item === item,
+                    );
 
-                        const maxItemsPerSecLimiter =
-                            throughput.maxItemsPerSecLimiter === undefined
-                                ? Infinity
-                                : throughput.maxItemsPerSecLimiter;
-                        const tmp = Math.min(
-                            (q / t) * e * o * s || 0,
-                            maxItemsPerSecLimiter,
-                        );
+                    const linkPairs = allLinkPairs.filter(
+                        (pair) =>
+                            !pair.link.carriesItem ||
+                            pair.link.carriesItem === item,
+                    );
 
-                        totalItemThroughputByItem[i] =
-                            totalItemThroughputByItem[i] || 0;
-                        totalItemThroughputByItem[i] += tmp;
+                    let totalLinkThroughput = 0;
+                    linkPairs.forEach((pair) => {
+                        totalLinkThroughput += pair.speed;
+                    });
 
-                        return tmp;
-                    })
-                    .reduce((a, b = 0) => a + b, 0);
+                    const totalItemThroughput = itemThroughputEntries
+                        .map((throughput) => {
+                            const q = throughput.throughput.quantity;
+                            const t = throughput.throughput.time;
+                            const e = throughput.efficiency;
+                            const o = throughput.throughput.overclock;
+                            const s = throughput.throughput.speed;
 
-                totalItemThroughput += localItemThroughput;
+                            const maxItemsPerSecLimiter =
+                                throughput.maxItemsPerSecLimiter === undefined
+                                    ? Infinity
+                                    : throughput.maxItemsPerSecLimiter;
+                            return Math.min(
+                                (q / t) * e * o * s || 0,
+                                maxItemsPerSecLimiter,
+                            );
+                        })
+                        .reduce((a, b = 0) => a + b, 0);
 
-                linkPairs.sort((t1, t2) => {
-                    return t1.speed - t2.speed;
-                });
+                    linkPairs.sort((t1, t2) => {
+                        return t1.speed - t2.speed;
+                    });
 
-                let processingType = 1;
-                if (totalItemThroughput * 60 > totalLinkThroughput) {
-                    // split proportioanly the totalItemThroughput
-                } else {
-                    processingType = 0;
-                    //fill things sequentiually
-                }
-
-                let remainingItemProcessing = totalItemThroughput * 60;
-                let remainingLinkPairs = linkPairs.length;
-                linkPairs.forEach((pair) => {
-                    const target = pair.target;
-                    const limitedSpeed = pair.speed;
-
-                    providedThroughput[target] =
-                        providedThroughput[target] || [];
-                    if (processingType === 1) {
-                        // split everything
-                        // fraction of this belt of ALL belts:
-                        const fraction = limitedSpeed / totalLinkThroughput;
-                        pair.fraction = fraction;
+                    let processingType = 1;
+                    if (totalItemThroughput * 60 > totalLinkThroughput) {
+                        // split proportioanly the totalItemThroughput
                     } else {
-                        if (
-                            remainingItemProcessing / remainingLinkPairs >
-                            limitedSpeed
-                        ) {
-                            // there will be residuals
-                            const itemsUsed = limitedSpeed;
-                            remainingItemProcessing -= itemsUsed;
-                            const fraction =
-                                limitedSpeed / (totalItemThroughput * 60);
+                        processingType = 0;
+                        //fill things sequentiually
+                    }
+
+                    let remainingItemProcessing = totalItemThroughput * 60;
+                    let remainingLinkPairs = linkPairs.length;
+                    linkPairs.forEach((pair) => {
+                        const target = pair.target;
+                        const limitedSpeed = pair.speed;
+
+                        providedThroughput[target] =
+                            providedThroughput[target] || [];
+                        if (processingType === 1) {
+                            // split everything
+                            // fraction of this belt of ALL belts:
+                            const fraction = limitedSpeed / totalLinkThroughput;
                             pair.fraction = fraction;
                         } else {
-                            // no residuals.
-                            const itemsUsed =
-                                remainingItemProcessing / remainingLinkPairs;
-                            remainingItemProcessing -= itemsUsed;
-                            const fraction =
-                                itemsUsed / (totalItemThroughput * 60);
-                            pair.fraction = fraction;
+                            if (
+                                remainingItemProcessing / remainingLinkPairs >
+                                limitedSpeed
+                            ) {
+                                // there will be residuals
+                                const itemsUsed = limitedSpeed;
+                                remainingItemProcessing -= itemsUsed;
+                                const fraction =
+                                    limitedSpeed / (totalItemThroughput * 60);
+                                pair.fraction = fraction;
+                            } else {
+                                // no residuals.
+                                const itemsUsed =
+                                    remainingItemProcessing / remainingLinkPairs;
+                                remainingItemProcessing -= itemsUsed;
+                                const fraction =
+                                    itemsUsed / (totalItemThroughput * 60);
+                                pair.fraction = fraction;
+                            }
                         }
-                    }
-                    remainingLinkPairs -= 1;
-                });
+                        remainingLinkPairs -= 1;
+                    });
 
-                linkPairs.forEach((pair) => {
-                    const _source = pair.source;
-                    const target = pair.target;
-                    const speed = pair.speed;
-                    const foundLink = pair.link;
-                    const fraction = pair.fraction || 1;
-                    const limitedSpeed = speed;
+                    linkPairs.forEach((pair) => {
+                        const _source = pair.source;
+                        const target = pair.target;
+                        const speed = pair.speed;
+                        const foundLink = pair.link;
+                        const fraction = pair.fraction || 1;
+                        const limitedSpeed = speed;
 
-                    providedThroughput[target] =
-                        providedThroughput[target] || [];
+                        providedThroughput[target] =
+                            providedThroughput[target] || [];
 
-                    nodeGroupSourceThroughput.forEach((itemRaw) => {
-                        const throughput = JSON.parse(JSON.stringify(itemRaw));
-                        const q = throughput.throughput.quantity;
-                        const t = throughput.throughput.time;
-                        const e = throughput.efficiency;
-                        const o = throughput.throughput.overclock;
-                        const s = throughput.throughput.speed;
-                        const i = throughput.throughput.item;
-                        //check propagated limited
-                        const maxItemsPerSecLimiter =
-                            throughput.maxItemsPerSecLimiter === undefined
-                                ? Infinity
-                                : throughput.maxItemsPerSecLimiter;
+                        itemThroughputEntries.forEach((itemRaw) => {
+                            const throughput = JSON.parse(JSON.stringify(itemRaw));
+                            const q = throughput.throughput.quantity;
+                            const t = throughput.throughput.time;
+                            const e = throughput.efficiency;
+                            const o = throughput.throughput.overclock;
+                            const s = throughput.throughput.speed;
+                            const i = throughput.throughput.item;
+                            //check propagated limited
+                            const maxItemsPerSecLimiter =
+                                throughput.maxItemsPerSecLimiter === undefined
+                                    ? Infinity
+                                    : throughput.maxItemsPerSecLimiter;
 
-                        let itemPerSecBeforeBeltLimiting = Math.min(
-                            (q / t) * e * o * s || 0,
-                            maxItemsPerSecLimiter,
-                        );
+                            let itemPerSecBeforeBeltLimiting = Math.min(
+                                (q / t) * e * o * s || 0,
+                                maxItemsPerSecLimiter,
+                            );
 
-                        // need to do some weird math to constrain the items/psec to a PORTION of the belt limited
-                        const limitedItemPerSecByBelt = limitedSpeed / 60;
+                            // need to do some weird math to constrain the items/psec to a PORTION of the belt limited
+                            const limitedItemPerSecByBelt = limitedSpeed / 60;
 
-                        const beltMaxForThisEntry =
-                            limitedItemPerSecByBelt * 60;
+                            const beltMaxForThisEntry =
+                                limitedItemPerSecByBelt * 60;
 
-                        throughput.maxItemsPerSecLimiter = Math.min(
-                            limitedItemPerSecByBelt *
-                                (maxItemsPerSecLimiter / totalItemThroughput),
-                            beltMaxForThisEntry *
-                                (maxItemsPerSecLimiter / totalItemThroughput),
-                            limitedItemPerSecByBelt,
-                            maxItemsPerSecLimiter,
-                            itemPerSecBeforeBeltLimiting * fraction,
-                        );
-                        throughput.calculatedItemPerSecond =
-                            throughput.maxItemsPerSecLimiter;
+                            throughput.maxItemsPerSecLimiter = Math.min(
+                                limitedItemPerSecByBelt *
+                                    (maxItemsPerSecLimiter / totalItemThroughput),
+                                beltMaxForThisEntry *
+                                    (maxItemsPerSecLimiter / totalItemThroughput),
+                                limitedItemPerSecByBelt,
+                                maxItemsPerSecLimiter,
+                                itemPerSecBeforeBeltLimiting * fraction,
+                            );
+                            throughput.calculatedItemPerSecond =
+                                throughput.maxItemsPerSecLimiter;
 
-                        foundLink.itemThroughPut =
-                            foundLink.itemThroughPut || {};
-                        foundLink.itemThroughPut[i] = foundLink.itemThroughPut[
-                            i
-                        ] || { max: 0, actual: 0 };
-                        foundLink.itemThroughPut[i].max +=
-                            (itemPerSecBeforeBeltLimiting /
-                                (totalItemThroughput || 1)) *
-                            beltMaxForThisEntry;
-                        foundLink.itemThroughPut[i].actual +=
-                            itemPerSecBeforeBeltLimiting * 60 * fraction;
+                            foundLink.itemThroughPut =
+                                foundLink.itemThroughPut || {};
+                            foundLink.itemThroughPut[i] = foundLink.itemThroughPut[
+                                i
+                            ] || { max: 0, actual: 0 };
+                            foundLink.itemThroughPut[i].max +=
+                                (itemPerSecBeforeBeltLimiting /
+                                    (totalItemThroughput || 1)) *
+                                beltMaxForThisEntry;
+                            foundLink.itemThroughPut[i].actual +=
+                                itemPerSecBeforeBeltLimiting * 60 * fraction;
 
-                        providedThroughput[target].push(throughput);
+                            providedThroughput[target].push(throughput);
+                        });
                     });
                 });
             } else {
@@ -1113,7 +1155,7 @@ export const updateGraph = function (
 
     nodes.forEach((node) => {
         const input_slots = node.instance.input_slots;
-        const output_slots = node.instance.output_slots;
+        const output_slots = effectiveOutputSlots(node);
         node.open_in_slots = input_slots - (t.nodeIn[node.id] || []).length;
         node.open_out_slot = output_slots - (t.nodeOut[node.id] || []).length;
     });

@@ -38,6 +38,7 @@ const constants = {
     fluidLogisticNodeClass: "fluid-logistic-node",
     pipeColor: "#039be5",
     beltColor: "#000000",
+    nodeByproductIconClass: "nodeByproductIconClass",
 };
 
 export default constants;

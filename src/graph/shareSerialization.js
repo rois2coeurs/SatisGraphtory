@@ -12,6 +12,7 @@ export function serializeGraphForShare(graphData) {
             fy: round(node.fy),
             overclock: node.overclock,
             instanceId: node.instance ? node.instance.id : null,
+            transportType: node.transportType || null,
         };
 
         if (node.data && node.data.node) {
@@ -31,6 +32,7 @@ export function serializeGraphForShare(graphData) {
         sourceId: link.source.id,
         targetId: link.target.id,
         instanceId: link.instance ? link.instance.id : null,
+        carriesItem: link.carriesItem ?? null,
     }));
 
     return { nodes, links };
@@ -60,6 +62,9 @@ export function deserializeGraphFromShare(compact, tables) {
         node.fx = entry.fx;
         node.fy = entry.fy;
         node.overclock = entry.overclock;
+        if (entry.transportType) {
+            node.transportType = entry.transportType;
+        }
 
         if (entry.instanceId != null && node.upgradeTypes) {
             node.instance = node.upgradeTypes.find(u => u.id === entry.instanceId) || node.instance;
@@ -75,11 +80,15 @@ export function deserializeGraphFromShare(compact, tables) {
     const links = compact.links.map(entry => {
         const found = entry.instanceId != null ? pathTypes.find(p => p.id === entry.instanceId) : null;
         const instance = found || defaultPathType;
+        const upgradeTypes = pathTypes.filter(
+            p => p.transport_type === instance.transport_type,
+        );
         return {
             source: nodeById.get(entry.sourceId),
             target: nodeById.get(entry.targetId),
             instance,
-            upgradeTypes: pathTypes,
+            upgradeTypes: upgradeTypes.length ? upgradeTypes : pathTypes,
+            carriesItem: entry.carriesItem ?? null,
         };
     });
 

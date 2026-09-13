@@ -6,6 +6,9 @@ import { spliceUtil } from "./util";
 
 import { parseSvg } from "d3-interpolate/src/transform/parse";
 
+export const effectiveOutputSlots = (node) =>
+    Math.max(node.instance.output_slots, (node.allowedOut || []).length);
+
 export const add_node = (d, t) => {
     const zoomData = parseSvg(d3.select("#svgGroup").attr("transform"));
 
@@ -459,6 +462,18 @@ export const insertComponents = function (parentElement) {
                 .attr("y", () => 18)
                 .attr("height", 40)
                 .attr("width", 40);
+
+            (d.data.recipe.byproducts || []).forEach((byproduct, index) => {
+                d3.select(this)
+                    .append("svg:image")
+                    .classed(constants.nodeProducesClass, true)
+                    .classed(constants.nodeByproductIconClass, true)
+                    .attr("xlink:href", byproduct.item.icon)
+                    .attr("x", () => -18 + 26 * index)
+                    .attr("y", () => 42)
+                    .attr("height", 24)
+                    .attr("width", 24);
+            });
         }
     });
 
@@ -505,9 +520,15 @@ export const insertComponents = function (parentElement) {
             .attr("font-size", 30)
             .text(function (_d) {
                 let combinedSum = 0;
-                Object.keys(d.itemsPerMinute || {}).forEach((item) => {
-                    combinedSum += d.itemsPerMinute[item];
-                });
+                const mainItem =
+                    d.data && d.data.recipe && d.data.recipe.item;
+                if (mainItem) {
+                    combinedSum = (d.itemsPerMinute || {})[mainItem.id] || 0;
+                } else {
+                    Object.keys(d.itemsPerMinute || {}).forEach((item) => {
+                        combinedSum += d.itemsPerMinute[item];
+                    });
+                }
 
                 return (Math.round(combinedSum * 100) / 100 || 0) + "/m";
             });
@@ -524,9 +545,15 @@ export const insertComponents = function (parentElement) {
             .attr("font-size", 30)
             .text(function (_d) {
                 let combinedSum = 0;
-                Object.keys(d.itemsPerMinute || {}).forEach((item) => {
-                    combinedSum += d.itemsPerMinute[item];
-                });
+                const mainItem =
+                    d.data && d.data.recipe && d.data.recipe.item;
+                if (mainItem) {
+                    combinedSum = (d.itemsPerMinute || {})[mainItem.id] || 0;
+                } else {
+                    Object.keys(d.itemsPerMinute || {}).forEach((item) => {
+                        combinedSum += d.itemsPerMinute[item];
+                    });
+                }
 
                 return (Math.round(combinedSum * 100) / 100 || 0) + "/m";
             });

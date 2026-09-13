@@ -2,3 +2,8 @@ node_modules/
 dist/
 .DS_Store
 *.local
+
+en-US.json
+src/data/*.summary.txt
+src/data/*.partial.json
+tools/__pycache__/
