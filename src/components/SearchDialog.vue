@@ -1,7 +1,7 @@
 <script setup>
 import { computed, nextTick, ref, watch } from 'vue';
 import { useDatabaseStore } from '../stores/database';
-import { buildRecipeNodePayload, buildMinerNodePayload, buildLogisticNodePayload } from '../graph/nodePayloads';
+import { buildRecipeNodePayload, buildMinerNodePayload, buildLogisticNodePayload, buildStorageNodePayload } from '../graph/nodePayloads';
 import RecipeSummary from './RecipeSummary.vue';
 
 const props = defineProps({
@@ -53,9 +53,15 @@ function addLogistic(node) {
     close();
 }
 
+function addStorage() {
+    emit('add-node', buildStorageNodePayload(db.tables));
+    close();
+}
+
 function activate(entry, purityName) {
     if (entry.kind === 'recipe') addRecipe(entry.data);
     else if (entry.kind === 'logistic') addLogistic(entry.data);
+    else if (entry.kind === 'storage') addStorage();
     else if (entry.kind === 'miner') addMiner(entry.data, purityName || 'Normal');
 }
 

@@ -1,3 +1,5 @@
+import { applyStorageConfig, normalizeStorageConfig } from './storage';
+
 // Mirrors the addNode payload construction inlined in SidebarButton.jsx's
 // onClick handler (recovered-source/src/components/SidebarButton.jsx).
 export function buildRecipeNodePayload(recipe, tables) {
@@ -69,4 +71,31 @@ export function buildLogisticNodePayload(machineNode, tables) {
         instance: upgrades[0],
         upgradeTypes: upgrades,
     };
+}
+
+// Storage node (Logistics menu): a Container machine holding one item type,
+// used either as a sink (shows items/min flowing in) or as a source (emits
+// an item at a configurable rate). See ./storage.js.
+export function buildStorageNodePayload(tables, config = {}, instanceId = null) {
+    const upgrades = tables.machine_node
+        .filter((node) => node.machine_class.name === 'Container')
+        .sort(
+            (a, b) =>
+                ((a.machine_version && a.machine_version.rank) || 0) -
+                ((b.machine_version && b.machine_version.rank) || 0),
+        );
+    const instance =
+        (instanceId != null && upgrades.find((node) => node.id === instanceId)) ||
+        upgrades[0];
+
+    const node = {
+        data: { storage: true },
+        machine: instance.machine_class,
+        allowedIn: [],
+        allowedOut: [],
+        instance,
+        upgradeTypes: upgrades,
+        storage: normalizeStorageConfig(config),
+    };
+    return applyStorageConfig(node, tables.item);
 }

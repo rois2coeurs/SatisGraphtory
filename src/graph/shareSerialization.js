@@ -1,4 +1,4 @@
-import { buildRecipeNodePayload, buildMinerNodePayload, buildLogisticNodePayload } from './nodePayloads';
+import { buildRecipeNodePayload, buildMinerNodePayload, buildLogisticNodePayload, buildStorageNodePayload } from './nodePayloads';
 
 const round = (n) => (n == null ? null : Math.round(n * 100) / 100);
 
@@ -15,6 +15,15 @@ export function serializeGraphForShare(graphData) {
             transportType: node.transportType || null,
         };
 
+        if (node.storage) {
+            return {
+                ...base,
+                kind: 'storage',
+                mode: node.storage.mode,
+                itemId: node.storage.itemId ?? null,
+                rate: node.storage.rate,
+            };
+        }
         if (node.data && node.data.node) {
             return { ...base, kind: 'miner', springId: node.data.recipe.id, purity: node.data.purity };
         }
@@ -43,7 +52,13 @@ export function deserializeGraphFromShare(compact, tables) {
 
     const nodes = compact.nodes.map(entry => {
         let node;
-        if (entry.kind === 'miner') {
+        if (entry.kind === 'storage') {
+            node = buildStorageNodePayload(
+                tables,
+                { mode: entry.mode, itemId: entry.itemId, rate: entry.rate },
+                entry.instanceId,
+            );
+        } else if (entry.kind === 'miner') {
             const spring = tables.spring.find(s => s.id === entry.springId);
             node = buildMinerNodePayload(spring, entry.purity, tables);
         } else if (entry.kind === 'logistic') {

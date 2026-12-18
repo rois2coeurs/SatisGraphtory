@@ -5,9 +5,13 @@ import { deselect_path_and_nodes } from "./graphActions";
 import { spliceUtil } from "./util";
 
 import { parseSvg } from "d3-interpolate/src/transform/parse";
+import { isStorageSink } from "./storage";
 
+// a sink storage is a dead end: it has no outputs
 export const effectiveOutputSlots = (node) =>
-    Math.max(node.instance.output_slots, (node.allowedOut || []).length);
+    isStorageSink(node)
+        ? 0
+        : Math.max(node.instance.output_slots, (node.allowedOut || []).length);
 
 export const add_node = (d, t) => {
     const zoomData = parseSvg(d3.select("#svgGroup").attr("transform"));
@@ -72,6 +76,16 @@ export const duplicate_node = (original, t) => {
         clone.quantityPerInfinite = original.quantityPerInfinite;
         clone.timePerInfinite = original.timePerInfinite;
         clone.allowedInClobbered = (original.allowedInClobbered || []).slice();
+    }
+
+    if (original.storage) {
+        clone.storage = { ...original.storage };
+        clone.containedItems = clone.storage.itemId != null
+            ? (original.containedItems || []).slice()
+            : [];
+        if (clone.storage.itemId != null && original.transportType) {
+            clone.transportType = original.transportType;
+        }
     }
 
     t.graphData.nodes.push(clone);
