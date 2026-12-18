@@ -198,6 +198,7 @@ export function createGraphEngine(parentAccessor) {
 
     t.updateGraphHelper = () => {
         updateGraph.call(t, t.simulation, t.graphNodesGroup, t.graphLinksGroup);
+        if (t.onChange) t.onChange();
     };
 
     t.clearGraphDataRaw = () => {
@@ -215,30 +216,44 @@ export function createGraphEngine(parentAccessor) {
     };
 
     t.loadGraphData = (data) => {
-        const svg = t.clearGraphDataRaw();
+        // Decode before touching the SVG so a bad payload leaves the current
+        // graph intact.
         const version = data.satisgraphtory && data.satisgraphtory.version;
+        let nodes;
+        let links;
         if (version >= 0.02) {
             const tables = t.props.parentAccessor.state.recipe;
-            const { nodes, links } = deserializeGraphFromShare(
+            ({ nodes, links } = deserializeGraphFromShare(
                 data.graphData,
                 tables,
-            );
-            t.createGraph(svg, nodes, links);
+            ));
         } else {
-            t.createGraph(svg, data.graphData.nodes, data.graphData.links);
+            ({ nodes, links } = data.graphData);
         }
+        const svg = t.clearGraphDataRaw();
+        t.createGraph(svg, nodes, links);
     };
 
-    t.compressGraphData = () => {
-        const compressedData = {
+    // Uncompressed snapshot of the graph (flatted string). Cheap enough to
+    // diff against the previous snapshot to detect changes for autosave.
+    t.serializeSnapshot = () =>
+        stringify({
             satisgraphtory: { version: 0.02 },
             graphData: serializeGraphForShare(t.graphData),
             playerData: {},
             secret: {},
-        };
-        return Base64.btoa(
-            pako.deflate(stringify(compressedData), { to: "string" }),
-        );
+        });
+
+    t.compressSnapshot = (snapshot) =>
+        Base64.btoa(pako.deflate(snapshot, { to: "string" }));
+
+    t.compressGraphData = () => t.compressSnapshot(t.serializeSnapshot());
+
+    // Replace the whole graph (e.g. when switching schematics).
+    t.replaceGraphData = (data) => {
+        deselect_path_and_nodes.call(t, t);
+        t.loadGraphData(data);
+        t.analyze();
     };
 
     t.uploadDataWithResponse = () => saveHash({ data: t.compressGraphData() });
@@ -255,7 +270,13 @@ export function createGraphEngine(parentAccessor) {
     };
 
     t.mount = () => {
-        t.loadGraphData(t.props.parentAccessor.state.coreGraphData);
+        try {
+            t.loadGraphData(t.props.parentAccessor.state.coreGraphData);
+        } catch (e) {
+            console.error("Failed to load graph, starting empty", e);
+            t.loadError = e;
+            t.createGraph(t.clearGraphDataRaw());
+        }
         t.analyze();
     };
 
