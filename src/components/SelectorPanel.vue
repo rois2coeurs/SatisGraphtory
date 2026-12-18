@@ -3,6 +3,14 @@
 import { computed, ref, watch } from 'vue';
 import * as d3 from 'd3';
 import { downgrade_node_tier, updateNodeTierExternal, upgrade_node_tier, wheelZoomCalculation } from '../graph/nodeActions';
+import { isFluidItem } from '../graph/fluidItems';
+import {
+    DEFAULT_STORAGE_RATE,
+    STORAGE_MODE_SINK,
+    STORAGE_MODE_SOURCE,
+    isStorageNode,
+    setStorageConfig,
+} from '../graph/storage';
 
 const props = defineProps({
     selected: { type: Object, required: true },
@@ -24,8 +32,16 @@ const sliderValue = ref(100);
 const quantity = ref(0);
 const time = ref(1);
 const selectedSource = ref([]);
+const storageMode = ref(STORAGE_MODE_SINK);
+const storageItem = ref(null);
+const storageRate = ref(DEFAULT_STORAGE_RATE);
 
 watch(() => props.selected, (selected) => {
+    if (selected.storage) {
+        storageMode.value = selected.storage.mode;
+        storageItem.value = selected.storage.itemId;
+        storageRate.value = selected.storage.rate;
+    }
     sliderValue.value = selected.overclock ?? 100;
     quantity.value = selected.quantityPerInfinite || 0;
     time.value = selected.timePerInfinite || 1;
@@ -171,20 +187,66 @@ function handleInputRateChange(inputRow, value) {
     setOverclockFromRate(inputRow.quantityPerCycle, info.time, Number(value) || 0);
 }
 
+const isStorage = computed(() => {
+    bump.value;
+    return isStorageNode(props.selected);
+});
+
+const storageItemEntity = computed(() => {
+    bump.value;
+    if (storageItem.value == null) return null;
+    return props.items.find(item => item.id === storageItem.value) || null;
+});
+
+const storageIsFluid = computed(() => isFluidItem(storageItemEntity.value));
+
+// total items/min flowing into a sink storage, as computed by the last
+// "Analyze" run
+const storageInflow = computed(() => {
+    bump.value;
+    const perMinute = props.selected.itemsPerMinute || {};
+    return round2(Object.values(perMinute).reduce((sum, value) => sum + (value || 0), 0));
+});
+
+function applyStorage(patch) {
+    if (!props.engine || !props.selected.storage) return;
+    setStorageConfig(props.engine, props.selected, patch);
+    forceUpdate();
+}
+
+function handleStorageModeChange(value) {
+    if (!value || value === props.selected.storage.mode) return;
+    applyStorage({ mode: value });
+}
+
+function handleStorageItemChange(value) {
+    applyStorage({ itemId: value ?? null });
+}
+
+const debouncedStorageRate = debounce((value) => applyStorage({ rate: value }), 200);
+
+function handleStorageRateChange(value) {
+    const rate = Number(value);
+    if (!Number.isFinite(rate) || rate < 0) return;
+    debouncedStorageRate(rate);
+}
+
 const infiniteSourceEligible = computed(() => {
     bump.value;
     const selected = props.selected;
+    if (isStorageNode(selected)) return false;
     return (selected.machine && selected.machine.name === 'Container' && selected.open_in_slots === 1)
         || (selected.infiniteSource && selected.open_in_slots === 0);
 });
 
 const hasInfiniteSource = computed(() => {
     bump.value;
-    return !!(props.selected.machine && props.selected.infiniteSource);
+    return !!(props.selected.machine && props.selected.infiniteSource && !isStorageNode(props.selected));
 });
 
 const shouldShowAnything = computed(() => (
     infiniteSourceEligible.value || hasUpgradeTypes.value || shouldShowOverclock.value || hasInfiniteSource.value
+    || isStorage.value
 ));
 
 function updateContained() {
@@ -381,6 +443,115 @@ function handleTimeChange(value) {
                 </div>
             </template>
 
+            <div
+                v-if="isStorage"
+                class="storage-section"
+            >
+                <div class="text-overline text-medium-emphasis">
+                    Storage
+                </div>
+                <v-btn-toggle
+                    v-model="storageMode"
+                    mandatory
+                    density="compact"
+                    color="primary"
+                    variant="outlined"
+                    divided
+                    class="mb-3"
+                    @update:model-value="handleStorageModeChange"
+                >
+                    <v-btn :value="STORAGE_MODE_SINK">
+                        <v-icon start>
+                            mdi-tray-arrow-down
+                        </v-icon>
+                        Sink
+                    </v-btn>
+                    <v-btn :value="STORAGE_MODE_SOURCE">
+                        <v-icon start>
+                            mdi-tray-arrow-up
+                        </v-icon>
+                        Source
+                    </v-btn>
+                </v-btn-toggle>
+
+                <v-autocomplete
+                    v-model="storageItem"
+                    :items="sortedItems"
+                    item-title="name"
+                    item-value="id"
+                    :label="storageMode === STORAGE_MODE_SOURCE ? 'Item' : 'Item (any if empty)'"
+                    :clearable="storageMode === STORAGE_MODE_SINK"
+                    density="compact"
+                    hide-details
+                    class="mb-3"
+                    @update:model-value="handleStorageItemChange"
+                >
+                    <template #prepend-inner>
+                        <v-avatar
+                            v-if="storageItemEntity"
+                            size="20"
+                            rounded="0"
+                        >
+                            <v-img
+                                :src="storageItemEntity.icon"
+                                :alt="storageItemEntity.name"
+                            />
+                        </v-avatar>
+                    </template>
+                    <template #item="{ props: itemProps, item }">
+                        <v-list-item v-bind="itemProps">
+                            <template #prepend>
+                                <v-avatar
+                                    size="20"
+                                    rounded="0"
+                                >
+                                    <v-img
+                                        :src="item.raw.icon"
+                                        :alt="item.raw.name"
+                                    />
+                                </v-avatar>
+                            </template>
+                        </v-list-item>
+                    </template>
+                </v-autocomplete>
+
+                <v-text-field
+                    v-if="storageMode === STORAGE_MODE_SOURCE"
+                    v-model.number="storageRate"
+                    type="number"
+                    label="Output rate"
+                    suffix="/min"
+                    min="0"
+                    density="compact"
+                    hide-details
+                    @update:model-value="handleStorageRateChange"
+                />
+                <div
+                    v-else
+                    class="d-flex align-center ga-2"
+                >
+                    <v-icon
+                        size="small"
+                        color="success"
+                    >
+                        mdi-arrow-right-bold
+                    </v-icon>
+                    <span>Incoming: <strong>{{ storageInflow }}</strong> /min</span>
+                </div>
+
+                <div class="text-caption text-medium-emphasis mt-2">
+                    <template v-if="storageMode === STORAGE_MODE_SOURCE">
+                        Emits the chosen item at a fixed rate; it has no inputs.
+                    </template>
+                    <template v-else>
+                        Collects one item type; it has no outputs. Click Analyze to refresh the incoming rate.
+                    </template>
+                    <template v-if="storageIsFluid">
+                        Fluid item: connects with pipes (fluid buffer).
+                    </template>
+                </div>
+            </div>
+
             <v-checkbox
                 v-if="infiniteSourceEligible"
                 :model-value="!!selected.infiniteSource"
@@ -471,6 +642,10 @@ function handleTimeChange(value) {
 
 .throughput-field :deep(input) {
   text-align: right;
+}
+
+.storage-section {
+  margin-top: 4px;
 }
 
 .output-row .throughput-name {

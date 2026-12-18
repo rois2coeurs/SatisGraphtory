@@ -6,6 +6,11 @@ import { strongly_connected_components_standalone } from "./algorithms";
 import { spliceUtil } from "./util";
 import { effectiveOutputSlots, updateNodeTierExternal } from "./nodeActions";
 import { isFluidItemId } from "./fluidItems";
+import {
+    applyStorageConfig,
+    isStorageNode,
+    storageSinkItemId,
+} from "./storage";
 
 export const recalculateStorageContainers = function () {
     const nodeUnion = new Set(Object.keys(this.nodeIn));
@@ -137,7 +142,15 @@ export const recalculateStorageContainers = function () {
                     node.machine.name === "Logistic"
                 ) {
                     if (node.infiniteSource) {
-                        node.childProvides = [];
+                        // an infinite source / storage source provides
+                        // exactly what it contains, so downstream
+                        // splitters/mergers/storages learn their items
+                        node.childProvides = (node.containedItems || [])
+                            .filter(Boolean)
+                            .map((item) => ({
+                                item: { item },
+                                source: origin,
+                            }));
                     } else {
                         const combinedProvidesSource = new Set();
                         const deduped = [];
@@ -280,10 +293,12 @@ export const recalculateStorageContainers = function () {
 
             nodeGroupSource.forEach((node) => {
                 if (
-                    node.machine.name !== "Container" &&
-                    node.machine.name !== "Logistic"
+                    (node.machine.name !== "Container" &&
+                        node.machine.name !== "Logistic") ||
+                    isStorageNode(node)
                 ) {
-                    // NoOp
+                    // NoOp - storage nodes get their items from their own
+                    // configuration or their inputs, never from targets
                 } else {
                     if (
                         node.allowedIn.length === 0 &&
@@ -348,6 +363,18 @@ export const addPath = function (passedThis, source, target) {
         targetSlotsUsed,
     );
 
+    // a sink storage restricted to one item only accepts that item
+    const sinkItemId = storageSinkItemId(target);
+    if (
+        sinkItemId !== null &&
+        (source.allowedOut || []).length > 0 &&
+        !(source.allowedOut || []).includes(sinkItemId)
+    ) {
+        return;
+    }
+    const targetAllowedIn =
+        sinkItemId !== null ? [sinkItemId] : target.allowedIn || [];
+
     const allPathTypes = passedThis.props.parentAccessor.state.path_type.path_type;
     const itemsTable = passedThis.props.parentAccessor.state.recipe.item;
 
@@ -368,8 +395,12 @@ export const addPath = function (passedThis, source, target) {
 
         if (unclaimedOutputs.length > 0) {
             const targetWants = unclaimedOutputs.filter((itemId) =>
-                (target.allowedIn || []).includes(itemId),
+                targetAllowedIn.includes(itemId),
             );
+            if (sinkItemId !== null && targetWants.length === 0) {
+                // the only item the sink accepts is already claimed
+                return;
+            }
             carriesItem =
                 targetWants.length === 1
                     ? targetWants[0]
@@ -389,13 +420,12 @@ export const addPath = function (passedThis, source, target) {
                 : "belt";
         } else {
             const hasOverlap =
-                (source.allowedOut || []).length &&
-                (target.allowedIn || []).length;
+                (source.allowedOut || []).length && targetAllowedIn.length;
             const candidateItemIds = hasOverlap
                 ? (source.allowedOut || []).filter((itemId) =>
-                    (target.allowedIn || []).includes(itemId),
+                    targetAllowedIn.includes(itemId),
                 )
-                : [...(source.allowedOut || []), ...(target.allowedIn || [])];
+                : [...(source.allowedOut || []), ...targetAllowedIn];
             transportType = candidateItemIds.some((itemId) =>
                 isFluidItemId(itemId, itemsTable),
             )
@@ -598,6 +628,14 @@ export const removePath = function (d, t) {
             node.containedItems = [];
             node.containedItemsMap = [];
             node.allowedOut = [];
+        }
+        if (isStorageNode(node)) {
+            // a storage keeps its configured item (and transport type)
+            applyStorageConfig(
+                node,
+                t.props.parentAccessor.state.recipe.item,
+                t,
+            );
         }
     });
 };

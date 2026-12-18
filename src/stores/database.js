@@ -118,6 +118,13 @@ export const useDatabaseStore = defineStore('database', {
             return state.tables.machine_node.filter(node => node.machine_class.name === 'Logistic');
         },
 
+        // Machine node used for the Logistics menu's "Storage" entry
+        // (lowest-tier storage container).
+        storageMachineNode: state => {
+            if (!state.tables) return null;
+            return state.tables.machine_node.find(node => node.machine_class.name === 'Container') || null;
+        },
+
         searchCatalog: state => {
             if (!state.tables) return [];
             const entries = [];
@@ -165,6 +172,19 @@ export const useDatabaseStore = defineStore('database', {
                         data: node,
                     });
                 });
+
+            const storageNode = state.tables.machine_node.find(node => node.machine_class.name === 'Container');
+            if (storageNode) {
+                entries.push({
+                    kind: 'storage',
+                    key: 'storage',
+                    name: 'Storage',
+                    sublabel: 'Logistics',
+                    icon: storageNode.icon,
+                    machineIcon: storageNode.icon,
+                    data: storageNode,
+                });
+            }
 
             return entries;
         },

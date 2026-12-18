@@ -12,6 +12,13 @@ import {
     updateNodeTierExternal,
     upgrade_node_tier,
 } from '../graph/nodeActions';
+import {
+    STORAGE_MODE_SINK,
+    STORAGE_MODE_SOURCE,
+    isStorageNode,
+    isStorageSource,
+    setStorageConfig,
+} from '../graph/storage';
 
 const props = defineProps({
     engine: { type: Object, required: true },
@@ -30,6 +37,8 @@ const open = computed({
 
 const canUpgrade = computed(() => !!node.value && can_upgrade_tier(node.value));
 const canDowngrade = computed(() => !!node.value && can_downgrade_tier(node.value));
+const isStorage = computed(() => isStorageNode(node.value));
+const isSource = computed(() => isStorageSource(node.value));
 
 function inspect() {
     select_node(node.value, props.engine);
@@ -65,6 +74,32 @@ function downgrade() {
     close_context_menu(props.engine);
 }
 
+function reselect(changedNode) {
+    // force the (non-deep-reactive) SelectorPanel to re-read the mutated node
+    props.engine.setState({ selectedNode: null });
+    props.engine.setState({ selectedNode: changedNode });
+}
+
+function storageSettings() {
+    if (props.engine.state.selectedNode === node.value) {
+        reselect(node.value);
+    } else {
+        select_node(node.value, props.engine);
+    }
+    close_context_menu(props.engine);
+}
+
+function toggleStorageMode() {
+    const changedNode = node.value;
+    setStorageConfig(props.engine, changedNode, {
+        mode: isSource.value ? STORAGE_MODE_SINK : STORAGE_MODE_SOURCE,
+    });
+    if (props.engine.state.selectedNode === changedNode) {
+        reselect(changedNode);
+    }
+    close_context_menu(props.engine);
+}
+
 function remove() {
     delete_node(node.value, props.engine);
     props.engine.updateGraphHelper();
@@ -89,6 +124,20 @@ function remove() {
                 </template>
                 Inspect
             </v-list-item>
+            <template v-if="isStorage">
+                <v-list-item @click="storageSettings">
+                    <template #prepend>
+                        <v-icon>mdi-cog</v-icon>
+                    </template>
+                    Storage Settings
+                </v-list-item>
+                <v-list-item @click="toggleStorageMode">
+                    <template #prepend>
+                        <v-icon>{{ isSource ? 'mdi-tray-arrow-down' : 'mdi-tray-arrow-up' }}</v-icon>
+                    </template>
+                    {{ isSource ? 'Use as Sink' : 'Use as Source' }}
+                </v-list-item>
+            </template>
             <v-list-item @click="duplicate">
                 <template #prepend>
                     <v-icon>mdi-content-copy</v-icon>

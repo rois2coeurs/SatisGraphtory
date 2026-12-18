@@ -392,15 +392,14 @@ export const analyzeGraph = function (optimize = false) {
                         nodeGroupSource.forEach((node) => {
                             node.efficiency = 1;
                             node.itemsPerMinute = {};
+                            node.itemThroughPut = {};
                             providedSet.forEach((providedItem) => {
                                 const resourceCount = resources[providedItem];
                                 node.itemsPerMinute[providedItem] =
                                     resourceCount;
-                                node.itemThroughPut = {
-                                    [providedItem]: {
-                                        max: resourceCount,
-                                        actual: resourceCount,
-                                    },
+                                node.itemThroughPut[providedItem] = {
+                                    max: resourceCount,
+                                    actual: resourceCount,
                                 };
                             });
                         });
