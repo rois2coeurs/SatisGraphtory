@@ -1,6 +1,13 @@
 node_modules
 dist
 .git
+.github
+.claude
 *.log
 .vscode
+.idea
 .DS_Store
+.env
+.env.*
+Dockerfile
+.dockerignore
