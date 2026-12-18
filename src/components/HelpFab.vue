@@ -90,8 +90,8 @@ const legend = [
                         it
                     </li>
                     <li>
-                        <span class="key">BACKSPACE</span> on a selected
-                        node/path to delete it
+                        <span class="key">BACKSPACE</span> on selected
+                        nodes/path to delete them
                     </li>
                     <li>
                         Hold <span class="key">SHIFT</span> and drag from node
@@ -100,6 +100,30 @@ const legend = [
                     <li>
                         <span class="key">MOUSE SCROLL</span> on a node to
                         control its overclock
+                    </li>
+                    <li>
+                        <span class="key">CTRL</span>/<span class="key">SHIFT</span>
+                        + <span class="key">CLICK</span> to add/remove a node from
+                        the selection
+                    </li>
+                    <li>
+                        Hold <span class="key">SHIFT</span> and drag on empty space
+                        to box-select nodes (add <span class="key">CTRL</span> to
+                        extend the selection); drag a selected node to move them all
+                    </li>
+                    <li>
+                        <span class="key">CTRL+C</span> / <span class="key">CTRL+V</span>
+                        to copy/paste nodes, <span class="key">CTRL+X</span> to cut,
+                        <span class="key">CTRL+A</span> to select all
+                    </li>
+                    <li>
+                        <span class="key">CTRL+Z</span> to undo,
+                        <span class="key">CTRL+Y</span> /
+                        <span class="key">CTRL+SHIFT+Z</span> to redo
+                    </li>
+                    <li>
+                        <span class="key">MOUSE SCROLL</span> on empty space or
+                        <span class="key">CTRL+SCROLL</span> anywhere to zoom
                     </li>
                 </ul>
 
