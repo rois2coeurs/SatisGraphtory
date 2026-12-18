@@ -6,4 +6,9 @@ export default defineConfig({
     server: {
         port: 8090,
     },
+    test: {
+        // only this checkout's tests (not .claude/worktrees/*)
+        include: ['tests/**/*.test.js'],
+        environment: 'node',
+    },
 });
