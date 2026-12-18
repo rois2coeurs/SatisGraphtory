@@ -1,5 +1,6 @@
 <script setup>
 import { ref } from "vue";
+import TitledDialog from "./common/TitledDialog.vue";
 
 const aboutOpen = ref(false);
 const issuesOpen = ref(false);
@@ -44,131 +45,99 @@ const knownIssues = [
         </v-list-item>
     </v-list>
 
-    <v-dialog
+    <TitledDialog
         v-model="aboutOpen"
+        title="About/Disclaimers"
+        icon="mdi-information-outline"
+        color="primary"
         max-width="480"
     >
-        <v-card>
-            <v-toolbar
-                color="primary"
-                density="comfortable"
-            >
-                <v-icon class="ml-4 mr-2">
-                    mdi-information-outline
-                </v-icon>
-                <v-toolbar-title>About/Disclaimers</v-toolbar-title>
-                <v-btn
-                    icon
-                    variant="text"
-                    @click="aboutOpen = false"
-                >
-                    <v-icon>mdi-close</v-icon>
-                </v-btn>
-            </v-toolbar>
-
-            <v-card-text class="pa-0">
-                <v-list
-                    lines="two"
-                    density="compact"
-                >
-                    <v-list-item
-                        v-for="person in credits"
-                        :key="person.name"
-                        :href="person.href"
-                        target="_blank"
-                        rel="noopener"
-                        :title="person.name"
-                        :subtitle="person.sub"
-                    >
-                        <template #prepend>
-                            <v-avatar
-                                color="primary"
-                                variant="tonal"
-                            >
-                                <v-img
-                                    :src="person.avatar"
-                                    :alt="person.name"
-                                >
-                                    <template #error>
-                                        <v-icon>mdi-account</v-icon>
-                                    </template>
-                                </v-img>
-                            </v-avatar>
-                        </template>
-                        <template #append>
-                            <v-icon
-                                size="small"
-                                color="medium-emphasis"
-                            >
-                                mdi-open-in-new
-                            </v-icon>
-                        </template>
-                    </v-list-item>
-                </v-list>
-
-                <v-divider />
-
-                <div class="pa-4 text-body-2 text-medium-emphasis">
-                    <p class="mb-2">
-                        Not officially affiliated with Satisfactory, Coffee
-                        Stain Studios AB, or THQ Nordic AB.
-                    </p>
-                    <p class="mb-2">
-                        Item/building/recipe icons sourced from the community
-                        project
-                        <em>greeny/SatisfactoryTools</em>.
-                    </p>
-                    <p class="mb-0">
-                        This build is an unofficial rewrite/update, in Vue, of
-                        the original SatisGraphtory, with game data regenerated
-                        from the game's own files rather than the original 2019
-                        dataset.
-                    </p>
-                </div>
-            </v-card-text>
-        </v-card>
-    </v-dialog>
-
-    <v-dialog
-        v-model="issuesOpen"
-        max-width="480"
-    >
-        <v-card>
-            <v-toolbar
-                color="warning"
-                density="comfortable"
-            >
-                <v-icon class="ml-4 mr-2">
-                    mdi-alert-outline
-                </v-icon>
-                <v-toolbar-title>Known Issues</v-toolbar-title>
-                <v-btn
-                    icon
-                    variant="text"
-                    @click="issuesOpen = false"
-                >
-                    <v-icon>mdi-close</v-icon>
-                </v-btn>
-            </v-toolbar>
-
+        <v-card-text class="pa-0">
             <v-list
-                density="comfortable"
-                class="wrap-list"
+                lines="two"
+                density="compact"
             >
                 <v-list-item
-                    v-for="issue in knownIssues"
-                    :key="issue"
+                    v-for="person in credits"
+                    :key="person.name"
+                    :href="person.href"
+                    target="_blank"
+                    rel="noopener"
+                    :title="person.name"
+                    :subtitle="person.sub"
                 >
                     <template #prepend>
-                        <v-icon color="warning">
-                            mdi-circle-small
+                        <v-avatar
+                            color="primary"
+                            variant="tonal"
+                        >
+                            <v-img
+                                :src="person.avatar"
+                                :alt="person.name"
+                            >
+                                <template #error>
+                                    <v-icon>mdi-account</v-icon>
+                                </template>
+                            </v-img>
+                        </v-avatar>
+                    </template>
+                    <template #append>
+                        <v-icon
+                            size="small"
+                            color="medium-emphasis"
+                        >
+                            mdi-open-in-new
                         </v-icon>
                     </template>
-                    {{ issue }}
                 </v-list-item>
             </v-list>
-        </v-card>
-    </v-dialog>
+
+            <v-divider />
+
+            <div class="pa-4 text-body-2 text-medium-emphasis">
+                <p class="mb-2">
+                    Not officially affiliated with Satisfactory, Coffee
+                    Stain Studios AB, or THQ Nordic AB.
+                </p>
+                <p class="mb-2">
+                    Item/building/recipe icons sourced from the community
+                    project
+                    <em>greeny/SatisfactoryTools</em>.
+                </p>
+                <p class="mb-0">
+                    This build is an unofficial rewrite/update, in Vue, of
+                    the original SatisGraphtory, with game data regenerated
+                    from the game's own files rather than the original 2019
+                    dataset.
+                </p>
+            </div>
+        </v-card-text>
+    </TitledDialog>
+
+    <TitledDialog
+        v-model="issuesOpen"
+        title="Known Issues"
+        icon="mdi-alert-outline"
+        color="warning"
+        max-width="480"
+    >
+        <v-list
+            density="comfortable"
+            class="wrap-list"
+        >
+            <v-list-item
+                v-for="issue in knownIssues"
+                :key="issue"
+            >
+                <template #prepend>
+                    <v-icon color="warning">
+                        mdi-circle-small
+                    </v-icon>
+                </template>
+                {{ issue }}
+            </v-list-item>
+        </v-list>
+    </TitledDialog>
 </template>
 
 <style scoped>
