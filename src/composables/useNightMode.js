@@ -1,15 +1,14 @@
 import { ref } from 'vue';
 import { useTheme } from 'vuetify';
 import { localStore, safeGetMigrated, safeSet } from '../safeStorage';
+import { LEGACY_NIGHT_MODE_KEY, NIGHT_MODE_KEY } from '../storageKeys';
 
-// Was stored under the un-namespaced 'nightMode' key before.
-const NIGHT_MODE_KEY = 'satisgraphtory.nightMode';
 const THEME_BY_MODE = { dark: 'satisDark', light: 'satisLight' };
 
 // Day/night toggle: persists the choice in localStorage and maps it to the
 // Vuetify theme. Must be called from a component's setup().
 export function useNightMode() {
-    const night = ref(safeGetMigrated(localStore, NIGHT_MODE_KEY, 'nightMode') === 'dark' ? 'dark' : 'light');
+    const night = ref(safeGetMigrated(localStore, NIGHT_MODE_KEY, LEGACY_NIGHT_MODE_KEY) === 'dark' ? 'dark' : 'light');
     safeSet(localStore, NIGHT_MODE_KEY, night.value);
     const theme = useTheme();
     const applyTheme = () => {

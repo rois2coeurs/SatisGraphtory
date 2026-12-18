@@ -1,9 +1,14 @@
 import * as d3 from "d3";
 import constants from "./constants";
 
-// Multi-node selection. `t.selection` is the source of truth (a Set of node
-// objects); `t.state.selectedNode` mirrors it when exactly one node is
-// selected so the single-node side panels keep working.
+// All node/path selection logic lives here.
+//
+// Nodes: `t.selection` (a Set of node objects) is the single source of truth;
+// `t.state.selectedNode` mirrors it when exactly one node is selected so the
+// single-node side panels keep working, and `t.state.selectedCount` mirrors
+// its size.
+// Path: `t.state.selectedPath` holds the one selected link (paths and nodes
+// are never selected at the same time).
 
 const updateSelectionState = (t) => {
     const size = t.selection.size;
@@ -21,9 +26,26 @@ export const syncSelectionClasses = (t) => {
         .classed(constants.selectedNodeClass, (d) => t.selection.has(d));
 };
 
-export const clearPathSelection = (t) => {
+const hidePathHighlights = () => {
     d3.selectAll("." + constants.lineStylingFullClass).attr("display", "none");
+};
+
+export const clearPathSelection = (t) => {
+    hidePathHighlights();
     t.setState({ selectedPath: null });
+};
+
+export const clearNodeSelection = (t) => {
+    d3.selectAll("." + constants.selectedNodeClass)
+        .classed(constants.selectedNodeClass, false)
+        .classed(constants.graphNodeGrabbedClass, false);
+    t.selection.clear();
+    t.setState({ selectedNode: null, selectedCount: 0 });
+};
+
+export const deselectAll = (t) => {
+    clearPathSelection(t);
+    clearNodeSelection(t);
 };
 
 export const setSelectedNodes = (t, nodes) => {
@@ -35,6 +57,19 @@ export const setSelectedNodes = (t, nodes) => {
 export const addSelectedNodes = (t, nodes) => {
     nodes.forEach((node) => t.selection.add(node));
     updateSelectionState(t);
+};
+
+export const selectAllNodes = (t) => {
+    deselectAll(t);
+    setSelectedNodes(t, t.graphData.nodes);
+};
+
+// Plain click: select only this node; clicking the only selected node again
+// deselects it.
+export const selectNode = (t, node) => {
+    const wasOnlySelection = t.selection.size === 1 && t.selection.has(node);
+    deselectAll(t);
+    if (!wasOnlySelection) setSelectedNodes(t, [node]);
 };
 
 export const toggleNodeSelection = (t, node) => {
@@ -53,9 +88,18 @@ export const unselectNode = (t, node) => {
     updateSelectionState(t);
 };
 
-export const getSelectedNodes = (t) => {
-    if (t.selection.size) return [...t.selection];
-    return t.state.selectedNode ? [t.state.selectedNode] : [];
+export const getSelectedNodes = (t) => [...t.selection];
+
+// Click on a path: select it (highlighting its full-styling elements, found
+// under `pathGroupEl`); clicking the selected path again deselects it.
+export const togglePathSelection = (t, path, pathGroupEl) => {
+    const wasSelected = t.state.selectedPath === path;
+    deselectAll(t);
+    if (wasSelected) return;
+    t.setState({ selectedPath: path });
+    d3.select(pathGroupEl)
+        .selectAll("." + constants.lineStylingFullClass)
+        .attr("display", "inherit");
 };
 
 // Shift-drag on empty canvas draws a rectangle; nodes whose centre falls

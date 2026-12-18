@@ -1,9 +1,8 @@
 import constants from "./constants";
 import { addPath, removePath } from "./edgeActions";
 import * as d3 from "d3";
-import { deselect_path_and_nodes } from "./graphActions";
 import { spliceUtil } from "./util";
-import { syncSelectionClasses, toggleNodeSelection, unselectNode } from "./selection";
+import { selectNode, toggleNodeSelection, unselectNode } from "./selection";
 
 import { parseSvg } from "d3-interpolate/src/transform/parse";
 import { isStorageSink } from "./storage";
@@ -56,9 +55,6 @@ export const add_node = (d, t) => {
 };
 
 export const delete_node = function (node, t) {
-    if (t.state.selectedNode === node) {
-        remove_select_from_nodes(t);
-    }
     unselectNode(t, node);
 
     const toSplice = t.graphData.links.filter(function (l) {
@@ -130,23 +126,12 @@ export const downgrade_node_tier = (node) => {
     return true;
 };
 
-export const select_node = function (node, t) {
-    // clicking the only selected node again deselects it
-    const wasOnlySelection = t.selection.size === 1 && t.selection.has(node);
-    deselect_path_and_nodes(t);
-    if (!wasOnlySelection) {
-        t.selection.add(node);
-        t.setState({ selectedNode: node, selectedCount: 1 });
-        syncSelectionClasses(t);
-    }
-};
-
 export const node_clicked = function (d, t) {
     const ev = d3.event;
     if (ev && (ev.ctrlKey || ev.metaKey || ev.shiftKey)) {
         toggleNodeSelection(t, d);
     } else {
-        select_node(d, t);
+        selectNode(t, d);
     }
 };
 
@@ -162,14 +147,6 @@ export const open_context_menu = function (node, t) {
 
 export const close_context_menu = function (t) {
     t.setState({ contextMenu: null });
-};
-
-export const remove_select_from_nodes = function (graphSvg) {
-    d3.selectAll("." + constants.selectedNodeClass)
-        .classed(constants.selectedNodeClass, false)
-        .classed(constants.graphNodeGrabbedClass, false);
-    if (graphSvg.selection) graphSvg.selection.clear();
-    graphSvg.setState({ selectedNode: null, selectedCount: 0 });
 };
 
 export const node_mouse_over = function (d, graphSvg) {

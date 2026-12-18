@@ -1,5 +1,5 @@
 import constants from "./constants";
-import { deselect_path_and_nodes } from "./graphActions";
+import { togglePathSelection } from "./selection";
 import * as d3 from "d3";
 import TinyQueue from "./TinyQueue";
 import { strongly_connected_components_standalone } from "./algorithms";
@@ -555,23 +555,7 @@ export const addPath = function (passedThis, source, target) {
 
 export const pathMouseClick = function (d, t) {
     d3.event.stopImmediatePropagation();
-    const parentElement = d3.select(this.parentElement);
-
-    if (t.state && t.state.selectedPath && t.state.selectedPath === d) {
-        // set the new selected one to this one
-        deselect_path_and_nodes.call(this, t);
-    } else {
-        deselect_path_and_nodes.call(this, t);
-        d3.selectAll("." + constants.lineStylingFullClass).attr(
-            "display",
-            "none",
-        );
-        t.setState({ selectedPath: d });
-        const both = parentElement.selectAll(
-            "." + constants.lineStylingFullClass,
-        );
-        both.attr("display", "inherit");
-    }
+    togglePathSelection(t, d, this.parentElement);
 };
 
 export const removePath = function (d, t) {

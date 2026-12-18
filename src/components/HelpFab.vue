@@ -2,16 +2,17 @@
 import { ref } from "vue";
 import TitledDialog from "./common/TitledDialog.vue";
 import { localStore, safeGet, safeSet } from "../safeStorage";
+import { HELP_DONT_SHOW_KEY } from "../storageKeys";
 
-const dontShowAgain = safeGet(localStore, "dontShowAgainv2") === "1";
-safeSet(localStore, "dontShowAgainv2", dontShowAgain ? "1" : "0");
+const dontShowAgain = safeGet(localStore, HELP_DONT_SHOW_KEY) === "1";
+safeSet(localStore, HELP_DONT_SHOW_KEY, dontShowAgain ? "1" : "0");
 
 const open = ref(!dontShowAgain);
 const dontShow = ref(dontShowAgain);
 
 function toggleDontShow(value) {
     dontShow.value = value;
-    safeSet(localStore, "dontShowAgainv2", value ? "1" : "0");
+    safeSet(localStore, HELP_DONT_SHOW_KEY, value ? "1" : "0");
 }
 
 const legend = [

@@ -14,10 +14,10 @@ import {
     node_mouse_over,
     node_mouse_up,
     open_context_menu,
-    remove_select_from_nodes,
     wheelZoomCalculation,
 } from "./nodeActions";
 import { drag_drag, drag_end, drag_start } from "./mouseEvents";
+import { clearNodeSelection } from "./selection";
 import {
     calculateLabelPositions,
     insertEdgeLabel,
@@ -1182,7 +1182,7 @@ export const updateGraph = function (
         })
         .on("dblclick", function (d) {
             d3.event.stopImmediatePropagation();
-            remove_select_from_nodes(t);
+            clearNodeSelection(t);
 
             if (useExperimentalFeature("nodePhysics")) {
                 //double click
@@ -1311,12 +1311,6 @@ export const updateGraph = function (
         .alpha(Math.max(simulation.alpha(), 0.3))
         .alphaTarget(t.isDraggingNode ? 0.3 : 0)
         .restart();
-};
-
-export const deselect_path_and_nodes = function (t) {
-    t.setState({ selectedPath: null, selectedNode: null });
-    d3.selectAll("." + constants.lineStylingFullClass).attr("display", "none");
-    remove_select_from_nodes(t);
 };
 
 export const zoom_actions = (graphObjects) => {
