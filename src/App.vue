@@ -16,6 +16,7 @@ import HelpFab from './components/HelpFab.vue';
 import ShareButton from './components/ShareButton.vue';
 import SearchDialog from './components/SearchDialog.vue';
 import SchematicMenu from './components/SchematicMenu.vue';
+import ConfirmDialog from './components/common/ConfirmDialog.vue';
 
 const showOptimize = useExperimentalFeature('opt');
 
@@ -207,34 +208,13 @@ onUnmounted(() => window.removeEventListener('keydown', handleGlobalKeydown));
             </div>
         </v-main>
 
-        <v-dialog
+        <ConfirmDialog
             v-model="clearDialogOpen"
-            max-width="400"
-        >
-            <v-card>
-                <v-card-title>Clear Graph?</v-card-title>
-                <v-card-text>Are you sure you want to clear everything?</v-card-text>
-                <v-card-actions>
-                    <v-spacer />
-                    <v-btn
-                        variant="text"
-                        @click="clearDialogOpen = false"
-                    >
-                        Cancel
-                    </v-btn>
-                    <v-btn
-                        color="secondary"
-                        variant="outlined"
-                        @click="confirmClear"
-                    >
-                        <v-icon start>
-                            mdi-delete
-                        </v-icon>
-                        Yes, I'm sure!
-                    </v-btn>
-                </v-card-actions>
-            </v-card>
-        </v-dialog>
+            title="Clear Graph?"
+            text="Are you sure you want to clear everything?"
+            confirm-text="Yes, I'm sure!"
+            @confirm="confirmClear"
+        />
 
         <SearchDialog
             v-if="ready && graphCanvas"
