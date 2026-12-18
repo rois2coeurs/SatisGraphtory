@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia';
 import { inflateStoredGraph, loadDefaultGraph } from '../graph/util';
+import { localStore, safeGet, safeRemove, safeSet, sessionStore } from '../safeStorage';
 
 // Autosave + multiple schematic management, persisted in localStorage.
 //
@@ -26,31 +27,6 @@ const POLL_INTERVAL_MS = 2000;
 
 const dataKey = (id) => DATA_PREFIX + id;
 
-function safeGet(storage, key) {
-    try {
-        return storage.getItem(key);
-    } catch (_e) {
-        return null;
-    }
-}
-
-function safeSet(storage, key, value) {
-    try {
-        storage.setItem(key, value);
-        return null;
-    } catch (e) {
-        return e;
-    }
-}
-
-function safeRemove(storage, key) {
-    try {
-        storage.removeItem(key);
-    } catch (_e) {
-        // ignore
-    }
-}
-
 function isQuotaError(e) {
     return !!e && (
         e.name === 'QuotaExceededError'
@@ -61,7 +37,7 @@ function isQuotaError(e) {
 }
 
 function readIndex() {
-    const raw = safeGet(window.localStorage, INDEX_KEY);
+    const raw = safeGet(localStore, INDEX_KEY);
     if (!raw) return { list: [], corrupt: false };
     try {
         const parsed = JSON.parse(raw);
@@ -84,7 +60,7 @@ function newId() {
 }
 
 function loadStoredGraph(id) {
-    const raw = safeGet(window.localStorage, dataKey(id));
+    const raw = safeGet(localStore, dataKey(id));
     if (!raw) return null;
     const data = inflateStoredGraph(raw);
     if (!data || !data.graphData) throw new Error('missing graph data');
@@ -139,7 +115,7 @@ export const useSchematicsStore = defineStore('schematics', {
         },
 
         writeIndex() {
-            const err = safeSet(window.localStorage, INDEX_KEY, JSON.stringify(this.list));
+            const err = safeSet(localStore, INDEX_KEY, JSON.stringify(this.list));
             if (err) this.reportSaveError(err);
             return !err;
         },
@@ -155,8 +131,8 @@ export const useSchematicsStore = defineStore('schematics', {
 
         setActive(id) {
             this.activeId = id;
-            safeSet(window.sessionStorage, SESSION_KEY, id);
-            safeSet(window.localStorage, LAST_KEY, id);
+            safeSet(sessionStore, SESSION_KEY, id);
+            safeSet(localStore, LAST_KEY, id);
         },
 
         uniqueName(base) {
@@ -190,8 +166,8 @@ export const useSchematicsStore = defineStore('schematics', {
             }
 
             const candidates = [
-                safeGet(window.sessionStorage, SESSION_KEY),
-                safeGet(window.localStorage, LAST_KEY),
+                safeGet(sessionStore, SESSION_KEY),
+                safeGet(localStore, LAST_KEY),
                 ...this.sorted.map(s => s.id),
             ];
             const id = candidates.find(c => c && this.list.some(s => s.id === c));
@@ -282,7 +258,7 @@ export const useSchematicsStore = defineStore('schematics', {
             }
             if (snapshot === lastSnapshot) return;
 
-            const err = safeSet(window.localStorage, dataKey(this.activeId), engine.compressSnapshot(snapshot));
+            const err = safeSet(localStore, dataKey(this.activeId), engine.compressSnapshot(snapshot));
             if (err) {
                 this.reportSaveError(err);
                 return;
@@ -311,7 +287,7 @@ export const useSchematicsStore = defineStore('schematics', {
         },
 
         onStorage(e) {
-            if (e.storageArea !== window.localStorage) return;
+            if (e.storageArea !== localStore) return;
             if (e.key === null || e.key === INDEX_KEY) {
                 this.refreshList();
             }
@@ -410,7 +386,7 @@ export const useSchematicsStore = defineStore('schematics', {
             const wasActive = id === this.activeId;
             if (wasActive) this.activeId = null;
             this.writeIndex();
-            safeRemove(window.localStorage, dataKey(id));
+            safeRemove(localStore, dataKey(id));
 
             if (!wasActive) return;
             const next = this.sorted[0];

@@ -5,6 +5,7 @@ import { useDatabaseStore } from './stores/database';
 import { createParentAccessor } from './graph/createParentAccessor';
 import { clearShareHash, loadSharedGraphFromHash, useExperimentalFeature } from './graph/util';
 import { useSchematicsStore } from './stores/schematics';
+import { localStore, safeGetMigrated, safeSet } from './safeStorage';
 import MachineList from './components/MachineList.vue';
 import ResourceNodeList from './components/ResourceNodeList.vue';
 import GraphCanvas from './components/GraphCanvas.vue';
@@ -68,14 +69,16 @@ function confirmClear() {
     clearDialogOpen.value = false;
 }
 
-const night = ref(window.localStorage.getItem('nightMode') === 'dark' ? 'dark' : 'light');
-window.localStorage.setItem('nightMode', night.value);
+// Was stored under the un-namespaced 'nightMode' key before.
+const NIGHT_MODE_KEY = 'satisgraphtory.nightMode';
+const night = ref(safeGetMigrated(localStore, NIGHT_MODE_KEY, 'nightMode') === 'dark' ? 'dark' : 'light');
+safeSet(localStore, NIGHT_MODE_KEY, night.value);
 const theme = useTheme();
 theme.global.name.value = night.value === 'dark' ? 'satisDark' : 'satisLight';
 
 function toggleNight() {
     night.value = night.value === 'dark' ? 'light' : 'dark';
-    window.localStorage.setItem('nightMode', night.value);
+    safeSet(localStore, NIGHT_MODE_KEY, night.value);
     theme.global.name.value = night.value === 'dark' ? 'satisDark' : 'satisLight';
 }
 
