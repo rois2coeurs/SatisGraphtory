@@ -1,11 +1,15 @@
 import { applyStorageConfig, normalizeStorageConfig } from './storage';
 
+// machine_node rows carry their tier through machine_version (Mk.1 < Mk.2 ...).
+const tierRank = (node) => (node.machine_version && node.machine_version.rank) || 0;
+const byTierRank = (a, b) => tierRank(a) - tierRank(b);
+
 // Mirrors the addNode payload construction inlined in SidebarButton.jsx's
 // onClick handler (recovered-source/src/components/SidebarButton.jsx).
 export function buildRecipeNodePayload(recipe, tables) {
     const machineNodes = tables.machine_node
         .slice()
-        .sort((a, b) => (a.rank || 0) - (b.rank || 0));
+        .sort(byTierRank);
     const upgrades = machineNodes.filter(
         (node) => node.machine_class.id === recipe.machine_class.id,
     );
@@ -29,7 +33,7 @@ export function buildRecipeNodePayload(recipe, tables) {
 export function buildMinerNodePayload(spring, purityName, tables) {
     const machineNodes = tables.machine_node
         .slice()
-        .sort((a, b) => (a.rank || 0) - (b.rank || 0));
+        .sort(byTierRank);
     const upgrades = machineNodes.filter(
         (node) => node.machine_class.id === spring.machine_class.id,
     );
@@ -56,7 +60,7 @@ export function buildMinerNodePayload(spring, purityName, tables) {
 export function buildLogisticNodePayload(machineNode, tables) {
     const machineNodes = tables.machine_node
         .slice()
-        .sort((a, b) => (a.rank || 0) - (b.rank || 0));
+        .sort(byTierRank);
     const upgrades = machineNodes.filter(
         (node) =>
             node.machine_class.id === machineNode.machine_class.id &&
@@ -79,11 +83,7 @@ export function buildLogisticNodePayload(machineNode, tables) {
 export function buildStorageNodePayload(tables, config = {}, instanceId = null) {
     const upgrades = tables.machine_node
         .filter((node) => node.machine_class.name === 'Container')
-        .sort(
-            (a, b) =>
-                ((a.machine_version && a.machine_version.rank) || 0) -
-                ((b.machine_version && b.machine_version.rank) || 0),
-        );
+        .sort(byTierRank);
     const instance =
         (instanceId != null && upgrades.find((node) => node.id === instanceId)) ||
         upgrades[0];
