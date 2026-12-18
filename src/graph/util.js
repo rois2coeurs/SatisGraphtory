@@ -66,13 +66,11 @@ export const rebuildQueryParams = () => {
     return '';
 };
 
-const enabledExperimentalFeatures = ['stg', 'opt'];
-
 export const useExperimentalFeature = (featureName) => {
     const vars = {};
     window.location.href.replace(/[?&]+([^=&]+)=([^&]*)/gi, function (m, key, value) {
         vars[key] = value;
     });
     vars.useExperimentalFeatures = vars.useExperimentalFeatures || '';
-    return (vars.useExperimentalFeatures || '').split(',').includes(featureName) || vars.useExperimentalFeatures === 'all' || enabledExperimentalFeatures.includes(featureName);
+    return (vars.useExperimentalFeatures || '').split(',').includes(featureName) || vars.useExperimentalFeatures === 'all';
 };

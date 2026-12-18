@@ -1,7 +1,6 @@
 import { applyStorageConfig, normalizeStorageConfig } from './storage';
 
-// Mirrors the addNode payload construction inlined in SidebarButton.jsx's
-// onClick handler (recovered-source/src/components/SidebarButton.jsx).
+// addNode payload for a recipe-based machine node.
 export function buildRecipeNodePayload(recipe, tables) {
     const machineNodes = tables.machine_node
         .slice()
@@ -24,8 +23,7 @@ export function buildRecipeNodePayload(recipe, tables) {
     };
 }
 
-// Mirrors InnerNestedSidebarButton.jsx's onClick handler (miners/extractors -
-// spring rows placed at a chosen purity).
+// addNode payload for a miner/extractor (spring row placed at a chosen purity).
 export function buildMinerNodePayload(spring, purityName, tables) {
     const machineNodes = tables.machine_node
         .slice()
@@ -51,8 +49,7 @@ export function buildMinerNodePayload(spring, purityName, tables) {
     };
 }
 
-// Mirrors the 'Logistic'-key branch of SimpleSidebarButton.jsx's onClick
-// handler (splitters/mergers, placed directly with no purity/recipe choice).
+// addNode payload for a splitter/merger (placed directly, no purity/recipe choice).
 export function buildLogisticNodePayload(machineNode, tables) {
     const machineNodes = tables.machine_node
         .slice()

@@ -2,7 +2,6 @@ import { addPath } from "./edgeActions";
 import * as d3 from "d3";
 import constants from "./constants";
 
-// V2 functions
 export const drag_start = function (d, simulation, graphSvg) {
     if (graphSvg.state && graphSvg.state.shiftHeld) {
         //ignore drag...it's probably not important.

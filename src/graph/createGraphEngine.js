@@ -1,6 +1,6 @@
 import { shallowReactive } from "vue";
 import * as d3 from "d3";
-import { parse, stringify } from "flatted/esm";
+import { stringify } from "flatted/esm";
 import pako from "pako";
 import Base64 from "Base64";
 
@@ -22,9 +22,6 @@ import {
 } from "./shareSerialization";
 import { installEditorControls } from "./editorControls";
 import { startBoxSelection, syncSelectionClasses } from "./selection";
-
-export const inflateGraphData = (data) =>
-    parse(pako.inflate(Base64.atob(data), { to: "string" }));
 
 export function createGraphEngine(parentAccessor) {
     const t = {
