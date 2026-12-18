@@ -311,6 +311,8 @@ export const updateOverclock = function (textElement) {
 export const updateNodeTier = function (textElement) {
     textElement.text(function (d) {
         let name = d.instance.machine_version.representation;
+        // process.env.NODE_ENV is statically replaced by Vite
+        // eslint-disable-next-line no-undef
         if (process.env.NODE_ENV && process.env.NODE_ENV !== "production") {
             name += d.id ? "(" + d.id + ")" : "";
         }

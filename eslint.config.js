@@ -5,16 +5,20 @@ import globals from 'globals';
 
 export default [
     {
-        ignores: ['dist/**', 'node_modules/**', 'public/**'],
+        ignores: ['dist/**', 'node_modules/**', 'public/**', '.claude/**'],
     },
     js.configs.recommended,
     ...pluginVue.configs['flat/recommended'],
     {
+        files: ['src/**'],
         languageOptions: {
-            globals: {
-                ...globals.browser,
-                ...globals.node,
-            },
+            globals: globals.browser,
+        },
+    },
+    {
+        files: ['*.config.js', 'tools/**/*.{js,mjs,cjs}'],
+        languageOptions: {
+            globals: globals.node,
         },
     },
     {
