@@ -1,9 +1,9 @@
 import { fromCompact, toCompact } from "./snapshot";
 import { getSelectedNodes, setSelectedNodes } from "./selection";
 import { nextFreeId } from "./nodeActions";
+import constants from "./constants";
 
 const HISTORY_LIMIT = 100;
-const PASTE_OFFSET = 100;
 
 export function installEditorControls(t) {
     const history = { undo: [], redo: [] };
@@ -91,7 +91,7 @@ export function installEditorControls(t) {
     t.pasteClipboard = () => {
         if (!t.clipboard) return false;
         t.pasteCount += 1;
-        const offset = PASTE_OFFSET * t.pasteCount;
+        const offset = constants.pasteOffset * t.pasteCount;
         const compact = JSON.parse(t.clipboard);
         const idMap = new Map();
 
