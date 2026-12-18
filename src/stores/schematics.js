@@ -1,14 +1,20 @@
 import { defineStore } from 'pinia';
 import { inflateStoredGraph, loadDefaultGraph } from '../graph/util';
 import { localStore, safeGet, safeRemove, safeSet, sessionStore } from '../safeStorage';
+import {
+    ACTIVE_SCHEMATIC_KEY as SESSION_KEY,
+    LAST_SCHEMATIC_KEY as LAST_KEY,
+    SCHEMATIC_INDEX_KEY as INDEX_KEY,
+    schematicDataKey as dataKey,
+} from '../storageKeys';
 
 // Autosave + multiple schematic management, persisted in localStorage.
 //
-// Layout:
-//   satisgraphtory.schematics          JSON index: [{ id, name, updatedAt }]
-//   satisgraphtory.schematic.<id>      compressed graph (same format as share links)
-//   satisgraphtory.lastSchematic       id of the last schematic opened (any tab)
-//   sessionStorage activeSchematic     id of the schematic open in *this* tab
+// Layout (keys in storageKeys.js):
+//   SCHEMATIC_INDEX_KEY          JSON index: [{ id, name, updatedAt }]
+//   schematicDataKey(id)         compressed graph (same format as share links)
+//   LAST_SCHEMATIC_KEY           id of the last schematic opened (any tab)
+//   ACTIVE_SCHEMATIC_KEY         (sessionStorage) id open in *this* tab
 //
 // Multi-tab: every tab works on its own schematic id (kept in sessionStorage,
 // so a reload reopens the same one). Saves are last-writer-wins per
@@ -17,15 +23,8 @@ import { localStore, safeGet, safeRemove, safeSet, sessionStore } from '../safeS
 // reloads the newer version; otherwise autosave is paused and the user picks
 // "load theirs", "overwrite" or "save mine as a copy".
 
-const INDEX_KEY = 'satisgraphtory.schematics';
-const DATA_PREFIX = 'satisgraphtory.schematic.';
-const LAST_KEY = 'satisgraphtory.lastSchematic';
-const SESSION_KEY = 'satisgraphtory.activeSchematic';
-
 const SAVE_DEBOUNCE_MS = 500;
 const POLL_INTERVAL_MS = 2000;
-
-const dataKey = (id) => DATA_PREFIX + id;
 
 function isQuotaError(e) {
     return !!e && (
