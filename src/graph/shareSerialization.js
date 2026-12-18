@@ -1,8 +1,9 @@
 import { buildRecipeNodePayload, buildMinerNodePayload, buildLogisticNodePayload, buildStorageNodePayload } from './nodePayloads';
 import { isLogistic } from './nodeKinds';
 import { rowById } from './tableIndex';
+import { round2 } from './util';
 
-const round = (n) => (n == null ? null : Math.round(n * 100) / 100);
+const round = (n) => (n == null ? null : round2(n));
 
 export function serializeGraphForShare(graphData) {
     const nodes = graphData.nodes.map(node => {

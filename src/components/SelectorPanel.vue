@@ -6,6 +6,7 @@ import { downgrade_node_tier, updateNodeTierExternal, upgrade_node_tier, wheelZo
 import { isFluidItem } from '../graph/fluidItems';
 import { isContainer, isLogisticOrContainer } from '../graph/nodeKinds';
 import { rowById } from '../graph/tableIndex';
+import { round2 } from '../graph/util';
 import {
     DEFAULT_STORAGE_RATE,
     STORAGE_MODE_SINK,
@@ -145,10 +146,6 @@ function baseRatePerMinute(quantityPerCycle, cycleTime) {
 
 function rateAtCurrentOverclock(quantityPerCycle, cycleTime) {
     return baseRatePerMinute(quantityPerCycle, cycleTime) * (sliderValue.value / 100);
-}
-
-function round2(n) {
-    return Math.round(n * 100) / 100;
 }
 
 function setOverclockFromRate(quantityPerCycle, cycleTime, desiredRate) {

@@ -1,4 +1,4 @@
-import constants from "./constants";
+import constants, { DUPLICATE_OFFSET } from "./constants";
 import { addPath, removePath } from "./edgeActions";
 import * as d3 from "d3";
 import { deselect_path_and_nodes } from "./graphActions";
@@ -76,10 +76,10 @@ export const delete_node = function (node, t) {
 export const duplicate_node = (original, t) => {
     const clone = {
         id: t.id++,
-        x: (original.x || 0) + 80,
-        y: (original.y || 0) + 80,
-        fx: (original.fx ?? original.x ?? 0) + 80,
-        fy: (original.fy ?? original.y ?? 0) + 80,
+        x: (original.x || 0) + DUPLICATE_OFFSET,
+        y: (original.y || 0) + DUPLICATE_OFFSET,
+        fx: (original.fx ?? original.x ?? 0) + DUPLICATE_OFFSET,
+        fy: (original.fy ?? original.y ?? 0) + DUPLICATE_OFFSET,
         data: original.data,
         machine: original.machine,
         instance: original.instance,

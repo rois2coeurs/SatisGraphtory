@@ -33,3 +33,7 @@ const constants = {
 };
 
 export default constants;
+
+// Offset of a duplicated node from its original (Duplicate in the context
+// menu). Pasted nodes use editorControls.js's PASTE_OFFSET (100 per paste).
+export const DUPLICATE_OFFSET = 80;
