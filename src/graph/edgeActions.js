@@ -349,11 +349,6 @@ export const addPath = function (passedThis, source, target) {
         (passedThis.nodeIn[target.id]
             ? passedThis.nodeIn[target.id].length
             : 0);
-    const _sourceSlotsUsed =
-        source.instance.output_slots ===
-        (passedThis.nodeOut[source.id]
-            ? passedThis.nodeOut[source.id].length
-            : 0);
 
     console.error(
         sourceChecker,
@@ -638,22 +633,6 @@ export const removePath = function (d, t) {
             );
         }
     });
-};
-
-export const calculatePathTooltipPosition = function (link_label, d3) {
-    link_label
-        .attr("x", function (d) {
-            const node = d3
-                .select(link_label.node().parentElement)
-                .selectAll("path")
-                .node();
-            const pathLength = node.getTotalLength();
-            d.point = node.getPointAtLength(pathLength / 2);
-            return d.point.x - d3.select(this).attr("width") / 2;
-        })
-        .attr("y", function (d) {
-            return d.point.y - d3.select(this).attr("height") / 2;
-        });
 };
 
 export const calculateLabelPositions = function (link_label) {

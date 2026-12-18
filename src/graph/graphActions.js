@@ -682,7 +682,6 @@ export const analyzeGraph = function (optimize = false) {
                     });
 
                     linkPairs.forEach((pair) => {
-                        const _source = pair.source;
                         const target = pair.target;
                         const speed = pair.speed;
                         const foundLink = pair.link;
@@ -771,7 +770,6 @@ export const analyzeGraph = function (optimize = false) {
                     let outputIterator = {
                         [nodeInitial.id]: initialItemPerSec * 60,
                     };
-                    let _iteratorTemp = initialItemPerSec * 60;
                     while (i < 999) {
                         const visitedNodes = new Set();
                         const stack = [nodeInitial];
@@ -803,8 +801,6 @@ export const analyzeGraph = function (optimize = false) {
                                 if (links && links.length !== 1) {
                                     throw new Error("Too many links found!!!");
                                 }
-                                const link = links[0];
-                                const _limitedSpeed = link.instance.speed;
                                 resources[outNode.id] =
                                     resources[outNode.id] || 0;
                                 resources[outNode.id] += theseResources;
@@ -837,8 +833,6 @@ export const analyzeGraph = function (optimize = false) {
                             });
                             return outputIterator;
                         } else {
-                            _iteratorTemp += delta;
-
                             resources[initialNode] -=
                                 previousOutput[initialNode];
 
@@ -1244,7 +1238,6 @@ export const updateGraph = function (
         .attr("cursor", "pointer")
         .attr("r", () => 50);
 
-    const callbacks = [];
     addEfficiencyArc(graphNodesEnter, "efficiency", 59, 322);
     addNodeImage(graphNodesEnter);
     insertNodeOverclock(graphNodesEnter);
@@ -1322,8 +1315,6 @@ export const updateGraph = function (
     linkFullObject
         .append("path")
         .classed(constants.lineHitboxObjectClass, true)
-        .on("mouseover", function () {})
-        .on("mouseout", function () {})
         .on("click", function (d) {
             pathMouseClick.call(this, d, t);
         });
@@ -1353,7 +1344,6 @@ export const updateGraph = function (
     // simulation.force('charge', d3.forceManyBody().strength(function(d) {
     //   return 20 - (20 * t.linkWeights[d.id]);
     // }));
-    callbacks.forEach((callback) => callback());
     // Reheat, but target alpha 0 so the simulation decays and stops (d3 stops
     // below alphaMin). A non-zero alphaTarget kept it ticking at 60fps forever,
     // rewriting every node/link attribute each frame even when idle (#5).
@@ -1411,28 +1401,6 @@ export const handleTick = function (
     graphNodesData
         .attr("transform", function (d) {
             return "translate(" + d.x + "," + d.y + ")";
-        })
-        .attr("cx", function (d) {
-            return d.x;
-        })
-        .attr("cy", function (d) {
-            return d.y;
-        });
-
-    //update link positions
-    graphLinksData
-        .selectAll("line")
-        .attr("x1", function (d) {
-            return d.source.x;
-        })
-        .attr("y1", function (d) {
-            return d.source.y;
-        })
-        .attr("x2", function (d) {
-            return d.target.x;
-        })
-        .attr("y2", function (d) {
-            return d.target.y;
         });
 
     //update link positions
