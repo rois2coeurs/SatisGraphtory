@@ -30,10 +30,20 @@ const constants = {
     pipeColor: "#039be5",
     beltColor: "#000000",
     nodeByproductIconClass: "nodeByproductIconClass",
+
+    // overclock percentage range (the mouse wheel wraps around it)
+    minOverclock: 0,
+    maxOverclock: 250,
+    // snap-to-grid cell size, in graph units
+    gridSize: 100,
+    // d3 zoom scale limits [min, max]
+    zoomExtent: [0.1, 6],
+    resetCameraDurationMs: 750,
+    // force simulation alpha used while dragging / when reheating
+    simulationAlpha: 0.3,
+    // offset of a duplicated node from its original (context-menu Duplicate);
+    // pasted nodes use editorControls.js's PASTE_OFFSET (100 per paste)
+    duplicateOffset: 80,
 };
 
 export default constants;
-
-// Offset of a duplicated node from its original (Duplicate in the context
-// menu). Pasted nodes use editorControls.js's PASTE_OFFSET (100 per paste).
-export const DUPLICATE_OFFSET = 80;

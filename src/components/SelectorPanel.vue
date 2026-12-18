@@ -7,6 +7,7 @@ import { isFluidItem } from '../graph/fluidItems';
 import { isContainer, isLogisticOrContainer } from '../graph/nodeKinds';
 import { rowById } from '../graph/tableIndex';
 import { round2 } from '../graph/util';
+import constants from '../graph/constants';
 import {
     DEFAULT_STORAGE_RATE,
     STORAGE_MODE_SINK,
@@ -151,7 +152,8 @@ function rateAtCurrentOverclock(quantityPerCycle, cycleTime) {
 function setOverclockFromRate(quantityPerCycle, cycleTime, desiredRate) {
     const base = baseRatePerMinute(quantityPerCycle, cycleTime);
     if (!base) return;
-    sliderValue.value = round2(Math.min(250, Math.max(0, (desiredRate / base) * 100)));
+    const overclock = (desiredRate / base) * 100;
+    sliderValue.value = round2(Math.min(constants.maxOverclock, Math.max(constants.minOverclock, overclock)));
     debouncedUpdate();
 }
 
@@ -340,8 +342,8 @@ function handleTimeChange(value) {
                     </v-icon>
                     <v-slider
                         v-model="sliderValue"
-                        :min="0"
-                        :max="250"
+                        :min="constants.minOverclock"
+                        :max="constants.maxOverclock"
                         :step="1"
                         thumb-label
                         hide-details

@@ -7,7 +7,7 @@ export const drag_start = function (d, simulation, graphSvg) {
         //ignore drag...it's probably not important.
         graphSvg.setState({ mouseDragSource: d });
     } else {
-        if (!d3.event.active) simulation.alphaTarget(0.3).restart();
+        if (!d3.event.active) simulation.alphaTarget(constants.simulationAlpha).restart();
         graphSvg.setState({ wasFixed: d.fx !== null && d.fy != null });
 
         // dragging one node of a multi-selection moves the whole group
@@ -82,8 +82,8 @@ export const drag_end = (d, graphSvg, _simulation) => {
             }
             moved.forEach((n) => {
                 if (graphSvg.state.snapToGrid && n.fx != null) {
-                    n.fx = round_up(n.fx, 100);
-                    n.fy = round_up(n.fy, 100);
+                    n.fx = round_up(n.fx, constants.gridSize);
+                    n.fy = round_up(n.fy, constants.gridSize);
                 }
                 n.x = n.fx;
                 n.y = n.fy;

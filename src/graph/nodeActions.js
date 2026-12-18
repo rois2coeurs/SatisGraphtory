@@ -1,4 +1,4 @@
-import constants, { DUPLICATE_OFFSET } from "./constants";
+import constants from "./constants";
 import { addPath, removePath } from "./edgeActions";
 import * as d3 from "d3";
 import { deselect_path_and_nodes } from "./graphActions";
@@ -76,10 +76,10 @@ export const delete_node = function (node, t) {
 export const duplicate_node = (original, t) => {
     const clone = {
         id: t.id++,
-        x: (original.x || 0) + DUPLICATE_OFFSET,
-        y: (original.y || 0) + DUPLICATE_OFFSET,
-        fx: (original.fx ?? original.x ?? 0) + DUPLICATE_OFFSET,
-        fy: (original.fy ?? original.y ?? 0) + DUPLICATE_OFFSET,
+        x: (original.x || 0) + constants.duplicateOffset,
+        y: (original.y || 0) + constants.duplicateOffset,
+        fx: (original.fx ?? original.x ?? 0) + constants.duplicateOffset,
+        fy: (original.fy ?? original.y ?? 0) + constants.duplicateOffset,
         data: original.data,
         machine: original.machine,
         instance: original.instance,
@@ -304,10 +304,12 @@ export const wheelZoomCalculation = function (
         }
 
         d.overclock = d.overclock + roughEstimate;
-        if (d.overclock < 0) {
-            d.overclock = 251 + d.overclock;
-        } else if (d.overclock > 250) {
-            d.overclock = d.overclock - 251;
+        // wrap around within minOverclock..maxOverclock
+        const overclockSteps = constants.maxOverclock - constants.minOverclock + 1;
+        if (d.overclock < constants.minOverclock) {
+            d.overclock = overclockSteps + d.overclock;
+        } else if (d.overclock > constants.maxOverclock) {
+            d.overclock = d.overclock - overclockSteps;
         }
         updateOverclock(
             d3.select(this).select("." + constants.overclockedTextClass),

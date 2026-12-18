@@ -1182,7 +1182,7 @@ export const updateGraph = function (
                 //double click
                 d.fx = null;
                 d.fy = null;
-                simulation.alpha(Math.max(simulation.alpha(), 0.3)).restart();
+                simulation.alpha(Math.max(simulation.alpha(), constants.simulationAlpha)).restart();
             }
         })
         .on("mouseover", function (d) {
@@ -1302,8 +1302,8 @@ export const updateGraph = function (
     // below alphaMin). A non-zero alphaTarget kept it ticking at 60fps forever,
     // rewriting every node/link attribute each frame even when idle (#5).
     simulation
-        .alpha(Math.max(simulation.alpha(), 0.3))
-        .alphaTarget(t.isDraggingNode ? 0.3 : 0)
+        .alpha(Math.max(simulation.alpha(), constants.simulationAlpha))
+        .alphaTarget(t.isDraggingNode ? constants.simulationAlpha : 0)
         .restart();
 };
 
