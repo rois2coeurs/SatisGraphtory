@@ -871,6 +871,84 @@ const globalData = {
             "icon": "icons/Desc_Crystal_mk2_C.png",
             "hidden": false,
             "id": 141
+        },
+        {
+            "name": "Iron Rebar",
+            "icon": "icons/Desc_SpikedRebar_C.png",
+            "hidden": false,
+            "id": 142
+        },
+        {
+            "name": "Stun Rebar",
+            "icon": "icons/Desc_Rebar_Stunshot_C.png",
+            "hidden": false,
+            "id": 143
+        },
+        {
+            "name": "Shatter Rebar",
+            "icon": "icons/Desc_Rebar_Spreadshot_C.png",
+            "hidden": false,
+            "id": 144
+        },
+        {
+            "name": "Explosive Rebar",
+            "icon": "icons/Desc_Rebar_Explosive_C.png",
+            "hidden": false,
+            "id": 145
+        },
+        {
+            "name": "Rifle Ammo",
+            "icon": "icons/Desc_CartridgeStandard_C.png",
+            "hidden": false,
+            "id": 146
+        },
+        {
+            "name": "Homing Rifle Ammo",
+            "icon": "icons/Desc_CartridgeSmartProjectile_C.png",
+            "hidden": false,
+            "id": 147
+        },
+        {
+            "name": "Turbo Rifle Ammo",
+            "icon": "icons/Desc_CartridgeChaos_C.png",
+            "hidden": false,
+            "id": 148
+        },
+        {
+            "name": "Nobelisk",
+            "icon": "icons/Desc_NobeliskExplosive_C.png",
+            "hidden": false,
+            "id": 149
+        },
+        {
+            "name": "Gas Nobelisk",
+            "icon": "icons/Desc_NobeliskGas_C.png",
+            "hidden": false,
+            "id": 150
+        },
+        {
+            "name": "Pulse Nobelisk",
+            "icon": "icons/Desc_NobeliskShockwave_C.png",
+            "hidden": false,
+            "id": 151
+        },
+        {
+            "name": "Cluster Nobelisk",
+            "icon": "icons/Desc_NobeliskCluster_C.png",
+            "hidden": false,
+            "id": 152
+        },
+        {
+            "name": "Nuke Nobelisk",
+            "icon": "icons/Desc_NobeliskNuke_C.png",
+            "hidden": false,
+            "id": 153
+        },
+        {
+            "name": "Portable Miner",
+            "icon": "icons/BP_ItemDescriptorPortableMiner_C.png",
+            "hidden": false,
+            "id": 154
         }
     ],
     "machine_class": [
@@ -6405,6 +6483,289 @@ const globalData = {
             "hidden": false,
             "id": 263,
             "player_unlock_id": 108
+        },
+        {
+            "name": "Iron Rebar",
+            "inputs": [
+                {
+                    "item_id": 68,
+                    "quantity": 1
+                }
+            ],
+            "machine_class_id": 2,
+            "item_id": 142,
+            "time": 4.0,
+            "quantity": 1,
+            "hidden": false,
+            "id": 264
+        },
+        {
+            "name": "Stun Rebar",
+            "inputs": [
+                {
+                    "item_id": 142,
+                    "quantity": 1
+                },
+                {
+                    "item_id": 104,
+                    "quantity": 5
+                }
+            ],
+            "machine_class_id": 3,
+            "item_id": 143,
+            "time": 6.0,
+            "quantity": 1,
+            "hidden": false,
+            "id": 265
+        },
+        {
+            "name": "Shatter Rebar",
+            "inputs": [
+                {
+                    "item_id": 142,
+                    "quantity": 2
+                },
+                {
+                    "item_id": 103,
+                    "quantity": 3
+                }
+            ],
+            "machine_class_id": 3,
+            "item_id": 144,
+            "time": 12.0,
+            "quantity": 1,
+            "hidden": false,
+            "id": 266
+        },
+        {
+            "name": "Explosive Rebar",
+            "inputs": [
+                {
+                    "item_id": 142,
+                    "quantity": 2
+                },
+                {
+                    "item_id": 118,
+                    "quantity": 2
+                },
+                {
+                    "item_id": 124,
+                    "quantity": 2
+                }
+            ],
+            "machine_class_id": 4,
+            "item_id": 145,
+            "time": 12.0,
+            "quantity": 1,
+            "hidden": false,
+            "id": 267
+        },
+        {
+            "name": "Rifle Ammo",
+            "inputs": [
+                {
+                    "item_id": 33,
+                    "quantity": 3
+                },
+                {
+                    "item_id": 118,
+                    "quantity": 2
+                }
+            ],
+            "machine_class_id": 3,
+            "item_id": 146,
+            "time": 12.0,
+            "quantity": 15,
+            "hidden": false,
+            "id": 268
+        },
+        {
+            "name": "Homing Rifle Ammo",
+            "inputs": [
+                {
+                    "item_id": 146,
+                    "quantity": 20
+                },
+                {
+                    "item_id": 61,
+                    "quantity": 1
+                }
+            ],
+            "machine_class_id": 3,
+            "item_id": 147,
+            "time": 24.0,
+            "quantity": 10,
+            "hidden": false,
+            "id": 269
+        },
+        {
+            "name": "Turbo Rifle Ammo",
+            "inputs": [
+                {
+                    "item_id": 146,
+                    "quantity": 25
+                },
+                {
+                    "item_id": 8,
+                    "quantity": 3
+                },
+                {
+                    "item_id": 92,
+                    "quantity": 3
+                }
+            ],
+            "machine_class_id": 4,
+            "item_id": 148,
+            "time": 12.0,
+            "quantity": 50,
+            "hidden": false,
+            "id": 270
+        },
+        {
+            "name": "Turbo Rifle Ammo",
+            "inputs": [
+                {
+                    "item_id": 146,
+                    "quantity": 25
+                },
+                {
+                    "item_id": 8,
+                    "quantity": 3
+                },
+                {
+                    "item_id": 133,
+                    "quantity": 3000
+                }
+            ],
+            "machine_class_id": 6,
+            "item_id": 148,
+            "time": 12.0,
+            "quantity": 50,
+            "hidden": false,
+            "id": 271
+        },
+        {
+            "name": "Nobelisk",
+            "inputs": [
+                {
+                    "item_id": 18,
+                    "quantity": 2
+                },
+                {
+                    "item_id": 124,
+                    "quantity": 2
+                }
+            ],
+            "machine_class_id": 3,
+            "item_id": 149,
+            "time": 6.0,
+            "quantity": 1,
+            "hidden": false,
+            "id": 272
+        },
+        {
+            "name": "Gas Nobelisk",
+            "inputs": [
+                {
+                    "item_id": 149,
+                    "quantity": 1
+                },
+                {
+                    "item_id": 17,
+                    "quantity": 10
+                }
+            ],
+            "machine_class_id": 3,
+            "item_id": 150,
+            "time": 12.0,
+            "quantity": 1,
+            "hidden": false,
+            "id": 273
+        },
+        {
+            "name": "Pulse Nobelisk",
+            "inputs": [
+                {
+                    "item_id": 149,
+                    "quantity": 5
+                },
+                {
+                    "item_id": 35,
+                    "quantity": 1
+                }
+            ],
+            "machine_class_id": 3,
+            "item_id": 151,
+            "time": 60.0,
+            "quantity": 5,
+            "hidden": false,
+            "id": 274
+        },
+        {
+            "name": "Cluster Nobelisk",
+            "inputs": [
+                {
+                    "item_id": 149,
+                    "quantity": 3
+                },
+                {
+                    "item_id": 118,
+                    "quantity": 4
+                }
+            ],
+            "machine_class_id": 3,
+            "item_id": 152,
+            "time": 24.0,
+            "quantity": 1,
+            "hidden": false,
+            "id": 275
+        },
+        {
+            "name": "Nuke Nobelisk",
+            "inputs": [
+                {
+                    "item_id": 149,
+                    "quantity": 5
+                },
+                {
+                    "item_id": 45,
+                    "quantity": 20
+                },
+                {
+                    "item_id": 118,
+                    "quantity": 10
+                },
+                {
+                    "item_id": 1,
+                    "quantity": 6
+                }
+            ],
+            "machine_class_id": 4,
+            "item_id": 153,
+            "time": 120.0,
+            "quantity": 1,
+            "hidden": false,
+            "id": 276
+        },
+        {
+            "name": "Alternate: Automated Miner",
+            "inputs": [
+                {
+                    "item_id": 124,
+                    "quantity": 4
+                },
+                {
+                    "item_id": 67,
+                    "quantity": 4
+                }
+            ],
+            "machine_class_id": 3,
+            "item_id": 154,
+            "time": 60.0,
+            "quantity": 1,
+            "hidden": false,
+            "id": 277,
+            "player_unlock_id": 109
         }
     ],
     "node_type": [
@@ -7729,6 +8090,11 @@ const globalData = {
             "name": "Alternate: Dark Matter Crystallization",
             "hidden": false,
             "id": 108
+        },
+        {
+            "name": "Alternate: Automated Miner",
+            "hidden": false,
+            "id": 109
         }
     ]
 };

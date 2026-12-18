@@ -60,6 +60,12 @@ function addRecipe(recipe) {
                             </v-avatar>
                         </template>
                         <div>{{ recipe.name }}</div>
+                        <div
+                            v-if="recipe.name !== recipe.item.name"
+                            class="text-caption text-medium-emphasis"
+                        >
+                            Makes {{ recipe.item.name }}
+                        </div>
                         <RecipeSummary
                             :recipe="recipe"
                             class="mt-1"

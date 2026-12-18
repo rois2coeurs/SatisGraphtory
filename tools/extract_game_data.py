@@ -10,8 +10,10 @@ This script only reconstructs the subset the app's globalData.js schema actually
 models: raw resources + craftable items ("item" table), the production machines
 that appear as recipe hosts ("machine_class" table), and the recipes actually
 produced in those machines ("recipe" table, including any byproducts a recipe
-co-produces alongside its main item). It intentionally does NOT attempt: fluids
-as a first-class type, vehicles/trains/hypertubes, equipment/ammo, building
+co-produces alongside its main item). Machine-made ammo/equipment (rebar,
+rifle ammo, nobelisks, Portable Miner) is included like any other item. It
+intentionally does NOT attempt: fluids as a first-class type,
+vehicles/trains/hypertubes, Workshop/hand-only equipment, building
 construction costs, or schematic/milestone unlock trees (see CLAUDE.md's
 recovered-source notes).
 """
@@ -187,6 +189,18 @@ def build_item_registry(byclass):
     add(find_class(byclass, "FGItemDescriptorNuclearFuel"))
     add(find_class(byclass, "FGPowerShardDescriptor"))
     add(find_class(byclass, "FGItemDescriptorPowerBoosterFuel"))
+    # Ammo (rebar, rifle cartridges, nobelisks) and equipment (Portable
+    # Miner, via "Alternate: Automated Miner") are crafted in regular
+    # production machines too. Without their descriptor classes those
+    # recipes were dropped as "unknown product" (see issue #4). Matched
+    # loosely since the exact NativeClass names vary between game versions;
+    # the item table is pruned to recipe-reachable items afterwards anyway.
+    for native_class, entries in byclass.items():
+        if any(
+            needle in native_class
+            for needle in ("FGAmmoType", "FGItemDescriptorAmmoType", "FGEquipmentDescriptor", "FGConsumableDescriptor")
+        ):
+            add(entries)
     return registry
 
 

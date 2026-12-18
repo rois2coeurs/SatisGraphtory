@@ -19,7 +19,8 @@ const results = computed(() => {
     const catalog = db.searchCatalog;
     if (!q) return catalog.slice(0, 30);
     return catalog
-        .filter(entry => entry.name.toLowerCase().includes(q) || entry.sublabel.toLowerCase().includes(q))
+        .filter(entry => [entry.name, entry.sublabel, entry.keywords || '']
+            .some(text => text.toLowerCase().includes(q)))
         .slice(0, 30);
 });
 
@@ -151,7 +152,15 @@ function onKeydown(event) {
                         @click="activate(entry)"
                     >
                         <div class="flex-grow-1">
-                            <div>{{ entry.name }}</div>
+                            <div>
+                                {{ entry.name }}
+                                <span
+                                    v-if="entry.kind === 'recipe' && entry.name !== entry.data.item.name"
+                                    class="text-caption text-medium-emphasis"
+                                >
+                                    ({{ entry.data.item.name }})
+                                </span>
+                            </div>
                             <div class="d-flex align-center flex-wrap ga-1 text-caption text-medium-emphasis">
                                 <v-avatar
                                     size="16"

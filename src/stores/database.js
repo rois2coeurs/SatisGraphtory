@@ -89,7 +89,14 @@ export const useDatabaseStore = defineStore('database', {
                 }
                 groups.get(className).recipes.push(recipe);
             });
-            groups.forEach(group => group.recipes.sort((a, b) => a.item.id - b.item.id));
+            // Group by product name (standard recipe first, then its alternates)
+            // rather than by item id, so items appended to the dataset after
+            // the original alphabetical id assignment still sort correctly.
+            const isAlternate = recipe => recipe.player_unlock != null;
+            groups.forEach(group => group.recipes.sort((a, b) =>
+                a.item.name.localeCompare(b.item.name)
+                || isAlternate(a) - isAlternate(b)
+                || a.name.localeCompare(b.name)));
             return Array.from(groups.values());
         },
 
@@ -121,6 +128,12 @@ export const useDatabaseStore = defineStore('database', {
                     key: `recipe-${recipe.id}`,
                     name: recipe.name,
                     sublabel: recipe.machine_class.plural,
+                    // Alternate recipes are named after themselves, not their
+                    // product (e.g. "Alternate: Flexible Framework" makes
+                    // Versatile Framework), so also match on what they produce.
+                    keywords: [recipe.item, ...(recipe.byproducts || []).map(b => b.item)]
+                        .map(item => item.name)
+                        .join(' '),
                     icon: recipe.item.icon,
                     machineIcon: recipe.machine_class.icon,
                     data: recipe,
