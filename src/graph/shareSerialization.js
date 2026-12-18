@@ -1,6 +1,9 @@
 import { buildRecipeNodePayload, buildMinerNodePayload, buildLogisticNodePayload, buildStorageNodePayload } from './nodePayloads';
+import { isLogistic } from './nodeKinds';
+import { rowById } from './tableIndex';
+import { round2 } from './util';
 
-const round = (n) => (n == null ? null : Math.round(n * 100) / 100);
+const round = (n) => (n == null ? null : round2(n));
 
 export function serializeGraphForShare(graphData) {
     const nodes = graphData.nodes.map(node => {
@@ -27,7 +30,7 @@ export function serializeGraphForShare(graphData) {
         if (node.data && node.data.node) {
             return { ...base, kind: 'miner', springId: node.data.recipe.id, purity: node.data.purity };
         }
-        if (node.machine && node.machine.name === 'Logistic') {
+        if (isLogistic(node)) {
             return { ...base, kind: 'logistic', nodeId: node.data.recipe.id };
         }
         if (node.data && node.data.recipe) {
@@ -59,13 +62,13 @@ export function deserializeGraphFromShare(compact, tables) {
                 entry.instanceId,
             );
         } else if (entry.kind === 'miner') {
-            const spring = tables.spring.find(s => s.id === entry.springId);
+            const spring = rowById(tables.spring, entry.springId);
             node = buildMinerNodePayload(spring, entry.purity, tables);
         } else if (entry.kind === 'logistic') {
-            const machineNode = tables.machine_node.find(n => n.id === entry.nodeId);
+            const machineNode = rowById(tables.machine_node, entry.nodeId);
             node = buildLogisticNodePayload(machineNode, tables);
         } else if (entry.kind === 'recipe') {
-            const recipe = tables.recipe.find(r => r.id === entry.recipeId);
+            const recipe = rowById(tables.recipe, entry.recipeId);
             node = buildRecipeNodePayload(recipe, tables);
         } else {
             node = entry.raw;

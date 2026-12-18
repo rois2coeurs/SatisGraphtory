@@ -53,7 +53,7 @@ export function createGraphEngine(parentAccessor) {
     t.resetCamera = () => {
         t.inputSvg
             .transition()
-            .duration(750)
+            .duration(constants.resetCameraDurationMs)
             .call(t.zoom_handler.transform, d3.zoomIdentity);
         t.updateGraphHelper();
     };
@@ -134,7 +134,7 @@ export function createGraphEngine(parentAccessor) {
                 if (ev.type === "wheel") return true;
                 return !ev.ctrlKey && !ev.metaKey && !ev.shiftKey && !ev.button;
             })
-            .scaleExtent([0.1, 6]);
+            .scaleExtent(constants.zoomExtent);
         t.zoom_handler(inputSvg);
         inputSvg.on("dblclick.zoom", null);
 

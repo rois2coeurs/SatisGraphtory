@@ -5,12 +5,10 @@ import TinyQueue from "./TinyQueue";
 import { strongly_connected_components_standalone } from "./algorithms";
 import { spliceUtil } from "./util";
 import { effectiveOutputSlots, updateNodeTierExternal } from "./nodeActions";
-import { isFluidItemId } from "./fluidItems";
-import {
-    applyStorageConfig,
-    isStorageNode,
-    storageSinkItemId,
-} from "./storage";
+import { isFluidItemId, transportTypeForItem } from "./fluidItems";
+import { rowById } from "./tableIndex";
+import { applyStorageConfig, storageSinkItemId } from "./storage";
+import { isLogisticOrContainer, isMerger, isStorageNode } from "./nodeKinds";
 
 export const recalculateStorageContainers = function () {
     const nodeUnion = new Set(Object.keys(this.nodeIn));
@@ -30,10 +28,7 @@ export const recalculateStorageContainers = function () {
             nodeUnionArray[index].containedItems = [];
         }
 
-        if (
-            nodeUnionArray[index].machine.name === "Container" ||
-            nodeUnionArray[index].machine.name === "Logistic"
-        ) {
+        if (isLogisticOrContainer(nodeUnionArray[index])) {
             nodeUnionArray[index].allowedIn = [];
             if (!nodeUnionArray[index].infiniteSource) {
                 nodeUnionArray[index].allowedOut = [];
@@ -137,10 +132,7 @@ export const recalculateStorageContainers = function () {
             targets,
         ) => {
             nodeGroupSource.forEach((node) => {
-                if (
-                    node.machine.name === "Container" ||
-                    node.machine.name === "Logistic"
-                ) {
+                if (isLogisticOrContainer(node)) {
                     if (node.infiniteSource) {
                         // an infinite source / storage source provides
                         // exactly what it contains, so downstream
@@ -195,10 +187,7 @@ export const recalculateStorageContainers = function () {
 
                 const combinedProvidesForTarget = [];
                 nodeGroupSource.forEach((node) => {
-                    if (
-                        node.machine.name !== "Container" &&
-                        node.machine.name !== "Logistic"
-                    ) {
+                    if (!isLogisticOrContainer(node)) {
                         const mainItemId = node.data.recipe.item.id;
                         const seenItemIds = new Set();
                         this.graphData.links
@@ -292,11 +281,7 @@ export const recalculateStorageContainers = function () {
             );
 
             nodeGroupSource.forEach((node) => {
-                if (
-                    (node.machine.name !== "Container" &&
-                        node.machine.name !== "Logistic") ||
-                    isStorageNode(node)
-                ) {
+                if (!isLogisticOrContainer(node) || isStorageNode(node)) {
                     // NoOp - storage nodes get their items from their own
                     // configuration or their inputs, never from targets
                 } else {
@@ -332,18 +317,10 @@ export const addPath = function (passedThis, source, target) {
     const targetChecker =
         (target.allowedIn || []).length > 0 ||
         (target.allowedOut || []).length > 0;
-    const specialSource = ["Container", "Logistic"].includes(
-        source.machine.name,
-    );
-    const specialTarget = ["Container", "Logistic"].includes(
-        target.machine.name,
-    );
-    const mergerTarget =
-        ["Logistic"].includes(source.machine.name) &&
-        ["Merger"].includes(source.instance.name);
-    const mergerSource =
-        ["Logistic"].includes(target.machine.name) &&
-        ["Merger"].includes(target.instance.name);
+    const specialSource = isLogisticOrContainer(source);
+    const specialTarget = isLogisticOrContainer(target);
+    const mergerTarget = isMerger(source);
+    const mergerSource = isMerger(target);
 
     // a sink storage restricted to one item only accepts that item
     const sinkItemId = storageSinkItemId(target);
@@ -359,9 +336,6 @@ export const addPath = function (passedThis, source, target) {
 
     const allPathTypes = passedThis.props.parentAccessor.state.path_type.path_type;
     const itemsTable = passedThis.props.parentAccessor.state.recipe.item;
-
-    const isLogisticOrContainer = (node) =>
-        node.machine.name === "Container" || node.machine.name === "Logistic";
 
     let carriesItem = null;
     if ((source.allowedOut || []).length > 1) {
@@ -397,9 +371,9 @@ export const addPath = function (passedThis, source, target) {
     let transportType = source.transportType || target.transportType || null;
     if (!transportType) {
         if (carriesItem !== null) {
-            transportType = isFluidItemId(carriesItem, itemsTable)
-                ? "pipe"
-                : "belt";
+            transportType = transportTypeForItem(
+                rowById(itemsTable, carriesItem),
+            );
         } else {
             const hasOverlap =
                 (source.allowedOut || []).length && targetAllowedIn.length;
@@ -571,10 +545,7 @@ export const removePath = function (d, t) {
 
 
     [d.source, d.target].forEach((node) => {
-        if (
-            node.machine.name !== "Container" &&
-            node.machine.name !== "Logistic"
-        ) {
+        if (!isLogisticOrContainer(node)) {
             return;
         }
         const stillConnected =

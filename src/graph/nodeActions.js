@@ -6,6 +6,8 @@ import { selectNode, toggleNodeSelection, unselectNode } from "./selection";
 
 import { parseSvg } from "d3-interpolate/src/transform/parse";
 import { isStorageSink } from "./storage";
+import { isLogisticOrContainer } from "./nodeKinds";
+import { rowById } from "./tableIndex";
 
 const hasId = (node) => Number.isFinite(node.id);
 
@@ -70,10 +72,10 @@ export const delete_node = function (node, t) {
 export const duplicate_node = (original, t) => {
     const clone = {
         id: t.id++,
-        x: (original.x || 0) + 80,
-        y: (original.y || 0) + 80,
-        fx: (original.fx ?? original.x ?? 0) + 80,
-        fy: (original.fy ?? original.y ?? 0) + 80,
+        x: (original.x || 0) + constants.duplicateOffset,
+        y: (original.y || 0) + constants.duplicateOffset,
+        fx: (original.fx ?? original.x ?? 0) + constants.duplicateOffset,
+        fy: (original.fy ?? original.y ?? 0) + constants.duplicateOffset,
         data: original.data,
         machine: original.machine,
         instance: original.instance,
@@ -197,7 +199,7 @@ export const addEfficiencyArc = (
     parent
         .append("path")
         .filter(function (d) {
-            return !["Container", "Logistic"].includes(d.machine.name);
+            return !isLogisticOrContainer(d);
         })
         .attr("class", constants.overclockedArcClass)
         .attr("fill", "none")
@@ -279,10 +281,12 @@ export const wheelZoomCalculation = function (
         }
 
         d.overclock = d.overclock + roughEstimate;
-        if (d.overclock < 0) {
-            d.overclock = 251 + d.overclock;
-        } else if (d.overclock > 250) {
-            d.overclock = d.overclock - 251;
+        // wrap around within minOverclock..maxOverclock
+        const overclockSteps = constants.maxOverclock - constants.minOverclock + 1;
+        if (d.overclock < constants.minOverclock) {
+            d.overclock = overclockSteps + d.overclock;
+        } else if (d.overclock > constants.maxOverclock) {
+            d.overclock = d.overclock - overclockSteps;
         }
         updateOverclock(
             d3.select(this).select("." + constants.overclockedTextClass),
@@ -343,8 +347,7 @@ export const updateComponents = function (elementsToUpdate) {
                 .attr("height", 25)
                 .attr("width", 25);
             const fetchRemainingIn = allowedInRemaining.map(
-                (item) =>
-                    itemAccessor.filter((findItem) => item === findItem.id)[0],
+                (item) => rowById(itemAccessor, item),
             );
 
             const outputtedItems = new Set();
@@ -404,8 +407,7 @@ export const updateComponents = function (elementsToUpdate) {
                 .attr("height", 25)
                 .attr("width", 25);
             const fetchRemainingOut = allowedOutRemaining.map(
-                (item) =>
-                    itemAccessor.filter((findItem) => item === findItem.id)[0],
+                (item) => rowById(itemAccessor, item),
             );
 
             const outputtedItemsIn = new Set();
@@ -460,7 +462,7 @@ export const insertComponents = function (parentElement) {
         .classed(constants.nodeRequirementsIconClass, true);
 
     el1.each(function (d) {
-        if (d.machine && ["Container", "Logistic"].includes(d.machine.name)) {
+        if (isLogisticOrContainer(d)) {
             // save this for later...
         } else {
             d3.select(this)
@@ -487,7 +489,7 @@ export const insertComponents = function (parentElement) {
     });
 
     d3.selectAll("." + constants.nodeRequirementsIconClass).each(function (d) {
-        if (d.machine && ["Container", "Logistic"].includes(d.machine.name)) {
+        if (isLogisticOrContainer(d)) {
             const nodeThis = d3.select(this);
             nodeThis.selectAll("." + constants.nodeProducesClass).remove();
             const outputtedItems = new Set();
@@ -698,7 +700,7 @@ export const insertNodeTier = (gEl) => {
 export const insertNodeOverclock = (gEl) => {
     const el = gEl
         .filter(function (d) {
-            return !["Container", "Logistic"].includes(d.machine.name);
+            return !isLogisticOrContainer(d);
         })
         .append("g")
         .attr("text-anchor", "middle")

@@ -4,6 +4,10 @@ import { computed, ref, watch } from 'vue';
 import * as d3 from 'd3';
 import { downgrade_node_tier, updateNodeTierExternal, upgrade_node_tier, wheelZoomCalculation } from '../graph/nodeActions';
 import { isFluidItem } from '../graph/fluidItems';
+import { isContainer, isLogisticOrContainer } from '../graph/nodeKinds';
+import { rowById } from '../graph/tableIndex';
+import { round2 } from '../graph/util';
+import constants from '../graph/constants';
 import {
     DEFAULT_STORAGE_RATE,
     STORAGE_MODE_SINK,
@@ -106,7 +110,7 @@ function onOverclockChange() {
 const shouldShowOverclock = computed(() => {
     bump.value;
     const selected = props.selected;
-    return props.overclock !== -1 && selected.machine && selected.machine.name !== 'Container' && selected.machine.name !== 'Logistic';
+    return props.overclock !== -1 && selected.machine && !isLogisticOrContainer(selected);
 });
 
 const recipeInfo = computed(() => {
@@ -145,14 +149,11 @@ function rateAtCurrentOverclock(quantityPerCycle, cycleTime) {
     return baseRatePerMinute(quantityPerCycle, cycleTime) * (sliderValue.value / 100);
 }
 
-function round2(n) {
-    return Math.round(n * 100) / 100;
-}
-
 function setOverclockFromRate(quantityPerCycle, cycleTime, desiredRate) {
     const base = baseRatePerMinute(quantityPerCycle, cycleTime);
     if (!base) return;
-    sliderValue.value = round2(Math.min(250, Math.max(0, (desiredRate / base) * 100)));
+    const overclock = (desiredRate / base) * 100;
+    sliderValue.value = round2(Math.min(constants.maxOverclock, Math.max(constants.minOverclock, overclock)));
     debouncedUpdate();
 }
 
@@ -196,7 +197,7 @@ const isStorage = computed(() => {
 const storageItemEntity = computed(() => {
     bump.value;
     if (storageItem.value == null) return null;
-    return props.items.find(item => item.id === storageItem.value) || null;
+    return rowById(props.items, storageItem.value) || null;
 });
 
 const storageIsFluid = computed(() => isFluidItem(storageItemEntity.value));
@@ -236,7 +237,7 @@ const infiniteSourceEligible = computed(() => {
     bump.value;
     const selected = props.selected;
     if (isStorageNode(selected)) return false;
-    return (selected.machine && selected.machine.name === 'Container' && selected.open_in_slots === 1)
+    return (isContainer(selected) && selected.open_in_slots === 1)
         || (selected.infiniteSource && selected.open_in_slots === 0);
 });
 
@@ -252,7 +253,7 @@ const shouldShowAnything = computed(() => (
 
 function updateContained() {
     const selected = props.selected;
-    selected.containedItems = (selected.allowedOut || []).map(id => props.items.find(item => item.id === id));
+    selected.containedItems = (selected.allowedOut || []).map(id => rowById(props.items, id));
 }
 
 function handleInfiniteSourceToggle(value) {
@@ -341,8 +342,8 @@ function handleTimeChange(value) {
                     </v-icon>
                     <v-slider
                         v-model="sliderValue"
-                        :min="0"
-                        :max="250"
+                        :min="constants.minOverclock"
+                        :max="constants.maxOverclock"
                         :step="1"
                         thumb-label
                         hide-details
