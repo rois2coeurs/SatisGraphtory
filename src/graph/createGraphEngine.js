@@ -13,7 +13,12 @@ import {
     zoom_actions,
 } from "./graphActions";
 import { appendMarkerAttributes } from "./markerActions";
-import { add_node, updateAllOverclockCalculations } from "./nodeActions";
+import {
+    add_node,
+    assignMissingIds,
+    nextFreeId,
+    updateAllOverclockCalculations,
+} from "./nodeActions";
 import { saveHash } from "./util";
 import constants from "./constants";
 import {
@@ -92,10 +97,8 @@ export function createGraphEngine(parentAccessor) {
     t.createGraph = (inputSvg, nodes = [], links = []) => {
         t.graphData = { nodes, links };
 
-        t.id = Math.max(...t.graphData.nodes.map((elem) => elem.id)) + 1;
-        if (t.id === Number.NEGATIVE_INFINITY) {
-            t.id = 0;
-        }
+        t.id = nextFreeId(nodes);
+        assignMissingIds(nodes, t);
         t.inputSvg = inputSvg;
 
         t.svgGroup = inputSvg
