@@ -149,35 +149,6 @@ export const analyzeGraph = function (optimize = false) {
         delete node.itemsPerMinute;
         delete node.internalError;
 
-        if (
-            node.data &&
-            node.data.recipe &&
-            !node.data.node &&
-            this.props.parentAccessor.state &&
-            this.props.parentAccessor.state.recipe &&
-            this.props.parentAccessor.state.recipe.recipe
-        ) {
-            if (useExperimentalFeature("forceRecalculate")) {
-                const workaroundHack =
-                    this.props.parentAccessor.state.recipe.recipe.filter(
-                        (rec) => rec.id === node.data.recipe.id,
-                    );
-                const nodeWorkaround =
-                    this.props.parentAccessor.state.machine_node.machine_node.filter(
-                        (rec) => rec.id === node.instance.id,
-                    );
-
-                if (workaroundHack.length > 0) {
-                    node.data.recipe = workaroundHack[0];
-                    console.log("Replaced recipe", workaroundHack[0]);
-                }
-                if (nodeWorkaround.length > 0) {
-                    node.instance = nodeWorkaround[0];
-                    console.log("Replaced node", nodeWorkaround[0]);
-                }
-            }
-        }
-
         node.itemIconLookup = itemLookup;
     });
 
@@ -273,10 +244,8 @@ export const analyzeGraph = function (optimize = false) {
                     provided.forEach((provideRaw) => {
                         const provide = JSON.parse(JSON.stringify(provideRaw));
 
-                        //TODO: change the 3 to the actual number of links out
                         provide.maxItemsPerSecLimiter =
                             provide.calculatedItemPerSecond;
-                        // / ((this.nodeOut[nodeGroupSource[0].id] || []).length || 1);
 
                         provide.reconstructionMultiplier =
                             (this.nodeOut[nodeGroupSource[0].id] || [])
@@ -682,7 +651,6 @@ export const analyzeGraph = function (optimize = false) {
                     });
 
                     linkPairs.forEach((pair) => {
-                        const _source = pair.source;
                         const target = pair.target;
                         const speed = pair.speed;
                         const foundLink = pair.link;
@@ -771,7 +739,6 @@ export const analyzeGraph = function (optimize = false) {
                     let outputIterator = {
                         [nodeInitial.id]: initialItemPerSec * 60,
                     };
-                    let _iteratorTemp = initialItemPerSec * 60;
                     while (i < 999) {
                         const visitedNodes = new Set();
                         const stack = [nodeInitial];
@@ -803,8 +770,6 @@ export const analyzeGraph = function (optimize = false) {
                                 if (links && links.length !== 1) {
                                     throw new Error("Too many links found!!!");
                                 }
-                                const link = links[0];
-                                const _limitedSpeed = link.instance.speed;
                                 resources[outNode.id] =
                                     resources[outNode.id] || 0;
                                 resources[outNode.id] += theseResources;
@@ -837,8 +802,6 @@ export const analyzeGraph = function (optimize = false) {
                             });
                             return outputIterator;
                         } else {
-                            _iteratorTemp += delta;
-
                             resources[initialNode] -=
                                 previousOutput[initialNode];
 
@@ -1102,7 +1065,6 @@ export const initSimulation = () => {
                     .distance(60),
             )
             .force("charge", d3.forceManyBody().strength(20))
-            // .force('center', d3.forceCenter(width / 2, height / 2))
             .force(
                 "collision",
                 d3.forceCollide().radius(function (_d) {
@@ -1165,17 +1127,13 @@ export const updateGraph = function (
         .drag()
         .clickDistance(10)
         .on("start", (d) => {
-            console.debug("[Debug] Dragstart");
             t.isDraggingNode = true;
             drag_start.call(this, d, simulation, t);
         })
         .on("drag", (d) => {
-            console.debug("[Debug] Dragging");
             drag_drag.call(this, d, t);
         })
         .on("end", function (d) {
-            console.debug("[Debug] Drag end");
-            // d3.event.sourceEvent.stopImmediatePropagation(); // REMOVEDNOW
             drag_end.call(this, d, t, simulation);
             t.isDraggingNode = false;
             // let the simulation cool down and stop instead of ticking forever
@@ -1204,14 +1162,10 @@ export const updateGraph = function (
             t.scheduleHistoryCommit();
         })
         .on("click", function (d) {
-            console.debug("Clicked");
             d3.event.stopImmediatePropagation();
-            //REMOVEDNOW
             node_clicked.call(this, d, t);
-            // self.onNodeClicked.emit(d.id);
         })
         .on("dblclick", function (d) {
-            console.debug("Double clicked");
             d3.event.stopImmediatePropagation();
             remove_select_from_nodes(t);
 
@@ -1244,7 +1198,6 @@ export const updateGraph = function (
         .attr("cursor", "pointer")
         .attr("r", () => 50);
 
-    const callbacks = [];
     addEfficiencyArc(graphNodesEnter, "efficiency", 59, 322);
     addNodeImage(graphNodesEnter);
     insertNodeOverclock(graphNodesEnter);
@@ -1322,8 +1275,6 @@ export const updateGraph = function (
     linkFullObject
         .append("path")
         .classed(constants.lineHitboxObjectClass, true)
-        .on("mouseover", function () {})
-        .on("mouseout", function () {})
         .on("click", function (d) {
             pathMouseClick.call(this, d, t);
         });
@@ -1335,25 +1286,9 @@ export const updateGraph = function (
         .nodes(nodes)
         .on("tick", () => {
             handleTick.call(this, graphNodesData, graphLinksData, simulation);
-        })
-        .on("end", () => {
-            console.log("Simulation Ended!");
         });
 
     simulation.force("link").links(links);
-    // simulation
-    // .force('link', d3.forceLink().links(forceLinks))
-    // experiment: weights>
-    // t.linkWeights = {}
-    // links.forEach(elem => {
-    //   t.linkWeights[elem.target.id] = t.linkWeights[elem.target.id] + 1 || 1;
-    //   // t.linkWeights[elem.source.id] = t.linkWeights[elem.source.id] + 1 || 1;
-    // })
-    //
-    // simulation.force('charge', d3.forceManyBody().strength(function(d) {
-    //   return 20 - (20 * t.linkWeights[d.id]);
-    // }));
-    callbacks.forEach((callback) => callback());
     // Reheat, but target alpha 0 so the simulation decays and stops (d3 stops
     // below alphaMin). A non-zero alphaTarget kept it ticking at 60fps forever,
     // rewriting every node/link attribute each frame even when idle (#5).
@@ -1361,34 +1296,6 @@ export const updateGraph = function (
         .alpha(Math.max(simulation.alpha(), 0.3))
         .alphaTarget(t.isDraggingNode ? 0.3 : 0)
         .restart();
-
-    //     //get svg element.
-    //     var svg = document.getElementById("mainRender");
-    //
-    // //get svg source.
-    //     var serializer = new XMLSerializer();
-    //     var source = serializer.serializeToString(svg);
-    //
-    // //add name spaces.
-    //     if(!source.match(/^<svg[^>]+xmlns="http\:\/\/www\.w3\.org\/2000\/svg"/)){
-    //         source = source.replace(/^<svg/, '<svg xmlns="http://www.w3.org/2000/svg"');
-    //     }
-    //     if(!source.match(/^<svg[^>]+"http\:\/\/www\.w3\.org\/1999\/xlink"/)){
-    //         source = source.replace(/^<svg/, '<svg xmlns:xlink="http://www.w3.org/1999/xlink"');
-    //     }
-    //
-    // //add xml declaration
-    //     source = '<?xml version="1.0" standalone="no"?>\r\n' + source;
-    //
-    // //convert svg source to URI data scheme.
-    //     var url = "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(source);
-    //
-    // //set url value to a element's href attribute.
-    //
-    //     var download = document.createElement('a');
-    //     download.href = url;
-    //     download.download = 'reddot.png';
-    //     download.click();
 };
 
 export const deselect_path_and_nodes = function (t) {
@@ -1411,28 +1318,6 @@ export const handleTick = function (
     graphNodesData
         .attr("transform", function (d) {
             return "translate(" + d.x + "," + d.y + ")";
-        })
-        .attr("cx", function (d) {
-            return d.x;
-        })
-        .attr("cy", function (d) {
-            return d.y;
-        });
-
-    //update link positions
-    graphLinksData
-        .selectAll("line")
-        .attr("x1", function (d) {
-            return d.source.x;
-        })
-        .attr("y1", function (d) {
-            return d.source.y;
-        })
-        .attr("x2", function (d) {
-            return d.target.x;
-        })
-        .attr("y2", function (d) {
-            return d.target.y;
         });
 
     //update link positions

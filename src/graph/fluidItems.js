@@ -22,5 +22,3 @@ export const isFluidItem = (item) => !!item && FLUID_ITEM_NAMES.has(item.name);
 
 export const isFluidItemId = (itemId, itemsTable) =>
     isFluidItem((itemsTable || []).find((item) => item.id === itemId));
-
-export default FLUID_ITEM_NAMES;

@@ -344,24 +344,6 @@ export const addPath = function (passedThis, source, target) {
     const mergerSource =
         ["Logistic"].includes(target.machine.name) &&
         ["Merger"].includes(target.instance.name);
-    const targetSlotsUsed =
-        target.instance.input_slots ===
-        (passedThis.nodeIn[target.id]
-            ? passedThis.nodeIn[target.id].length
-            : 0);
-    const _sourceSlotsUsed =
-        source.instance.output_slots ===
-        (passedThis.nodeOut[source.id]
-            ? passedThis.nodeOut[source.id].length
-            : 0);
-
-    console.error(
-        sourceChecker,
-        targetChecker,
-        specialSource,
-        specialTarget,
-        targetSlotsUsed,
-    );
 
     // a sink storage restricted to one item only accepts that item
     const sinkItemId = storageSinkItemId(target);
@@ -577,8 +559,6 @@ export const addPath = function (passedThis, source, target) {
 export const pathMouseClick = function (d, t) {
     d3.event.stopImmediatePropagation();
     const parentElement = d3.select(this.parentElement);
-    // const styledLine = parentElement.select('.' + constants.lineStylingPathClass);
-    // const styledMarker = parentElement.select('.' + constants.lineStylingArrowClass);
 
     if (t.state && t.state.selectedPath && t.state.selectedPath === d) {
         // set the new selected one to this one
@@ -638,22 +618,6 @@ export const removePath = function (d, t) {
             );
         }
     });
-};
-
-export const calculatePathTooltipPosition = function (link_label, d3) {
-    link_label
-        .attr("x", function (d) {
-            const node = d3
-                .select(link_label.node().parentElement)
-                .selectAll("path")
-                .node();
-            const pathLength = node.getTotalLength();
-            d.point = node.getPointAtLength(pathLength / 2);
-            return d.point.x - d3.select(this).attr("width") / 2;
-        })
-        .attr("y", function (d) {
-            return d.point.y - d3.select(this).attr("height") / 2;
-        });
 };
 
 export const calculateLabelPositions = function (link_label) {
@@ -734,7 +698,6 @@ export const insertEdgeLabel = function (elem) {
 
             if (!d.itemIconLookup) return;
 
-            // d.tempIndex
             d.tempIndex[key] = index++;
 
             let definedColor = "LightCoral";

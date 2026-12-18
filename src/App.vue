@@ -3,7 +3,7 @@ import { computed, markRaw, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useTheme } from 'vuetify';
 import { useDatabaseStore } from './stores/database';
 import { createParentAccessor } from './graph/createParentAccessor';
-import { clearShareHash, loadSharedGraphFromHash, useExperimentalFeature } from './graph/util';
+import { clearShareHash, loadSharedGraphFromHash } from './graph/util';
 import { useSchematicsStore } from './stores/schematics';
 import MachineList from './components/MachineList.vue';
 import ResourceNodeList from './components/ResourceNodeList.vue';
@@ -16,8 +16,6 @@ import HelpFab from './components/HelpFab.vue';
 import ShareButton from './components/ShareButton.vue';
 import SearchDialog from './components/SearchDialog.vue';
 import SchematicMenu from './components/SchematicMenu.vue';
-
-const showOptimize = useExperimentalFeature('opt');
 
 const db = useDatabaseStore();
 const schematics = useSchematicsStore();
@@ -114,7 +112,6 @@ onUnmounted(() => window.removeEventListener('keydown', handleGlobalKeydown));
                     <span class="search-shortcut">Ctrl+K</span>
                 </v-btn>
                 <v-btn
-                    v-if="showOptimize"
                     variant="text"
                     @click="optimize"
                 >

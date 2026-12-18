@@ -311,6 +311,8 @@ export const updateOverclock = function (textElement) {
 export const updateNodeTier = function (textElement) {
     textElement.text(function (d) {
         let name = d.instance.machine_version.representation;
+        // process.env.NODE_ENV is statically replaced by Vite
+        // eslint-disable-next-line no-undef
         if (process.env.NODE_ENV && process.env.NODE_ENV !== "production") {
             name += d.id ? "(" + d.id + ")" : "";
         }
@@ -696,7 +698,6 @@ export const updateNodeTierExternal = function (el, x = 35, y = 35) {
 };
 
 export const insertNodeTier = (gEl) => {
-    // const el = gEl.append('g').attr('text-anchor', 'middle').attr('dy', '-' + (nwords - 1) * 7.5);
     const el = gEl.append("g").attr("id", function (d) {
         return "node-level-accessor-" + d.id;
     });
@@ -704,7 +705,6 @@ export const insertNodeTier = (gEl) => {
 };
 
 export const insertNodeOverclock = (gEl) => {
-    // const el = gEl.append('g').attr('text-anchor', 'middle').attr('dy', '-' + (nwords - 1) * 7.5);
     const el = gEl
         .filter(function (d) {
             return !["Container", "Logistic"].includes(d.machine.name);
