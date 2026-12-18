@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, onUnmounted, ref } from 'vue';
+import { computed, markRaw, onMounted, onUnmounted, ref } from 'vue';
 import { useTheme } from 'vuetify';
 import { useDatabaseStore } from './stores/database';
 import { createParentAccessor } from './graph/createParentAccessor';
@@ -29,7 +29,9 @@ onMounted(async () => {
     try {
         db.load();
         const data = await loadHash();
-        parentAccessor.setState({ coreGraphData: data });
+        // markRaw: the graph data is mutated by d3-force on every tick; letting
+        // Vue deep-proxy it makes every x/y/vx/vy write go through reactivity.
+        parentAccessor.setState({ coreGraphData: markRaw(data) });
     } catch (e) {
         error.value = e.message;
         console.error(e);

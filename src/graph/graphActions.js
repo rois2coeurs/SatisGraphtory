@@ -1167,6 +1167,7 @@ export const updateGraph = function (
         .clickDistance(10)
         .on("start", (d) => {
             console.debug("[Debug] Dragstart");
+            t.isDraggingNode = true;
             drag_start.call(this, d, simulation, t);
         })
         .on("drag", (d) => {
@@ -1177,6 +1178,9 @@ export const updateGraph = function (
             console.debug("[Debug] Drag end");
             // d3.event.sourceEvent.stopImmediatePropagation(); // REMOVEDNOW
             drag_end.call(this, d, t, simulation);
+            t.isDraggingNode = false;
+            // let the simulation cool down and stop instead of ticking forever
+            if (!d3.event.active) simulation.alphaTarget(0);
         });
 
     let graphNodesData = graphNodesGroup
@@ -1213,6 +1217,7 @@ export const updateGraph = function (
                 //double click
                 d.fx = null;
                 d.fy = null;
+                simulation.alpha(Math.max(simulation.alpha(), 0.3)).restart();
             }
         })
         .on("mouseover", function (d) {
@@ -1347,7 +1352,13 @@ export const updateGraph = function (
     //   return 20 - (20 * t.linkWeights[d.id]);
     // }));
     callbacks.forEach((callback) => callback());
-    simulation.alphaTarget(0.3).restart();
+    // Reheat, but target alpha 0 so the simulation decays and stops (d3 stops
+    // below alphaMin). A non-zero alphaTarget kept it ticking at 60fps forever,
+    // rewriting every node/link attribute each frame even when idle (#5).
+    simulation
+        .alpha(Math.max(simulation.alpha(), 0.3))
+        .alphaTarget(t.isDraggingNode ? 0.3 : 0)
+        .restart();
 
     //     //get svg element.
     //     var svg = document.getElementById("mainRender");
