@@ -28,6 +28,16 @@ import { strongly_connected_components_standalone } from "./algorithms";
 import TinyQueue from "./TinyQueue";
 import { useExperimentalFeature } from "./util";
 
+// The loop solver expects exactly one link per (source, target) pair.
+const singleLink = (links, sourceId, targetId) => {
+    if (links.length !== 1) {
+        throw new Error(
+            `${links.length ? "Too many" : "No"} links found from node ${sourceId} to node ${targetId} (${links.length})`,
+        );
+    }
+    return links[0];
+};
+
 export const analyzeGraph = function (optimize = false) {
     const nodeUnion = new Set(Object.keys(this.nodeIn));
     Object.keys(this.nodeOut).forEach((node) => nodeUnion.add(node));
@@ -800,10 +810,11 @@ export const analyzeGraph = function (optimize = false) {
                                         link.source.id === node.id &&
                                         link.target.id === outNode.id,
                                 );
-                                if (links && links.length !== 1) {
-                                    throw new Error("Too many links found!!!");
-                                }
-                                const link = links[0];
+                                const link = singleLink(
+                                    links,
+                                    node.id,
+                                    outNode.id,
+                                );
                                 const _limitedSpeed = link.instance.speed;
                                 resources[outNode.id] =
                                     resources[outNode.id] || 0;
@@ -889,10 +900,11 @@ export const analyzeGraph = function (optimize = false) {
                                 link.source.id === node.id &&
                                 link.target.id === outNode.id,
                         );
-                        if (links && links.length !== 1) {
-                            throw new Error("Too many links found!!!");
-                        }
-                        const foundLink = links[0];
+                        const foundLink = singleLink(
+                            links,
+                            node.id,
+                            outNode.id,
+                        );
                         const linkSpeed = foundLink.instance.speed;
 
                         const totalItems = Object.keys(
