@@ -9,7 +9,7 @@
 // (infiniteSource / quantityPerInfinite / timePerInfinite) that
 // analyzeGraph already understands; node.storage is the source of truth
 // and everything else is derived from it by applyStorageConfig.
-import { isFluidItem } from './fluidItems';
+import { transportTypeForItem } from './fluidItems';
 import { removePath } from './edgeActions';
 import { isPassThrough, isStorageNode } from './nodeKinds';
 import { rowById } from './tableIndex';
@@ -82,7 +82,7 @@ export function applyStorageConfig(node, itemsTable, t = null) {
     }
 
     if (item) {
-        node.transportType = isFluidItem(item) ? 'pipe' : 'belt';
+        node.transportType = transportTypeForItem(item);
     } else if (!isConnected(node, t)) {
         delete node.transportType;
     }
@@ -96,7 +96,7 @@ function incompatibleLinks(node, config, itemsTable, t) {
         config.itemId == null
             ? null
             : rowById(itemsTable, config.itemId);
-    const transport = item ? (isFluidItem(item) ? 'pipe' : 'belt') : null;
+    const transport = item ? transportTypeForItem(item) : null;
 
     return t.graphData.links.filter((link) => {
         const incoming = link.target.id === node.id;

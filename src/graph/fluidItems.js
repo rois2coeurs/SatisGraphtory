@@ -24,3 +24,7 @@ export const isFluidItem = (item) => !!item && FLUID_ITEM_NAMES.has(item.name);
 
 export const isFluidItemId = (itemId, itemsTable) =>
     isFluidItem(rowById(itemsTable, itemId));
+
+// Link transport family carrying `item`: 'pipe' for fluids, else 'belt'.
+export const transportTypeForItem = (item) =>
+    isFluidItem(item) ? 'pipe' : 'belt';

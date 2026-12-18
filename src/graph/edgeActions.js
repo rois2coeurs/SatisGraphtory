@@ -5,7 +5,8 @@ import TinyQueue from "./TinyQueue";
 import { strongly_connected_components_standalone } from "./algorithms";
 import { spliceUtil } from "./util";
 import { effectiveOutputSlots, updateNodeTierExternal } from "./nodeActions";
-import { isFluidItemId } from "./fluidItems";
+import { isFluidItemId, transportTypeForItem } from "./fluidItems";
+import { rowById } from "./tableIndex";
 import { applyStorageConfig, storageSinkItemId } from "./storage";
 import { isLogisticOrContainer, isMerger, isStorageNode } from "./nodeKinds";
 
@@ -370,9 +371,9 @@ export const addPath = function (passedThis, source, target) {
     let transportType = source.transportType || target.transportType || null;
     if (!transportType) {
         if (carriesItem !== null) {
-            transportType = isFluidItemId(carriesItem, itemsTable)
-                ? "pipe"
-                : "belt";
+            transportType = transportTypeForItem(
+                rowById(itemsTable, carriesItem),
+            );
         } else {
             const hasOverlap =
                 (source.allowedOut || []).length && targetAllowedIn.length;
