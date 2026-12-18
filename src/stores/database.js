@@ -134,7 +134,8 @@ export const useDatabaseStore = defineStore('database', {
             return state.tables.machine_node.find(node => isContainerClass(node.machine_class)) || null;
         },
 
-        searchCatalog: state => {
+        // regular function (not arrow) so it can reuse the getters above via `this`
+        searchCatalog(state) {
             if (!state.tables) return [];
             const entries = [];
 
@@ -168,21 +169,19 @@ export const useDatabaseStore = defineStore('database', {
                 });
             });
 
-            state.tables.machine_node
-                .filter(node => isLogisticClass(node.machine_class))
-                .forEach(node => {
-                    entries.push({
-                        kind: 'logistic',
-                        key: `logistic-${node.id}`,
-                        name: node.name,
-                        sublabel: 'Logistics',
-                        icon: node.icon,
-                        machineIcon: node.icon,
-                        data: node,
-                    });
+            this.logisticMachineNodes.forEach(node => {
+                entries.push({
+                    kind: 'logistic',
+                    key: `logistic-${node.id}`,
+                    name: node.name,
+                    sublabel: 'Logistics',
+                    icon: node.icon,
+                    machineIcon: node.icon,
+                    data: node,
                 });
+            });
 
-            const storageNode = state.tables.machine_node.find(node => isContainerClass(node.machine_class));
+            const storageNode = this.storageMachineNode;
             if (storageNode) {
                 entries.push({
                     kind: 'storage',
