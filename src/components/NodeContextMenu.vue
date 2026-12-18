@@ -8,10 +8,10 @@ import {
     delete_node,
     downgrade_node_tier,
     duplicate_node,
-    select_node,
     updateNodeTierExternal,
     upgrade_node_tier,
 } from '../graph/nodeActions';
+import { selectNode } from '../graph/selection';
 import {
     STORAGE_MODE_SINK,
     STORAGE_MODE_SOURCE,
@@ -41,7 +41,7 @@ const isStorage = computed(() => isStorageNode(node.value));
 const isSource = computed(() => isStorageSource(node.value));
 
 function inspect() {
-    select_node(node.value, props.engine);
+    selectNode(props.engine, node.value);
     close_context_menu(props.engine);
 }
 
@@ -84,7 +84,7 @@ function storageSettings() {
     if (props.engine.state.selectedNode === node.value) {
         reselect(node.value);
     } else {
-        select_node(node.value, props.engine);
+        selectNode(props.engine, node.value);
     }
     close_context_menu(props.engine);
 }

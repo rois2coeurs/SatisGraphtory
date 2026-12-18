@@ -36,11 +36,18 @@ export const clearShareHash = () => {
     window.history.replaceState(null, '', url);
 };
 
-export const rebuildQueryParams = () => {
+// key=value pairs found after any '?' or '&' in the whole URL (query string
+// and hash), values left URL-encoded. Later keys win.
+const readQueryParams = () => {
     const vars = {};
     window.location.href.replace(/[?&]+([^=&]+)=([^&]*)/gi, function (m, key, value) {
         vars[key] = value;
     });
+    return vars;
+};
+
+export const rebuildQueryParams = () => {
+    const vars = readQueryParams();
     if (Object.keys(vars).length) {
         return '?' + Object.keys(vars).map(k => k + '=' + vars[k]).join('&');
     }
@@ -49,10 +56,9 @@ export const rebuildQueryParams = () => {
 };
 
 export const useExperimentalFeature = (featureName) => {
-    const vars = {};
-    window.location.href.replace(/[?&]+([^=&]+)=([^&]*)/gi, function (m, key, value) {
-        vars[key] = value;
-    });
+    const vars = readQueryParams();
     vars.useExperimentalFeatures = vars.useExperimentalFeatures || '';
     return (vars.useExperimentalFeatures || '').split(',').includes(featureName) || vars.useExperimentalFeatures === 'all';
 };
+
+export const round2 = (n) => Math.round(n * 100) / 100;

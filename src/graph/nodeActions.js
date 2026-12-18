@@ -1,12 +1,13 @@
 import constants from "./constants";
 import { addPath, removePath } from "./edgeActions";
 import * as d3 from "d3";
-import { deselect_path_and_nodes } from "./graphActions";
 import { spliceUtil } from "./util";
-import { syncSelectionClasses, toggleNodeSelection, unselectNode } from "./selection";
+import { selectNode, toggleNodeSelection, unselectNode } from "./selection";
 
 import { parseSvg } from "d3-interpolate/src/transform/parse";
 import { isStorageSink } from "./storage";
+import { isLogisticOrContainer } from "./nodeKinds";
+import { rowById } from "./tableIndex";
 
 const hasId = (node) => Number.isFinite(node.id);
 
@@ -56,9 +57,6 @@ export const add_node = (d, t) => {
 };
 
 export const delete_node = function (node, t) {
-    if (t.state.selectedNode === node) {
-        remove_select_from_nodes(t);
-    }
     unselectNode(t, node);
 
     const toSplice = t.graphData.links.filter(function (l) {
@@ -74,10 +72,10 @@ export const delete_node = function (node, t) {
 export const duplicate_node = (original, t) => {
     const clone = {
         id: t.id++,
-        x: (original.x || 0) + 80,
-        y: (original.y || 0) + 80,
-        fx: (original.fx ?? original.x ?? 0) + 80,
-        fy: (original.fy ?? original.y ?? 0) + 80,
+        x: (original.x || 0) + constants.duplicateOffset,
+        y: (original.y || 0) + constants.duplicateOffset,
+        fx: (original.fx ?? original.x ?? 0) + constants.duplicateOffset,
+        fy: (original.fy ?? original.y ?? 0) + constants.duplicateOffset,
         data: original.data,
         machine: original.machine,
         instance: original.instance,
@@ -130,23 +128,12 @@ export const downgrade_node_tier = (node) => {
     return true;
 };
 
-export const select_node = function (node, t) {
-    // clicking the only selected node again deselects it
-    const wasOnlySelection = t.selection.size === 1 && t.selection.has(node);
-    deselect_path_and_nodes(t);
-    if (!wasOnlySelection) {
-        t.selection.add(node);
-        t.setState({ selectedNode: node, selectedCount: 1 });
-        syncSelectionClasses(t);
-    }
-};
-
 export const node_clicked = function (d, t) {
     const ev = d3.event;
     if (ev && (ev.ctrlKey || ev.metaKey || ev.shiftKey)) {
         toggleNodeSelection(t, d);
     } else {
-        select_node(d, t);
+        selectNode(t, d);
     }
 };
 
@@ -162,14 +149,6 @@ export const open_context_menu = function (node, t) {
 
 export const close_context_menu = function (t) {
     t.setState({ contextMenu: null });
-};
-
-export const remove_select_from_nodes = function (graphSvg) {
-    d3.selectAll("." + constants.selectedNodeClass)
-        .classed(constants.selectedNodeClass, false)
-        .classed(constants.graphNodeGrabbedClass, false);
-    if (graphSvg.selection) graphSvg.selection.clear();
-    graphSvg.setState({ selectedNode: null, selectedCount: 0 });
 };
 
 export const node_mouse_over = function (d, graphSvg) {
@@ -220,7 +199,7 @@ export const addEfficiencyArc = (
     parent
         .append("path")
         .filter(function (d) {
-            return !["Container", "Logistic"].includes(d.machine.name);
+            return !isLogisticOrContainer(d);
         })
         .attr("class", constants.overclockedArcClass)
         .attr("fill", "none")
@@ -302,10 +281,12 @@ export const wheelZoomCalculation = function (
         }
 
         d.overclock = d.overclock + roughEstimate;
-        if (d.overclock < 0) {
-            d.overclock = 251 + d.overclock;
-        } else if (d.overclock > 250) {
-            d.overclock = d.overclock - 251;
+        // wrap around within minOverclock..maxOverclock
+        const overclockSteps = constants.maxOverclock - constants.minOverclock + 1;
+        if (d.overclock < constants.minOverclock) {
+            d.overclock = overclockSteps + d.overclock;
+        } else if (d.overclock > constants.maxOverclock) {
+            d.overclock = d.overclock - overclockSteps;
         }
         updateOverclock(
             d3.select(this).select("." + constants.overclockedTextClass),
@@ -366,8 +347,7 @@ export const updateComponents = function (elementsToUpdate) {
                 .attr("height", 25)
                 .attr("width", 25);
             const fetchRemainingIn = allowedInRemaining.map(
-                (item) =>
-                    itemAccessor.filter((findItem) => item === findItem.id)[0],
+                (item) => rowById(itemAccessor, item),
             );
 
             const outputtedItems = new Set();
@@ -427,8 +407,7 @@ export const updateComponents = function (elementsToUpdate) {
                 .attr("height", 25)
                 .attr("width", 25);
             const fetchRemainingOut = allowedOutRemaining.map(
-                (item) =>
-                    itemAccessor.filter((findItem) => item === findItem.id)[0],
+                (item) => rowById(itemAccessor, item),
             );
 
             const outputtedItemsIn = new Set();
@@ -483,7 +462,7 @@ export const insertComponents = function (parentElement) {
         .classed(constants.nodeRequirementsIconClass, true);
 
     el1.each(function (d) {
-        if (d.machine && ["Container", "Logistic"].includes(d.machine.name)) {
+        if (isLogisticOrContainer(d)) {
             // save this for later...
         } else {
             d3.select(this)
@@ -510,7 +489,7 @@ export const insertComponents = function (parentElement) {
     });
 
     d3.selectAll("." + constants.nodeRequirementsIconClass).each(function (d) {
-        if (d.machine && ["Container", "Logistic"].includes(d.machine.name)) {
+        if (isLogisticOrContainer(d)) {
             const nodeThis = d3.select(this);
             nodeThis.selectAll("." + constants.nodeProducesClass).remove();
             const outputtedItems = new Set();
@@ -721,7 +700,7 @@ export const insertNodeTier = (gEl) => {
 export const insertNodeOverclock = (gEl) => {
     const el = gEl
         .filter(function (d) {
-            return !["Container", "Logistic"].includes(d.machine.name);
+            return !isLogisticOrContainer(d);
         })
         .append("g")
         .attr("text-anchor", "middle")

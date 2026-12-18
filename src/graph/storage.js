@@ -9,15 +9,17 @@
 // (infiniteSource / quantityPerInfinite / timePerInfinite) that
 // analyzeGraph already understands; node.storage is the source of truth
 // and everything else is derived from it by applyStorageConfig.
-import { isFluidItem } from './fluidItems';
+import { transportTypeForItem } from './fluidItems';
 import { removePath } from './edgeActions';
+import { isPassThrough, isStorageNode } from './nodeKinds';
+import { rowById } from './tableIndex';
+
+export { isStorageNode };
 
 export const STORAGE_MODE_SINK = 'sink';
 export const STORAGE_MODE_SOURCE = 'source';
 
 export const DEFAULT_STORAGE_RATE = 60;
-
-export const isStorageNode = (node) => !!(node && node.storage);
 
 export const isStorageSource = (node) =>
     isStorageNode(node) && node.storage.mode === STORAGE_MODE_SOURCE;
@@ -57,7 +59,7 @@ export function applyStorageConfig(node, itemsTable, t = null) {
     const item =
         itemId == null
             ? null
-            : (itemsTable || []).find((entry) => entry.id === itemId) || null;
+            : rowById(itemsTable, itemId) || null;
 
     if (mode === STORAGE_MODE_SOURCE) {
         node.infiniteSource = true;
@@ -80,7 +82,7 @@ export function applyStorageConfig(node, itemsTable, t = null) {
     }
 
     if (item) {
-        node.transportType = isFluidItem(item) ? 'pipe' : 'belt';
+        node.transportType = transportTypeForItem(item);
     } else if (!isConnected(node, t)) {
         delete node.transportType;
     }
@@ -88,17 +90,13 @@ export function applyStorageConfig(node, itemsTable, t = null) {
     return node;
 }
 
-const isPassThrough = (node) =>
-    !isStorageNode(node) &&
-    (node.machine.name === 'Container' || node.machine.name === 'Logistic');
-
 // Links of `node` that can't survive the given storage config.
 function incompatibleLinks(node, config, itemsTable, t) {
     const item =
         config.itemId == null
             ? null
-            : (itemsTable || []).find((entry) => entry.id === config.itemId);
-    const transport = item ? (isFluidItem(item) ? 'pipe' : 'belt') : null;
+            : rowById(itemsTable, config.itemId);
+    const transport = item ? transportTypeForItem(item) : null;
 
     return t.graphData.links.filter((link) => {
         const incoming = link.target.id === node.id;

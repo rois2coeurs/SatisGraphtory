@@ -4,7 +4,6 @@ import * as d3 from "d3";
 import { svgKeyDown, svgKeyUp } from "./keyboardEvents";
 import {
     analyzeGraph,
-    deselect_path_and_nodes,
     initSimulation,
     updateGraph,
     zoom_actions,
@@ -20,7 +19,12 @@ import { buildShareCode } from "./codec";
 import constants from "./constants";
 import { fromDocument, takeSnapshot, toCompact } from "./snapshot";
 import { installEditorControls } from "./editorControls";
-import { startBoxSelection, syncSelectionClasses } from "./selection";
+import {
+    deselectAll,
+    selectAllNodes,
+    startBoxSelection,
+    syncSelectionClasses,
+} from "./selection";
 
 export function createGraphEngine(parentAccessor) {
     const t = {
@@ -31,19 +35,8 @@ export function createGraphEngine(parentAccessor) {
     t.setState = (patch) => Object.assign(t.state, patch);
     t.selection = new Set();
 
-    t.deselectAll = () => {
-        deselect_path_and_nodes.call(t, t);
-    };
-
-    t.selectAll = () => {
-        deselect_path_and_nodes.call(t, t);
-        t.graphData.nodes.forEach((node) => t.selection.add(node));
-        t.setState({
-            selectedNode: t.selection.size === 1 ? t.graphData.nodes[0] : null,
-            selectedCount: t.selection.size,
-        });
-        syncSelectionClasses(t);
-    };
+    t.deselectAll = () => deselectAll(t);
+    t.selectAll = () => selectAllNodes(t);
 
     installEditorControls(t);
 
@@ -54,7 +47,7 @@ export function createGraphEngine(parentAccessor) {
     t.resetCamera = () => {
         t.inputSvg
             .transition()
-            .duration(750)
+            .duration(constants.resetCameraDurationMs)
             .call(t.zoom_handler.transform, d3.zoomIdentity);
         t.updateGraphHelper();
     };
@@ -101,7 +94,7 @@ export function createGraphEngine(parentAccessor) {
 
         inputSvg.on("click", function () {
             if (t.suppressCanvasClick) return;
-            deselect_path_and_nodes.call(this, t);
+            deselectAll(t);
         });
 
         // Shift-drag (or Shift+Ctrl-drag to add) on empty canvas: box select.
@@ -135,7 +128,7 @@ export function createGraphEngine(parentAccessor) {
                 if (ev.type === "wheel") return true;
                 return !ev.ctrlKey && !ev.metaKey && !ev.shiftKey && !ev.button;
             })
-            .scaleExtent([0.1, 6]);
+            .scaleExtent(constants.zoomExtent);
         t.zoom_handler(inputSvg);
         inputSvg.on("dblclick.zoom", null);
 
@@ -246,7 +239,7 @@ export function createGraphEngine(parentAccessor) {
     };
 
     t.clearGraphData = () => {
-        deselect_path_and_nodes.call(t, t);
+        deselectAll(t);
         const svg = t.clearGraphDataRaw();
         t.createGraph(svg);
     };
@@ -267,8 +260,7 @@ export function createGraphEngine(parentAccessor) {
 
     // Replace the whole graph (e.g. when switching schematics).
     t.replaceGraphData = (data) => {
-        deselect_path_and_nodes.call(t, t);
-        t.deselectAll();
+        deselectAll(t);
         t.loadGraphData(data);
         t.analyze();
         // Undo must not cross schematics: history belongs to the old graph.
