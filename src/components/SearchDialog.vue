@@ -229,14 +229,10 @@ function onKeydown(event) {
   align-items: center;
   gap: 4px;
 }
+/* base .key style lives in app.css */
 .key {
-  display: inline-block;
   padding: 0 6px;
   margin-right: 4px;
-  border-radius: 4px;
-  background: rgba(var(--v-theme-on-surface), 0.08);
-  border: 1px solid rgba(var(--v-theme-on-surface), 0.25);
-  font-family: 'Roboto Mono', ui-monospace, monospace;
   font-size: 0.85em;
 }
 </style>

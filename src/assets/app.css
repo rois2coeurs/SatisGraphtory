@@ -149,3 +149,25 @@ tspan.node-label {
     vector-effect: non-scaling-stroke;
     pointer-events: none;
 }
+
+/* Lists whose items wrap long text (help / known-issues dialogs). */
+.v-list.wrap-list .v-list-item {
+    min-height: unset;
+    padding-block: 6px;
+}
+.v-list.wrap-list .v-list-item__content {
+    white-space: normal;
+}
+.v-list.wrap-list .v-list-item__prepend {
+    align-self: flex-start;
+    padding-top: 2px;
+}
+
+/* Keyboard key badge (<span class="key">CTRL</span>); components tune size/spacing. */
+.key {
+    display: inline-block;
+    border-radius: 4px;
+    background: rgba(var(--v-theme-on-surface), 0.08);
+    border: 1px solid rgba(var(--v-theme-on-surface), 0.25);
+    font-family: "Roboto Mono", ui-monospace, monospace;
+}

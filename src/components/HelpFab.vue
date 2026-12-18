@@ -190,18 +190,6 @@ const legend = [
     z-index: 1100;
 }
 
-.wrap-list :deep(.v-list-item) {
-    min-height: unset;
-    padding-block: 6px;
-}
-.wrap-list :deep(.v-list-item__content) {
-    white-space: normal;
-}
-.wrap-list :deep(.v-list-item__prepend) {
-    align-self: flex-start;
-    padding-top: 2px;
-}
-
 .basics-list {
     margin: 0;
     padding-left: 1.2em;
@@ -210,15 +198,11 @@ const legend = [
     margin-bottom: 6px;
 }
 
+/* base .key style lives in app.css */
 .key {
-    display: inline-block;
     padding: 1px 7px;
     margin: 0 1px;
-    border-radius: 4px;
-    background: rgba(var(--v-theme-on-surface), 0.08);
-    border: 1px solid rgba(var(--v-theme-on-surface), 0.25);
     border-bottom-width: 2px;
-    font-family: "Roboto Mono", ui-monospace, monospace;
     font-size: 0.82em;
     font-weight: 600;
     letter-spacing: 0.02em;

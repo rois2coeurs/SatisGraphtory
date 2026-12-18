@@ -139,17 +139,3 @@ const knownIssues = [
         </v-list>
     </TitledDialog>
 </template>
-
-<style scoped>
-.wrap-list :deep(.v-list-item) {
-    min-height: unset;
-    padding-block: 6px;
-}
-.wrap-list :deep(.v-list-item__content) {
-    white-space: normal;
-}
-.wrap-list :deep(.v-list-item__prepend) {
-    align-self: flex-start;
-    padding-top: 2px;
-}
-</style>
