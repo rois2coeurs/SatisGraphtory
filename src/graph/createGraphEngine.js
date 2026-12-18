@@ -26,6 +26,8 @@ import {
     syncSelectionClasses,
 } from "./selection";
 
+const CHANGE_DELAY_MS = 250;
+
 export function createGraphEngine(parentAccessor) {
     const t = {
         state: shallowReactive({ snapToGrid: true }),
@@ -37,6 +39,36 @@ export function createGraphEngine(parentAccessor) {
 
     t.deselectAll = () => deselectAll(t);
     t.selectAll = () => selectAllNodes(t);
+
+    // One debounced "graph changed" notification, consumed by undo history
+    // and autosave. Anything that edits the graph calls markChanged();
+    // listeners get one snapshot ({ compact, key }) once edits pause.
+    const changeListeners = new Set();
+    let changeTimer = null;
+
+    const emitChange = () => {
+        clearTimeout(changeTimer);
+        changeTimer = null;
+        if (!t.graphData) return;
+        const snapshot = t.snapshot();
+        changeListeners.forEach((listener) => listener(snapshot));
+    };
+
+    t.markChanged = () => {
+        clearTimeout(changeTimer);
+        changeTimer = setTimeout(emitChange, CHANGE_DELAY_MS);
+    };
+
+    // Deliver a pending notification now (e.g. before undo).
+    t.flushChanges = () => {
+        if (changeTimer) emitChange();
+    };
+
+    // Returns a function that removes the listener.
+    t.onGraphChange = (listener) => {
+        changeListeners.add(listener);
+        return () => changeListeners.delete(listener);
+    };
 
     installEditorControls(t);
 
@@ -226,8 +258,7 @@ export function createGraphEngine(parentAccessor) {
     t.updateGraphHelper = () => {
         updateGraph.call(t, t.simulation, t.graphNodesGroup, t.graphLinksGroup);
         syncSelectionClasses(t);
-        t.scheduleHistoryCommit();
-        if (t.onChange) t.onChange();
+        t.markChanged();
     };
 
     t.clearGraphDataRaw = () => {

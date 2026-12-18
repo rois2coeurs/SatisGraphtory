@@ -1,23 +1,18 @@
-import { fromCompact, takeSnapshot, toCompact } from "./snapshot";
+import { fromCompact, toCompact } from "./snapshot";
 import { getSelectedNodes, setSelectedNodes } from "./selection";
 import { nextFreeId } from "./nodeActions";
 
 const HISTORY_LIMIT = 100;
-const COMMIT_DELAY_MS = 250;
 const PASTE_OFFSET = 100;
 
 export function installEditorControls(t) {
-    const history = { undo: [], redo: [], timer: null };
+    const history = { undo: [], redo: [] };
     t.clipboard = null;
     t.pasteCount = 0;
 
     const tables = () => t.props.parentAccessor.state.recipe;
 
-    const commitHistory = () => {
-        clearTimeout(history.timer);
-        history.timer = null;
-        if (!t.graphData) return;
-        const { compact, key } = takeSnapshot(t.graphData);
+    const commitHistory = ({ compact, key }) => {
         const top = history.undo[history.undo.length - 1];
         if (top && top.key === key) return;
         history.undo.push({ json: JSON.stringify(compact), key });
@@ -31,10 +26,6 @@ export function installEditorControls(t) {
             canUndo: history.undo.length > 1,
             canRedo: history.redo.length > 0,
         });
-    };
-
-    const flushHistory = () => {
-        if (history.timer) commitHistory();
     };
 
     const restore = (entry) => {
@@ -53,25 +44,23 @@ export function installEditorControls(t) {
         t.updateGraphHelper();
         t.analyze();
 
-        // the restore itself must not register as a new history entry
-        clearTimeout(history.timer);
-        history.timer = null;
+        // the restore itself must not register as a new history entry: the
+        // restored graph is the top entry (re-keyed in case analysis
+        // normalised something)
+        history.undo[history.undo.length - 1].key = t.snapshot().key;
         updateHistoryState();
     };
 
-    t.scheduleHistoryCommit = () => {
-        clearTimeout(history.timer);
-        history.timer = setTimeout(commitHistory, COMMIT_DELAY_MS);
-    };
+    t.onGraphChange(commitHistory);
 
     t.resetHistory = () => {
         history.undo = [];
         history.redo = [];
-        commitHistory();
+        if (t.graphData) commitHistory(t.snapshot());
     };
 
     t.undo = () => {
-        flushHistory();
+        t.flushChanges();
         if (history.undo.length < 2) return false;
         history.redo.push(history.undo.pop());
         restore(history.undo[history.undo.length - 1]);
@@ -79,7 +68,7 @@ export function installEditorControls(t) {
     };
 
     t.redo = () => {
-        flushHistory();
+        t.flushChanges();
         if (!history.redo.length) return false;
         const entry = history.redo.pop();
         history.undo.push(entry);

@@ -1168,7 +1168,7 @@ export const updateGraph = function (
             // changing the overclock: let it bubble to the zoom handler.
             if (d3.event.ctrlKey || d3.event.metaKey) return;
             wheelZoomCalculation.call(this, d);
-            t.scheduleHistoryCommit();
+            t.markChanged();
         })
         .on("click", function (d) {
             d3.event.stopImmediatePropagation();

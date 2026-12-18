@@ -20,8 +20,6 @@ import { createSchematicStorage } from './schematicStorage';
 // reloads the newer version; otherwise autosave is paused and the user picks
 // "load theirs", "overwrite" or "save mine as a copy".
 
-const SAVE_DEBOUNCE_MS = 500;
-const POLL_INTERVAL_MS = 2000;
 
 function isQuotaError(e) {
     return !!e && (
@@ -71,8 +69,7 @@ export function createSchematicsStore(storage = createSchematicStorage(), storeI
     let engine = null;
     // Snapshot key (see graph/snapshot.js) of the graph as last saved.
     let lastSavedKey = null;
-    let saveTimer = null;
-    let pollTimer = null;
+    let unsubscribeChange = null;
     let saveErrorShown = false;
     // False when the startup graph was restored from storage as-is (nothing to save).
     let initialSaveNeeded = true;
@@ -191,7 +188,9 @@ export function createSchematicsStore(storage = createSchematicStorage(), storeI
 
             attach(graphEngine) {
                 engine = graphEngine;
-                engine.onChange = () => this.scheduleSave();
+                // the engine debounces edits and hands over a snapshot
+                if (unsubscribeChange) unsubscribeChange();
+                unsubscribeChange = engine.onGraphChange((snapshot) => this.saveNow(snapshot));
                 if (engine.loadError) {
                     // Stored data inflated but could not be rebuilt into a graph:
                     // keep it untouched and continue in a fresh schematic.
@@ -204,10 +203,6 @@ export function createSchematicsStore(storage = createSchematicStorage(), storeI
                 else lastSavedKey = engine.snapshot().key;
 
                 this.removePageListeners();
-                // Some edits (dragging, wheel overclock, tier changes) mutate the
-                // graph without going through updateGraph; polling a cheap
-                // snapshot diff catches those too.
-                pollTimer = setInterval(() => this.saveNow(), POLL_INTERVAL_MS);
                 pageListeners = {
                     pagehide: () => this.saveNow(),
                     visibilitychange: () => {
@@ -219,8 +214,6 @@ export function createSchematicsStore(storage = createSchematicStorage(), storeI
             },
 
             removePageListeners() {
-                clearInterval(pollTimer);
-                pollTimer = null;
                 if (!pageListeners) return;
                 window.removeEventListener('pagehide', pageListeners.pagehide);
                 document.removeEventListener('visibilitychange', pageListeners.visibilitychange);
@@ -230,28 +223,25 @@ export function createSchematicsStore(storage = createSchematicStorage(), storeI
             // Stop autosaving and remove every window/document listener.
             detach() {
                 this.removePageListeners();
-                clearTimeout(saveTimer);
+                if (unsubscribeChange) {
+                    unsubscribeChange();
+                    unsubscribeChange = null;
+                }
                 if (unsubscribeStorage) {
                     unsubscribeStorage();
                     unsubscribeStorage = null;
                 }
-                if (engine) engine.onChange = null;
                 engine = null;
             },
 
-            scheduleSave() {
-                clearTimeout(saveTimer);
-                saveTimer = setTimeout(() => this.saveNow(), SAVE_DEBOUNCE_MS);
-            },
-
-            saveNow() {
-                clearTimeout(saveTimer);
+            // `snapshot` is passed by the engine's change notification;
+            // otherwise the current graph is snapshotted.
+            saveNow(snapshot = null) {
                 if (!engine || !this.activeId || this.conflict) return;
 
-                let snapshot;
                 let encoded;
                 try {
-                    snapshot = engine.snapshot();
+                    if (!snapshot) snapshot = engine.snapshot();
                     // The key ignores simulation drift of unfixed nodes, so an
                     // idle graph is not rewritten over and over.
                     if (snapshot.key === lastSavedKey) return;
