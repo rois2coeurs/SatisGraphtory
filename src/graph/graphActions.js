@@ -827,7 +827,7 @@ export const analyzeGraph = function (optimize = false) {
 
                         if (
                             !nodeGroupTarget.length ||
-                            delta > previousOutput ||
+                            delta > previousOutput[initialNode] ||
                             Math.round(delta * 1000000) === 0 ||
                             i === 998
                         ) {
