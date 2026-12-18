@@ -1,6 +1,5 @@
 <script setup>
 import { computed, markRaw, onMounted, onUnmounted, ref, watch } from 'vue';
-import { useTheme } from 'vuetify';
 import { useDatabaseStore } from './stores/database';
 import { createParentAccessor } from './graph/createParentAccessor';
 import { clearShareHash, loadSharedGraphFromHash, useExperimentalFeature } from './graph/util';
@@ -17,6 +16,7 @@ import ShareButton from './components/ShareButton.vue';
 import SearchDialog from './components/SearchDialog.vue';
 import SchematicMenu from './components/SchematicMenu.vue';
 import ConfirmDialog from './components/common/ConfirmDialog.vue';
+import { useNightMode } from './composables/useNightMode';
 
 const showOptimize = useExperimentalFeature('opt');
 
@@ -69,16 +69,7 @@ function confirmClear() {
     clearDialogOpen.value = false;
 }
 
-const night = ref(window.localStorage.getItem('nightMode') === 'dark' ? 'dark' : 'light');
-window.localStorage.setItem('nightMode', night.value);
-const theme = useTheme();
-theme.global.name.value = night.value === 'dark' ? 'satisDark' : 'satisLight';
-
-function toggleNight() {
-    night.value = night.value === 'dark' ? 'light' : 'dark';
-    window.localStorage.setItem('nightMode', night.value);
-    theme.global.name.value = night.value === 'dark' ? 'satisDark' : 'satisLight';
-}
+const { night, toggleNight } = useNightMode();
 
 const selectedNode = computed(() => graphCanvas.value?.engine.state.selectedNode || null);
 const selectedPath = computed(() => graphCanvas.value?.engine.state.selectedPath || null);
