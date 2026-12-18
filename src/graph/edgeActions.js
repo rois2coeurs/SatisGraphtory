@@ -344,19 +344,6 @@ export const addPath = function (passedThis, source, target) {
     const mergerSource =
         ["Logistic"].includes(target.machine.name) &&
         ["Merger"].includes(target.instance.name);
-    const targetSlotsUsed =
-        target.instance.input_slots ===
-        (passedThis.nodeIn[target.id]
-            ? passedThis.nodeIn[target.id].length
-            : 0);
-
-    console.error(
-        sourceChecker,
-        targetChecker,
-        specialSource,
-        specialTarget,
-        targetSlotsUsed,
-    );
 
     // a sink storage restricted to one item only accepts that item
     const sinkItemId = storageSinkItemId(target);

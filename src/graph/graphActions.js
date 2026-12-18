@@ -1159,16 +1159,13 @@ export const updateGraph = function (
         .drag()
         .clickDistance(10)
         .on("start", (d) => {
-            console.debug("[Debug] Dragstart");
             t.isDraggingNode = true;
             drag_start.call(this, d, simulation, t);
         })
         .on("drag", (d) => {
-            console.debug("[Debug] Dragging");
             drag_drag.call(this, d, t);
         })
         .on("end", function (d) {
-            console.debug("[Debug] Drag end");
             // d3.event.sourceEvent.stopImmediatePropagation(); // REMOVEDNOW
             drag_end.call(this, d, t, simulation);
             t.isDraggingNode = false;
@@ -1198,14 +1195,12 @@ export const updateGraph = function (
             t.scheduleHistoryCommit();
         })
         .on("click", function (d) {
-            console.debug("Clicked");
             d3.event.stopImmediatePropagation();
             //REMOVEDNOW
             node_clicked.call(this, d, t);
             // self.onNodeClicked.emit(d.id);
         })
         .on("dblclick", function (d) {
-            console.debug("Double clicked");
             d3.event.stopImmediatePropagation();
             remove_select_from_nodes(t);
 
@@ -1326,9 +1321,6 @@ export const updateGraph = function (
         .nodes(nodes)
         .on("tick", () => {
             handleTick.call(this, graphNodesData, graphLinksData, simulation);
-        })
-        .on("end", () => {
-            console.log("Simulation Ended!");
         });
 
     simulation.force("link").links(links);
