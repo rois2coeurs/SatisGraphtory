@@ -470,6 +470,27 @@ export const addPath = function (passedThis, source, target) {
         }
     };
 
+    // Returns the links that make the new edge redundant (same direction,
+    // or any link when it is a self loop) and removes the reverse edge.
+    // Matches are collected before removing anything: removePath splices
+    // graphData.links, which must not happen while iterating it.
+    const replaceReverseEdge = () => {
+        const links = passedThis.graphData.links;
+        const reverse = links.filter(
+            (d) =>
+                d.source.id === newEdge.target.id &&
+                d.target.id === newEdge.source.id,
+        );
+        const existing = links.filter(
+            (d) =>
+                (d.source.id === newEdge.source.id &&
+                    d.target.id === newEdge.target.id) ||
+                newEdge.source.id === newEdge.target.id,
+        );
+        reverse.forEach((d) => removePath(d, passedThis));
+        return existing;
+    };
+
     if (
         (specialSource && !sourceChecker) ||
         (specialTarget && !targetChecker) ||
@@ -500,19 +521,7 @@ export const addPath = function (passedThis, source, target) {
             return;
         }
 
-        const filterResult = passedThis.graphData.links.filter(function (d) {
-            if (
-                d.source.id === newEdge.target.id &&
-                d.target.id === newEdge.source.id
-            ) {
-                removePath(d, passedThis);
-            }
-            return (
-                (d.source.id === newEdge.source.id &&
-                    d.target.id === newEdge.target.id) ||
-                newEdge.source.id === newEdge.target.id
-            );
-        });
+        const filterResult = replaceReverseEdge();
 
         if (filterResult.length === 0) {
             passedThis.graphData.links.push(newEdge);
@@ -552,19 +561,7 @@ export const addPath = function (passedThis, source, target) {
             return;
         }
 
-        const filterResult = passedThis.graphData.links.filter(function (d) {
-            if (
-                d.source.id === newEdge.target.id &&
-                d.target.id === newEdge.source.id
-            ) {
-                removePath(d, passedThis);
-            }
-            return (
-                (d.source.id === newEdge.source.id &&
-                    d.target.id === newEdge.target.id) ||
-                newEdge.source.id === newEdge.target.id
-            );
-        });
+        const filterResult = replaceReverseEdge();
 
         if (filterResult.length === 0) {
             passedThis.graphData.links.push(newEdge);
