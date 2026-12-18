@@ -8,6 +8,8 @@ import { parseSvg } from "d3-interpolate/src/transform/parse";
 import { isStorageSink } from "./storage";
 import { isLogisticOrContainer } from "./nodeKinds";
 import { rowById } from "./tableIndex";
+import { appendOutlinedText } from "./render/outlinedText";
+import { formatThroughput } from "./render/throughput";
 
 const hasId = (node) => Number.isFinite(node.id);
 
@@ -456,6 +458,21 @@ export const forceUpdateComponentLabel = function () {
     );
 };
 
+// Items/min label above a node: its main product, or the sum of everything
+// it outputs when it has no recipe product (containers, splitters...).
+const producedPerMinuteLabel = (d) => {
+    let combinedSum = 0;
+    const mainItem = d.data && d.data.recipe && d.data.recipe.item;
+    if (mainItem) {
+        combinedSum = (d.itemsPerMinute || {})[mainItem.id] || 0;
+    } else {
+        Object.keys(d.itemsPerMinute || {}).forEach((item) => {
+            combinedSum += d.itemsPerMinute[item];
+        });
+    }
+    return (Math.round(combinedSum * 100) / 100 || 0) + "/m";
+};
+
 export const insertComponents = function (parentElement) {
     const el1 = parentElement
         .append("g")
@@ -517,57 +534,13 @@ export const insertComponents = function (parentElement) {
         const nodeThis = d3.select(this);
         nodeThis.selectAll("." + constants.nodeProducesPerMinText).remove();
 
-        nodeThis
-            .append("text")
-            .attr("fill", "white")
-            .attr("class", "overclockFont")
-            .classed(constants.nodeProducesPerMinText, true)
-            .style("text-anchor", "end")
-            .style("dominant-baseline", "central")
-            .attr("stroke", "black")
-            .attr("stroke-width", 4)
-            .attr("x", -5)
-            .attr("y", -37)
-            .attr("font-size", 30)
-            .text(function (_d) {
-                let combinedSum = 0;
-                const mainItem =
-                    d.data && d.data.recipe && d.data.recipe.item;
-                if (mainItem) {
-                    combinedSum = (d.itemsPerMinute || {})[mainItem.id] || 0;
-                } else {
-                    Object.keys(d.itemsPerMinute || {}).forEach((item) => {
-                        combinedSum += d.itemsPerMinute[item];
-                    });
-                }
-
-                return (Math.round(combinedSum * 100) / 100 || 0) + "/m";
-            });
-
-        nodeThis
-            .append("text")
-            .attr("fill", "white")
-            .attr("class", "overclockFont")
-            .classed(constants.nodeProducesPerMinText, true)
-            .style("text-anchor", "end")
-            .style("dominant-baseline", "central")
-            .attr("x", -5)
-            .attr("y", -37)
-            .attr("font-size", 30)
-            .text(function (_d) {
-                let combinedSum = 0;
-                const mainItem =
-                    d.data && d.data.recipe && d.data.recipe.item;
-                if (mainItem) {
-                    combinedSum = (d.itemsPerMinute || {})[mainItem.id] || 0;
-                } else {
-                    Object.keys(d.itemsPerMinute || {}).forEach((item) => {
-                        combinedSum += d.itemsPerMinute[item];
-                    });
-                }
-
-                return (Math.round(combinedSum * 100) / 100 || 0) + "/m";
-            });
+        appendOutlinedText(nodeThis, {
+            className: constants.nodeProducesPerMinText,
+            anchor: "end",
+            fill: "white",
+            attrs: { x: -5, y: -37, "font-size": 30 },
+            text: producedPerMinuteLabel(d),
+        });
     });
 
     parentElement
@@ -618,39 +591,14 @@ export const insertComponents = function (parentElement) {
                     .attr("height", 20)
                     .attr("width", 20);
 
-                nodeThis
-                    .append("text")
-                    .attr("fill", "black")
-                    .attr("class", "overclockFont")
-                    .classed(constants.nodeLimitingThroughputText, true)
-                    .style("text-anchor", "start")
-                    .style("dominant-baseline", "central")
-                    .attr("stroke", "black")
-                    .attr("stroke-width", 4)
-                    .attr("x", -25 + 35)
-                    .attr("y", 68 + index * 20)
-                    .attr("font-size", 20)
-                    .text(() => (
-                        Math.round(item.actual * 100) / 100 +
-                        "/" +
-                        Math.round(item.max * 100) / 100
-                    ));
-
-                nodeThis
-                    .append("text")
-                    .attr("fill", definedColor)
-                    .attr("class", "overclockFont")
-                    .classed(constants.nodeLimitingThroughputText, true)
-                    .style("text-anchor", "start")
-                    .style("dominant-baseline", "central")
-                    .attr("x", -25 + 35)
-                    .attr("y", 68 + index * 20)
-                    .attr("font-size", 20)
-                    .text(() => (
-                        Math.round(item.actual * 100) / 100 +
-                        "/" +
-                        Math.round(item.max * 100) / 100
-                    ));
+                appendOutlinedText(nodeThis, {
+                    className: constants.nodeLimitingThroughputText,
+                    anchor: "start",
+                    outlineFill: "black",
+                    fill: definedColor,
+                    attrs: { x: -25 + 35, y: 68 + index * 20, "font-size": 20 },
+                    text: formatThroughput(item),
+                });
             });
         },
     );
@@ -661,33 +609,14 @@ export const insertComponents = function (parentElement) {
 export const updateNodeTierExternal = function (el, x = 35, y = 35) {
     el.selectAll("." + constants.nodeVersionTextClass).remove();
 
-    const backgroundText = el
-        .append("text")
-        .attr("fill", "white")
-        .attr("class", "overclockFont")
-        .classed(constants.nodeVersionTextClass, true)
-        .style("text-anchor", "middle")
-        .style("dominant-baseline", "central")
-        .attr("stroke", "black")
-        .attr("stroke-width", 4)
-        .attr("x", x)
-        .attr("y", y)
-        .attr("font-size", 30);
-
-    updateNodeTier(backgroundText);
-
-    const tspan = el
-        .append("text")
-        .attr("fill", "white")
-        .attr("class", "overclockFont")
-        .classed(constants.nodeVersionTextClass, true)
-        .style("text-anchor", "middle")
-        .style("dominant-baseline", "central")
-        .attr("x", x)
-        .attr("y", y)
-        .attr("font-size", 30);
-
-    updateNodeTier(tspan);
+    const { outline, fill } = appendOutlinedText(el, {
+        className: constants.nodeVersionTextClass,
+        anchor: "middle",
+        fill: "white",
+        attrs: { x, y, "font-size": 30 },
+    });
+    updateNodeTier(outline);
+    updateNodeTier(fill);
 };
 
 export const insertNodeTier = (gEl) => {

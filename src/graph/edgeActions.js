@@ -7,6 +7,8 @@ import { spliceUtil } from "./util";
 import { effectiveOutputSlots, updateNodeTierExternal } from "./nodeActions";
 import { isFluidItemId, transportTypeForItem } from "./fluidItems";
 import { rowById } from "./tableIndex";
+import { appendOutlinedText } from "./render/outlinedText";
+import { formatThroughput } from "./render/throughput";
 import { applyStorageConfig, storageSinkItemId } from "./storage";
 import { isLogisticOrContainer, isMerger, isStorageNode } from "./nodeKinds";
 
@@ -681,37 +683,14 @@ export const insertEdgeLabel = function (elem) {
                 .attr("height", 20)
                 .attr("width", 20);
 
-            edgeThis
-                .append("text")
-                .attr("fill", "black")
-                .attr("class", "overclockFont")
-                .classed(constants.lineLimitedThroughputText, true)
-                .style("text-anchor", "start")
-                .style("dominant-baseline", "central")
-                .attr("stroke", "black")
-                .attr("stroke-width", 4)
-                .attr("font-size", 20)
-                .attr("data-key", key)
-                .text(() => (
-                    Math.round(item.actual * 100) / 100 +
-                    "/" +
-                    Math.round(item.max * 100) / 100
-                ));
-
-            edgeThis
-                .append("text")
-                .attr("fill", definedColor)
-                .attr("class", "overclockFont")
-                .classed(constants.lineLimitedThroughputText, true)
-                .style("text-anchor", "start")
-                .style("dominant-baseline", "central")
-                .attr("font-size", 20)
-                .attr("data-key", key)
-                .text(() => (
-                    Math.round(item.actual * 100) / 100 +
-                    "/" +
-                    Math.round(item.max * 100) / 100
-                ));
+            appendOutlinedText(edgeThis, {
+                className: constants.lineLimitedThroughputText,
+                anchor: "start",
+                outlineFill: "black",
+                fill: definedColor,
+                attrs: { "font-size": 20, "data-key": key },
+                text: formatThroughput(item),
+            });
         });
     });
 };
