@@ -7,6 +7,7 @@ import { syncSelectionClasses, toggleNodeSelection, unselectNode } from "./selec
 
 import { parseSvg } from "d3-interpolate/src/transform/parse";
 import { isStorageSink } from "./storage";
+import { isLogisticOrContainer } from "./nodeKinds";
 
 const hasId = (node) => Number.isFinite(node.id);
 
@@ -220,7 +221,7 @@ export const addEfficiencyArc = (
     parent
         .append("path")
         .filter(function (d) {
-            return !["Container", "Logistic"].includes(d.machine.name);
+            return !isLogisticOrContainer(d);
         })
         .attr("class", constants.overclockedArcClass)
         .attr("fill", "none")
@@ -483,7 +484,7 @@ export const insertComponents = function (parentElement) {
         .classed(constants.nodeRequirementsIconClass, true);
 
     el1.each(function (d) {
-        if (d.machine && ["Container", "Logistic"].includes(d.machine.name)) {
+        if (isLogisticOrContainer(d)) {
             // save this for later...
         } else {
             d3.select(this)
@@ -510,7 +511,7 @@ export const insertComponents = function (parentElement) {
     });
 
     d3.selectAll("." + constants.nodeRequirementsIconClass).each(function (d) {
-        if (d.machine && ["Container", "Logistic"].includes(d.machine.name)) {
+        if (isLogisticOrContainer(d)) {
             const nodeThis = d3.select(this);
             nodeThis.selectAll("." + constants.nodeProducesClass).remove();
             const outputtedItems = new Set();
@@ -721,7 +722,7 @@ export const insertNodeTier = (gEl) => {
 export const insertNodeOverclock = (gEl) => {
     const el = gEl
         .filter(function (d) {
-            return !["Container", "Logistic"].includes(d.machine.name);
+            return !isLogisticOrContainer(d);
         })
         .append("g")
         .attr("text-anchor", "middle")

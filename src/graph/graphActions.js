@@ -26,6 +26,12 @@ import {
 } from "./edgeActions";
 import { strongly_connected_components_standalone } from "./algorithms";
 import TinyQueue from "./TinyQueue";
+import {
+    isContainer,
+    isLogisticOrContainer,
+    isMerger,
+    isSplitter,
+} from "./nodeKinds";
 import { useExperimentalFeature } from "./util";
 
 // The loop solver expects exactly one link per (source, target) pair.
@@ -56,10 +62,7 @@ export const analyzeGraph = function (optimize = false) {
             nodeUnionArray[index].containedItems = [];
         }
 
-        if (
-            nodeUnionArray[index].machine.name === "Container" ||
-            nodeUnionArray[index].machine.name === "Logistic"
-        ) {
+        if (isLogisticOrContainer(nodeUnionArray[index])) {
             nodeUnionArray[index].allowedIn = [];
             if (!nodeUnionArray[index].infiniteSource) {
                 nodeUnionArray[index].allowedOut = [];
@@ -247,10 +250,7 @@ export const analyzeGraph = function (optimize = false) {
                             },
                         };
                     });
-                } else if (
-                    node.machine.name === "Logistic" &&
-                    node.instance.name === "Splitter"
-                ) {
+                } else if (isSplitter(node)) {
                     const resources = {};
                     const providedSet = new Set();
                     provided.forEach((provideRaw) => {
@@ -285,10 +285,7 @@ export const analyzeGraph = function (optimize = false) {
                             };
                         });
                     });
-                } else if (
-                    node.machine.name === "Logistic" &&
-                    node.instance.name === "Merger"
-                ) {
+                } else if (isMerger(node)) {
                     const resources = {};
                     const providedSet = new Set();
                     provided.forEach((provideRaw) => {
@@ -314,7 +311,7 @@ export const analyzeGraph = function (optimize = false) {
                             };
                         });
                     });
-                } else if (node.machine.name === "Container") {
+                } else if (isContainer(node)) {
                     if (node.infiniteSource) {
                         let _maxThroughput = 0;
                         let localThroughput = 0;
@@ -760,10 +757,7 @@ export const analyzeGraph = function (optimize = false) {
 
                             let theseResources = resources[node.id];
 
-                            if (
-                                node.machine.name === "Logistic" &&
-                                node.instance.name === "Splitter"
-                            ) {
+                            if (isSplitter(node)) {
                                 theseResources =
                                     theseResources /
                                     ((this.nodeOut[node.id] || []).length || 1);

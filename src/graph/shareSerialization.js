@@ -1,4 +1,5 @@
 import { buildRecipeNodePayload, buildMinerNodePayload, buildLogisticNodePayload, buildStorageNodePayload } from './nodePayloads';
+import { isLogistic } from './nodeKinds';
 
 const round = (n) => (n == null ? null : Math.round(n * 100) / 100);
 
@@ -27,7 +28,7 @@ export function serializeGraphForShare(graphData) {
         if (node.data && node.data.node) {
             return { ...base, kind: 'miner', springId: node.data.recipe.id, purity: node.data.purity };
         }
-        if (node.machine && node.machine.name === 'Logistic') {
+        if (isLogistic(node)) {
             return { ...base, kind: 'logistic', nodeId: node.data.recipe.id };
         }
         if (node.data && node.data.recipe) {

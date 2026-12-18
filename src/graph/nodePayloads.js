@@ -1,4 +1,5 @@
 import { applyStorageConfig, normalizeStorageConfig } from './storage';
+import { isContainerClass } from './nodeKinds';
 
 // machine_node rows carry their tier through machine_version (Mk.1 < Mk.2 ...).
 const tierRank = (node) => (node.machine_version && node.machine_version.rank) || 0;
@@ -79,7 +80,7 @@ export function buildLogisticNodePayload(machineNode, tables) {
 // an item at a configurable rate). See ./storage.js.
 export function buildStorageNodePayload(tables, config = {}, instanceId = null) {
     const upgrades = tables.machine_node
-        .filter((node) => node.machine_class.name === 'Container')
+        .filter((node) => isContainerClass(node.machine_class))
         .sort(byTierRank);
     const instance =
         (instanceId != null && upgrades.find((node) => node.id === instanceId)) ||

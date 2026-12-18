@@ -4,6 +4,7 @@ import { computed, ref, watch } from 'vue';
 import * as d3 from 'd3';
 import { downgrade_node_tier, updateNodeTierExternal, upgrade_node_tier, wheelZoomCalculation } from '../graph/nodeActions';
 import { isFluidItem } from '../graph/fluidItems';
+import { isContainer, isLogisticOrContainer } from '../graph/nodeKinds';
 import {
     DEFAULT_STORAGE_RATE,
     STORAGE_MODE_SINK,
@@ -106,7 +107,7 @@ function onOverclockChange() {
 const shouldShowOverclock = computed(() => {
     bump.value;
     const selected = props.selected;
-    return props.overclock !== -1 && selected.machine && selected.machine.name !== 'Container' && selected.machine.name !== 'Logistic';
+    return props.overclock !== -1 && selected.machine && !isLogisticOrContainer(selected);
 });
 
 const recipeInfo = computed(() => {
@@ -236,7 +237,7 @@ const infiniteSourceEligible = computed(() => {
     bump.value;
     const selected = props.selected;
     if (isStorageNode(selected)) return false;
-    return (selected.machine && selected.machine.name === 'Container' && selected.open_in_slots === 1)
+    return (isContainer(selected) && selected.open_in_slots === 1)
         || (selected.infiniteSource && selected.open_in_slots === 0);
 });
 

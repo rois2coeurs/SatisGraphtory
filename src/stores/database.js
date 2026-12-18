@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia';
 import globalData from '../data/globalData';
 import { isFluidItem } from '../graph/fluidItems';
+import { isContainerClass, isLogisticClass } from '../graph/nodeKinds';
 
 // Fluid item quantities in globalData.js's recipe table are stored 1000x
 // too large relative to solid items (a raw-data artifact carried over from
@@ -115,14 +116,14 @@ export const useDatabaseStore = defineStore('database', {
 
         logisticMachineNodes: state => {
             if (!state.tables) return [];
-            return state.tables.machine_node.filter(node => node.machine_class.name === 'Logistic');
+            return state.tables.machine_node.filter(node => isLogisticClass(node.machine_class));
         },
 
         // Machine node used for the Logistics menu's "Storage" entry
         // (lowest-tier storage container).
         storageMachineNode: state => {
             if (!state.tables) return null;
-            return state.tables.machine_node.find(node => node.machine_class.name === 'Container') || null;
+            return state.tables.machine_node.find(node => isContainerClass(node.machine_class)) || null;
         },
 
         searchCatalog: state => {
@@ -160,7 +161,7 @@ export const useDatabaseStore = defineStore('database', {
             });
 
             state.tables.machine_node
-                .filter(node => node.machine_class.name === 'Logistic')
+                .filter(node => isLogisticClass(node.machine_class))
                 .forEach(node => {
                     entries.push({
                         kind: 'logistic',
@@ -173,7 +174,7 @@ export const useDatabaseStore = defineStore('database', {
                     });
                 });
 
-            const storageNode = state.tables.machine_node.find(node => node.machine_class.name === 'Container');
+            const storageNode = state.tables.machine_node.find(node => isContainerClass(node.machine_class));
             if (storageNode) {
                 entries.push({
                     kind: 'storage',

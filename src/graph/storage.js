@@ -11,13 +11,14 @@
 // and everything else is derived from it by applyStorageConfig.
 import { isFluidItem } from './fluidItems';
 import { removePath } from './edgeActions';
+import { isPassThrough, isStorageNode } from './nodeKinds';
+
+export { isStorageNode };
 
 export const STORAGE_MODE_SINK = 'sink';
 export const STORAGE_MODE_SOURCE = 'source';
 
 export const DEFAULT_STORAGE_RATE = 60;
-
-export const isStorageNode = (node) => !!(node && node.storage);
 
 export const isStorageSource = (node) =>
     isStorageNode(node) && node.storage.mode === STORAGE_MODE_SOURCE;
@@ -87,10 +88,6 @@ export function applyStorageConfig(node, itemsTable, t = null) {
 
     return node;
 }
-
-const isPassThrough = (node) =>
-    !isStorageNode(node) &&
-    (node.machine.name === 'Container' || node.machine.name === 'Logistic');
 
 // Links of `node` that can't survive the given storage config.
 function incompatibleLinks(node, config, itemsTable, t) {
