@@ -1,6 +1,7 @@
 <script setup>
 import { computed, ref } from 'vue';
 import { useSchematicsStore } from '../stores/schematics';
+import ConfirmDialog from './common/ConfirmDialog.vue';
 
 const store = useSchematicsStore();
 
@@ -10,6 +11,7 @@ const nameDialogMode = ref('new');
 const nameDialogTarget = ref(null);
 const nameValue = ref('');
 const deleteTarget = ref(null);
+const deleteOpen = ref(false);
 
 const snackbarOpen = computed({
     get: () => !!store.message,
@@ -53,9 +55,14 @@ function switchTo(item) {
     menuOpen.value = false;
 }
 
+function askDelete(item) {
+    deleteTarget.value = item;
+    deleteOpen.value = true;
+}
+
 function confirmDelete() {
     store.remove(deleteTarget.value.id);
-    deleteTarget.value = null;
+    deleteOpen.value = false;
 }
 </script>
 
@@ -105,7 +112,7 @@ function confirmDelete() {
                             size="small"
                             variant="text"
                             title="Delete"
-                            @click.stop="deleteTarget = item"
+                            @click.stop="askDelete(item)"
                         />
                     </template>
                 </v-list-item>
@@ -161,35 +168,14 @@ function confirmDelete() {
         </v-card>
     </v-dialog>
 
-    <v-dialog
-        :model-value="!!deleteTarget"
-        max-width="400"
-        @update:model-value="(v) => { if (!v) deleteTarget = null; }"
+    <ConfirmDialog
+        v-model="deleteOpen"
+        title="Delete Schematic?"
+        confirm-text="Delete"
+        @confirm="confirmDelete"
     >
-        <v-card v-if="deleteTarget">
-            <v-card-title>Delete Schematic?</v-card-title>
-            <v-card-text>"{{ deleteTarget.name }}" will be permanently removed from this browser.</v-card-text>
-            <v-card-actions>
-                <v-spacer />
-                <v-btn
-                    variant="text"
-                    @click="deleteTarget = null"
-                >
-                    Cancel
-                </v-btn>
-                <v-btn
-                    color="secondary"
-                    variant="outlined"
-                    @click="confirmDelete"
-                >
-                    <v-icon start>
-                        mdi-delete
-                    </v-icon>
-                    Delete
-                </v-btn>
-            </v-card-actions>
-        </v-card>
-    </v-dialog>
+        "{{ deleteTarget?.name }}" will be permanently removed from this browser.
+    </ConfirmDialog>
 
     <v-snackbar
         :model-value="store.conflict"

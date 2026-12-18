@@ -1,8 +1,9 @@
 <script setup>
 import { computed, nextTick, ref, watch } from 'vue';
 import { useDatabaseStore } from '../stores/database';
-import { buildRecipeNodePayload, buildMinerNodePayload, buildLogisticNodePayload, buildStorageNodePayload } from '../graph/nodePayloads';
 import RecipeSummary from './RecipeSummary.vue';
+import ItemIcon from './common/ItemIcon.vue';
+import { useAddNode } from '../composables/useAddNode';
 
 const props = defineProps({
     modelValue: { type: Boolean, required: true },
@@ -39,25 +40,7 @@ function close() {
     emit('update:modelValue', false);
 }
 
-function addRecipe(recipe) {
-    emit('add-node', buildRecipeNodePayload(recipe, db.tables));
-    close();
-}
-
-function addMiner(spring, purityName) {
-    emit('add-node', buildMinerNodePayload(spring, purityName, db.tables));
-    close();
-}
-
-function addLogistic(node) {
-    emit('add-node', buildLogisticNodePayload(node, db.tables));
-    close();
-}
-
-function addStorage() {
-    emit('add-node', buildStorageNodePayload(db.tables));
-    close();
-}
+const { addRecipe, addMiner, addLogistic, addStorage } = useAddNode(emit, { onAdded: close });
 
 function activate(entry, purityName) {
     if (entry.kind === 'recipe') addRecipe(entry.data);
@@ -141,20 +124,15 @@ function onKeydown(event) {
                     @mouseenter="highlighted = index"
                 >
                     <template #prepend>
-                        <v-avatar
-                            size="28"
-                            rounded="0"
-                        >
-                            <v-img
-                                :src="entry.icon"
-                                :alt="entry.name"
-                            />
-                        </v-avatar>
+                        <ItemIcon
+                            :src="entry.icon"
+                            :alt="entry.name"
+                            :size="28"
+                        />
                     </template>
 
                     <div
-                        class="d-flex align-center"
-                        style="cursor: pointer"
+                        class="d-flex align-center cursor-pointer"
                         @click="activate(entry)"
                     >
                         <div class="flex-grow-1">
@@ -168,15 +146,11 @@ function onKeydown(event) {
                                 </span>
                             </div>
                             <div class="d-flex align-center flex-wrap ga-1 text-caption text-medium-emphasis">
-                                <v-avatar
-                                    size="16"
-                                    rounded="0"
-                                >
-                                    <v-img
-                                        :src="entry.machineIcon"
-                                        :alt="entry.sublabel"
-                                    />
-                                </v-avatar>
+                                <ItemIcon
+                                    :src="entry.machineIcon"
+                                    :alt="entry.sublabel"
+                                    :size="16"
+                                />
                                 <span>{{ entry.sublabel }}</span>
                                 <RecipeSummary
                                     v-if="entry.kind === 'recipe'"
@@ -236,14 +210,10 @@ function onKeydown(event) {
   align-items: center;
   gap: 4px;
 }
+/* base .key style lives in app.css */
 .key {
-  display: inline-block;
   padding: 0 6px;
   margin-right: 4px;
-  border-radius: 4px;
-  background: rgba(var(--v-theme-on-surface), 0.08);
-  border: 1px solid rgba(var(--v-theme-on-surface), 0.25);
-  font-family: 'Roboto Mono', ui-monospace, monospace;
   font-size: 0.85em;
 }
 </style>

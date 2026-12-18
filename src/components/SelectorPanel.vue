@@ -11,6 +11,7 @@ import {
     isStorageNode,
     setStorageConfig,
 } from '../graph/storage';
+import ItemIcon from './common/ItemIcon.vue';
 
 const props = defineProps({
     selected: { type: Object, required: true },
@@ -354,7 +355,7 @@ function handleTimeChange(value) {
                         suffix="%"
                         density="compact"
                         hide-details
-                        style="max-width: 90px"
+                        class="overclock-input"
                         @update:model-value="onOverclockChange"
                     />
                 </div>
@@ -372,15 +373,11 @@ function handleTimeChange(value) {
                         :key="row.item.id"
                         class="throughput-row output-row"
                     >
-                        <v-avatar
-                            size="24"
-                            rounded="0"
-                        >
-                            <v-img
-                                :src="row.item.icon"
-                                :alt="row.item.name"
-                            />
-                        </v-avatar>
+                        <ItemIcon
+                            :src="row.item.icon"
+                            :alt="row.item.name"
+                            :size="24"
+                        />
                         <span class="throughput-name">
                             {{ row.item.name }}
                             <span
@@ -410,15 +407,11 @@ function handleTimeChange(value) {
                         :key="row.item.id"
                         class="throughput-row"
                     >
-                        <v-avatar
-                            size="24"
-                            rounded="0"
-                        >
-                            <v-img
-                                :src="row.item.icon"
-                                :alt="row.item.name"
-                            />
-                        </v-avatar>
+                        <ItemIcon
+                            :src="row.item.icon"
+                            :alt="row.item.name"
+                            :size="24"
+                        />
                         <span class="throughput-name">{{ row.item.name }}</span>
                         <v-icon
                             size="small"
@@ -487,29 +480,19 @@ function handleTimeChange(value) {
                     @update:model-value="handleStorageItemChange"
                 >
                     <template #prepend-inner>
-                        <v-avatar
+                        <ItemIcon
                             v-if="storageItemEntity"
-                            size="20"
-                            rounded="0"
-                        >
-                            <v-img
-                                :src="storageItemEntity.icon"
-                                :alt="storageItemEntity.name"
-                            />
-                        </v-avatar>
+                            :src="storageItemEntity.icon"
+                            :alt="storageItemEntity.name"
+                        />
                     </template>
                     <template #item="{ props: itemProps, item }">
                         <v-list-item v-bind="itemProps">
                             <template #prepend>
-                                <v-avatar
-                                    size="20"
-                                    rounded="0"
-                                >
-                                    <v-img
-                                        :src="item.raw.icon"
-                                        :alt="item.raw.name"
-                                    />
-                                </v-avatar>
+                                <ItemIcon
+                                    :src="item.raw.icon"
+                                    :alt="item.raw.name"
+                                />
                             </template>
                         </v-list-item>
                     </template>
@@ -580,7 +563,7 @@ function handleTimeChange(value) {
                         type="number"
                         label="Quantity (each)"
                         density="compact"
-                        style="max-width: 140px"
+                        class="source-quantity-input"
                         @update:model-value="handleQuantityChange"
                     />
                     <span>every</span>
@@ -589,7 +572,7 @@ function handleTimeChange(value) {
                         type="number"
                         label="Seconds"
                         density="compact"
-                        style="max-width: 100px"
+                        class="source-time-input"
                         @update:model-value="handleTimeChange"
                     />
                 </div>
@@ -650,5 +633,17 @@ function handleTimeChange(value) {
 
 .output-row .throughput-name {
   font-weight: 600;
+}
+
+.overclock-input {
+  max-width: 90px;
+}
+
+.source-quantity-input {
+  max-width: 140px;
+}
+
+.source-time-input {
+  max-width: 100px;
 }
 </style>

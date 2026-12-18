@@ -1,17 +1,16 @@
 <script setup>
 import { computed } from 'vue';
 import { useDatabaseStore } from '../stores/database';
-import { buildRecipeNodePayload } from '../graph/nodePayloads';
 import RecipeSummary from './RecipeSummary.vue';
+import ItemIcon from './common/ItemIcon.vue';
+import { useAddNode } from '../composables/useAddNode';
 
 const emit = defineEmits(['add-node']);
 
 const db = useDatabaseStore();
 const machineGroups = computed(() => db.machinesByClass);
 
-function addRecipe(recipe) {
-    emit('add-node', buildRecipeNodePayload(recipe, db.tables));
-}
+const { addRecipe } = useAddNode(emit);
 </script>
 
 <template>
@@ -23,15 +22,11 @@ function addRecipe(recipe) {
             :title="group.plural"
         >
             <template #prepend>
-                <v-avatar
-                    size="24"
-                    rounded="0"
-                >
-                    <v-img
-                        :src="group.icon"
-                        :alt="group.name"
-                    />
-                </v-avatar>
+                <ItemIcon
+                    :src="group.icon"
+                    :alt="group.name"
+                    :size="24"
+                />
             </template>
 
             <v-menu
@@ -49,15 +44,10 @@ function addRecipe(recipe) {
                         @click="addRecipe(recipe)"
                     >
                         <template #prepend>
-                            <v-avatar
-                                size="20"
-                                rounded="0"
-                            >
-                                <v-img
-                                    :src="recipe.item.icon"
-                                    :alt="recipe.item.name"
-                                />
-                            </v-avatar>
+                            <ItemIcon
+                                :src="recipe.item.icon"
+                                :alt="recipe.item.name"
+                            />
                         </template>
                         <div>{{ recipe.name }}</div>
                         <div

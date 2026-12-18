@@ -1,7 +1,8 @@
 <script setup>
 import { computed } from 'vue';
 import { useDatabaseStore } from '../stores/database';
-import { buildMinerNodePayload, buildLogisticNodePayload, buildStorageNodePayload } from '../graph/nodePayloads';
+import ItemIcon from './common/ItemIcon.vue';
+import { useAddNode } from '../composables/useAddNode';
 
 const emit = defineEmits(['add-node']);
 
@@ -15,17 +16,7 @@ const minerSprings = computed(() => {
 const logisticNodes = computed(() => db.logisticMachineNodes);
 const storageNode = computed(() => db.storageMachineNode);
 
-function addMiner(spring, purityName) {
-    emit('add-node', buildMinerNodePayload(spring, purityName, db.tables));
-}
-
-function addLogistic(node) {
-    emit('add-node', buildLogisticNodePayload(node, db.tables));
-}
-
-function addStorage() {
-    emit('add-node', buildStorageNodePayload(db.tables));
-}
+const { addMiner, addLogistic, addStorage } = useAddNode(emit);
 </script>
 
 <template>
@@ -47,15 +38,10 @@ function addStorage() {
                         :title="spring.item.name"
                     >
                         <template #prepend>
-                            <v-avatar
-                                size="20"
-                                rounded="0"
-                            >
-                                <v-img
-                                    :src="spring.item.icon"
-                                    :alt="spring.item.name"
-                                />
-                            </v-avatar>
+                            <ItemIcon
+                                :src="spring.item.icon"
+                                :alt="spring.item.name"
+                            />
                         </template>
 
                         <v-menu
@@ -96,15 +82,10 @@ function addStorage() {
                         @click="addLogistic(node)"
                     >
                         <template #prepend>
-                            <v-avatar
-                                size="20"
-                                rounded="0"
-                            >
-                                <v-img
-                                    :src="node.icon"
-                                    :alt="node.name"
-                                />
-                            </v-avatar>
+                            <ItemIcon
+                                :src="node.icon"
+                                :alt="node.name"
+                            />
                         </template>
                     </v-list-item>
                     <v-list-item
@@ -114,15 +95,10 @@ function addStorage() {
                         @click="addStorage"
                     >
                         <template #prepend>
-                            <v-avatar
-                                size="20"
-                                rounded="0"
-                            >
-                                <v-img
-                                    :src="storageNode.icon"
-                                    alt="Storage"
-                                />
-                            </v-avatar>
+                            <ItemIcon
+                                :src="storageNode.icon"
+                                alt="Storage"
+                            />
                         </template>
                     </v-list-item>
                 </v-list>
