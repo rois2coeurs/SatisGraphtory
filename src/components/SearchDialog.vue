@@ -1,9 +1,9 @@
 <script setup>
 import { computed, nextTick, ref, watch } from 'vue';
 import { useDatabaseStore } from '../stores/database';
-import { buildRecipeNodePayload, buildMinerNodePayload, buildLogisticNodePayload, buildStorageNodePayload } from '../graph/nodePayloads';
 import RecipeSummary from './RecipeSummary.vue';
 import ItemIcon from './common/ItemIcon.vue';
+import { useAddNode } from '../composables/useAddNode';
 
 const props = defineProps({
     modelValue: { type: Boolean, required: true },
@@ -40,25 +40,7 @@ function close() {
     emit('update:modelValue', false);
 }
 
-function addRecipe(recipe) {
-    emit('add-node', buildRecipeNodePayload(recipe, db.tables));
-    close();
-}
-
-function addMiner(spring, purityName) {
-    emit('add-node', buildMinerNodePayload(spring, purityName, db.tables));
-    close();
-}
-
-function addLogistic(node) {
-    emit('add-node', buildLogisticNodePayload(node, db.tables));
-    close();
-}
-
-function addStorage() {
-    emit('add-node', buildStorageNodePayload(db.tables));
-    close();
-}
+const { addRecipe, addMiner, addLogistic, addStorage } = useAddNode(emit, { onAdded: close });
 
 function activate(entry, purityName) {
     if (entry.kind === 'recipe') addRecipe(entry.data);

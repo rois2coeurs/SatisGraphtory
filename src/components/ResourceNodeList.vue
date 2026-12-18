@@ -1,8 +1,8 @@
 <script setup>
 import { computed } from 'vue';
 import { useDatabaseStore } from '../stores/database';
-import { buildMinerNodePayload, buildLogisticNodePayload, buildStorageNodePayload } from '../graph/nodePayloads';
 import ItemIcon from './common/ItemIcon.vue';
+import { useAddNode } from '../composables/useAddNode';
 
 const emit = defineEmits(['add-node']);
 
@@ -16,17 +16,7 @@ const minerSprings = computed(() => {
 const logisticNodes = computed(() => db.logisticMachineNodes);
 const storageNode = computed(() => db.storageMachineNode);
 
-function addMiner(spring, purityName) {
-    emit('add-node', buildMinerNodePayload(spring, purityName, db.tables));
-}
-
-function addLogistic(node) {
-    emit('add-node', buildLogisticNodePayload(node, db.tables));
-}
-
-function addStorage() {
-    emit('add-node', buildStorageNodePayload(db.tables));
-}
+const { addMiner, addLogistic, addStorage } = useAddNode(emit);
 </script>
 
 <template>
