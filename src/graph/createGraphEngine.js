@@ -1,8 +1,5 @@
 import { shallowReactive } from "vue";
 import * as d3 from "d3";
-import { stringify } from "flatted/esm";
-import pako from "pako";
-import Base64 from "Base64";
 
 import { svgKeyDown, svgKeyUp } from "./keyboardEvents";
 import {
@@ -19,7 +16,14 @@ import {
     nextFreeId,
     updateAllOverclockCalculations,
 } from "./nodeActions";
-import { saveHash } from "./util";
+import {
+    buildShareCode,
+    documentVersion,
+    compressText,
+    FORMAT_VERSION,
+    makeDocument,
+    serializeDocument,
+} from "./codec";
 import constants from "./constants";
 import {
     serializeGraphForShare,
@@ -260,10 +264,9 @@ export function createGraphEngine(parentAccessor) {
     t.loadGraphData = (data) => {
         // Decode before touching the SVG so a bad payload leaves the current
         // graph intact.
-        const version = data.satisgraphtory && data.satisgraphtory.version;
         let nodes;
         let links;
-        if (version >= 0.02) {
+        if (documentVersion(data) >= FORMAT_VERSION) {
             const tables = t.props.parentAccessor.state.recipe;
             ({ nodes, links } = deserializeGraphFromShare(
                 data.graphData,
@@ -279,17 +282,9 @@ export function createGraphEngine(parentAccessor) {
     // Uncompressed snapshot of the graph (flatted string). Cheap enough to
     // diff against the previous snapshot to detect changes for autosave.
     t.serializeSnapshot = () =>
-        stringify({
-            satisgraphtory: { version: 0.02 },
-            graphData: serializeGraphForShare(t.graphData),
-            playerData: {},
-            secret: {},
-        });
+        serializeDocument(makeDocument(serializeGraphForShare(t.graphData)));
 
-    t.compressSnapshot = (snapshot) =>
-        Base64.btoa(pako.deflate(snapshot, { to: "string" }));
-
-    t.compressGraphData = () => t.compressSnapshot(t.serializeSnapshot());
+    t.compressSnapshot = compressText;
 
     // Replace the whole graph (e.g. when switching schematics).
     t.replaceGraphData = (data) => {
@@ -301,7 +296,8 @@ export function createGraphEngine(parentAccessor) {
         t.resetHistory();
     };
 
-    t.uploadDataWithResponse = () => saveHash({ data: t.compressGraphData() });
+    // Share code for the current graph (the part of a share link after '#').
+    t.buildShareCode = () => buildShareCode(serializeGraphForShare(t.graphData));
 
     t.analyze = () => {
         analyzeGraph.call(t);
