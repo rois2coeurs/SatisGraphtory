@@ -233,7 +233,9 @@ export const analyzeGraph = function (optimize = false) {
                     );
 
                     if (fetchedPurity.length !== 1) {
-                        throw new Error("Trying to get purity", purity, "wtf?");
+                        throw new Error(
+                            `Expected one purity named "${purity}" on spring ${recipe.id}, found ${fetchedPurity.length}`,
+                        );
                     }
                     const actualPurity = fetchedPurity[0];
 
