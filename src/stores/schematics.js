@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia';
-import { loadDefaultGraph } from '../graph/util';
+import { loadDefaultGraph } from '../data/defaultGraph';
 import { decodeDocument, encodeDocument, makeDocument } from '../graph/codec';
 import { documentKey } from '../graph/snapshot';
 import { createSchematicStorage } from './schematicStorage';
