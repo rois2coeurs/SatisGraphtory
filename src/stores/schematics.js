@@ -99,6 +99,10 @@ let pollTimer = null;
 let saveErrorShown = false;
 // False when the startup graph was restored from storage as-is (nothing to save).
 let initialSaveNeeded = true;
+// window/document listeners currently installed, kept so they are added
+// once and can be removed (see listen / detach).
+let storageListener = null;
+let pageListeners = null;
 
 export const useSchematicsStore = defineStore('schematics', {
     state: () => ({
@@ -174,7 +178,10 @@ export const useSchematicsStore = defineStore('schematics', {
         // schematic, then the last used one, then the most recent one.
         resolveStartupGraph(sharedGraph) {
             this.refreshList();
-            window.addEventListener('storage', (e) => this.onStorage(e));
+            if (!storageListener) {
+                storageListener = (e) => this.onStorage(e);
+                window.addEventListener('storage', storageListener);
+            }
 
             if (sharedGraph) {
                 this.setActive(this.addEntry('Shared schematic'));
@@ -221,15 +228,40 @@ export const useSchematicsStore = defineStore('schematics', {
             if (initialSaveNeeded) this.saveNow();
             else lastSnapshot = engine.serializeSnapshot();
 
-            clearInterval(pollTimer);
+            this.removePageListeners();
             // Some edits (dragging, wheel overclock, tier changes) mutate the
             // graph without going through updateGraph; polling a cheap
             // snapshot diff catches those too.
             pollTimer = setInterval(() => this.saveNow(), POLL_INTERVAL_MS);
-            window.addEventListener('pagehide', () => this.saveNow());
-            document.addEventListener('visibilitychange', () => {
-                if (document.visibilityState === 'hidden') this.saveNow();
-            });
+            pageListeners = {
+                pagehide: () => this.saveNow(),
+                visibilitychange: () => {
+                    if (document.visibilityState === 'hidden') this.saveNow();
+                },
+            };
+            window.addEventListener('pagehide', pageListeners.pagehide);
+            document.addEventListener('visibilitychange', pageListeners.visibilitychange);
+        },
+
+        removePageListeners() {
+            clearInterval(pollTimer);
+            pollTimer = null;
+            if (!pageListeners) return;
+            window.removeEventListener('pagehide', pageListeners.pagehide);
+            document.removeEventListener('visibilitychange', pageListeners.visibilitychange);
+            pageListeners = null;
+        },
+
+        // Stop autosaving and remove every window/document listener.
+        detach() {
+            this.removePageListeners();
+            clearTimeout(saveTimer);
+            if (storageListener) {
+                window.removeEventListener('storage', storageListener);
+                storageListener = null;
+            }
+            if (engine) engine.onChange = null;
+            engine = null;
         },
 
         scheduleSave() {
