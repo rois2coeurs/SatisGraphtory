@@ -5,14 +5,16 @@ import { isContainerClass } from './nodeKinds';
 const tierRank = (node) => (node.machine_version && node.machine_version.rank) || 0;
 const byTierRank = (a, b) => tierRank(a) - tierRank(b);
 
+// machine_node rows matching `predicate`, lowest tier first.
+export const machineUpgrades = (tables, predicate) =>
+    tables.machine_node.filter(predicate).sort(byTierRank);
+
+const ofClass = (machineClass) => (node) =>
+    node.machine_class.id === machineClass.id;
+
 // addNode payload for a recipe-based machine node.
 export function buildRecipeNodePayload(recipe, tables) {
-    const machineNodes = tables.machine_node
-        .slice()
-        .sort(byTierRank);
-    const upgrades = machineNodes.filter(
-        (node) => node.machine_class.id === recipe.machine_class.id,
-    );
+    const upgrades = machineUpgrades(tables, ofClass(recipe.machine_class));
     const instance = upgrades[0];
 
     return {
@@ -30,12 +32,7 @@ export function buildRecipeNodePayload(recipe, tables) {
 
 // addNode payload for a miner/extractor (spring row placed at a chosen purity).
 export function buildMinerNodePayload(spring, purityName, tables) {
-    const machineNodes = tables.machine_node
-        .slice()
-        .sort(byTierRank);
-    const upgrades = machineNodes.filter(
-        (node) => node.machine_class.id === spring.machine_class.id,
-    );
+    const upgrades = machineUpgrades(tables, ofClass(spring.machine_class));
     const instance = upgrades[0];
     const purity = spring.purities.find((p) => p.name === purityName);
 
@@ -56,12 +53,10 @@ export function buildMinerNodePayload(spring, purityName, tables) {
 
 // addNode payload for a splitter/merger (placed directly, no purity/recipe choice).
 export function buildLogisticNodePayload(machineNode, tables) {
-    const machineNodes = tables.machine_node
-        .slice()
-        .sort(byTierRank);
-    const upgrades = machineNodes.filter(
+    const upgrades = machineUpgrades(
+        tables,
         (node) =>
-            node.machine_class.id === machineNode.machine_class.id &&
+            ofClass(machineNode.machine_class)(node) &&
             node.name === machineNode.name,
     );
 
@@ -79,9 +74,9 @@ export function buildLogisticNodePayload(machineNode, tables) {
 // used either as a sink (shows items/min flowing in) or as a source (emits
 // an item at a configurable rate). See ./storage.js.
 export function buildStorageNodePayload(tables, config = {}, instanceId = null) {
-    const upgrades = tables.machine_node
-        .filter((node) => isContainerClass(node.machine_class))
-        .sort(byTierRank);
+    const upgrades = machineUpgrades(tables, (node) =>
+        isContainerClass(node.machine_class),
+    );
     const instance =
         (instanceId != null && upgrades.find((node) => node.id === instanceId)) ||
         upgrades[0];
