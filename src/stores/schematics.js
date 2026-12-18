@@ -1,5 +1,7 @@
 import { defineStore } from 'pinia';
-import { inflateStoredGraph, loadDefaultGraph } from '../graph/util';
+import { loadDefaultGraph } from '../graph/util';
+import { decodeDocument, encodeDocument, makeDocument } from '../graph/codec';
+import { documentKey } from '../graph/snapshot';
 import { localStore, safeGet, safeRemove, safeSet, sessionStore } from '../safeStorage';
 
 // Autosave + multiple schematic management, persisted in localStorage.
@@ -62,14 +64,15 @@ function newId() {
 function loadStoredGraph(id) {
     const raw = safeGet(localStore, dataKey(id));
     if (!raw) return null;
-    const data = inflateStoredGraph(raw);
+    const data = decodeDocument(raw);
     if (!data || !data.graphData) throw new Error('missing graph data');
     return data;
 }
 
 // Non-reactive runtime state (the engine holds d3 objects; keep it out of Pinia).
 let engine = null;
-let lastSnapshot = null;
+// Snapshot key (see graph/snapshot.js) of the graph as last saved.
+let lastSavedKey = null;
 let saveTimer = null;
 let pollTimer = null;
 let saveErrorShown = false;
@@ -161,7 +164,7 @@ export const useSchematicsStore = defineStore('schematics', {
 
             if (sharedGraph) {
                 this.setActive(this.addEntry('Shared schematic'));
-                lastSnapshot = null;
+                lastSavedKey = null;
                 return sharedGraph;
             }
 
@@ -202,7 +205,7 @@ export const useSchematicsStore = defineStore('schematics', {
                 initialSaveNeeded = true;
             }
             if (initialSaveNeeded) this.saveNow();
-            else lastSnapshot = engine.serializeSnapshot();
+            else lastSavedKey = engine.snapshot().key;
 
             this.removePageListeners();
             // Some edits (dragging, wheel overclock, tier changes) mutate the
@@ -250,20 +253,24 @@ export const useSchematicsStore = defineStore('schematics', {
             if (!engine || !this.activeId || this.conflict) return;
 
             let snapshot;
+            let encoded;
             try {
-                snapshot = engine.serializeSnapshot();
+                snapshot = engine.snapshot();
+                // The key ignores simulation drift of unfixed nodes, so an
+                // idle graph is not rewritten over and over.
+                if (snapshot.key === lastSavedKey) return;
+                encoded = encodeDocument(makeDocument(snapshot.compact));
             } catch (e) {
                 console.error('Failed to serialize graph for autosave', e);
                 return;
             }
-            if (snapshot === lastSnapshot) return;
 
-            const err = safeSet(localStore, dataKey(this.activeId), engine.compressSnapshot(snapshot));
+            const err = safeSet(localStore, dataKey(this.activeId), encoded);
             if (err) {
                 this.reportSaveError(err);
                 return;
             }
-            lastSnapshot = snapshot;
+            lastSavedKey = snapshot.key;
             const current = this.list.find(s => s.id === this.activeId);
             if (this.upsertEntry({
                 id: this.activeId,
@@ -293,10 +300,17 @@ export const useSchematicsStore = defineStore('schematics', {
             }
             if (e.key === dataKey(this.activeId) && e.newValue) {
                 if (this.conflict || !engine) return;
-                const snapshot = engine.serializeSnapshot();
-                if (engine.compressSnapshot(snapshot) === e.newValue) {
-                    lastSnapshot = snapshot;
-                } else if (snapshot !== lastSnapshot) {
+                const { key } = engine.snapshot();
+                let theirKey = null;
+                try {
+                    theirKey = documentKey(decodeDocument(e.newValue));
+                } catch (_e) {
+                    // unreadable: treated as a different graph
+                }
+                if (theirKey === key) {
+                    // same graph (up to simulation drift): nothing to do
+                    lastSavedKey = key;
+                } else if (key !== lastSavedKey) {
                     this.conflict = true;
                 } else {
                     this.loadActiveFromStorage('Updated with changes made in another tab.');
@@ -309,7 +323,7 @@ export const useSchematicsStore = defineStore('schematics', {
                 const data = loadStoredGraph(this.activeId);
                 if (!data) return false;
                 engine.replaceGraphData(data);
-                lastSnapshot = engine.serializeSnapshot();
+                lastSavedKey = engine.snapshot().key;
                 if (successMessage) this.notify(successMessage);
                 return true;
             } catch (err) {
@@ -327,11 +341,11 @@ export const useSchematicsStore = defineStore('schematics', {
                 const name = (this.active ? this.active.name : 'Untitled') + ' (copy)';
                 this.conflict = false;
                 this.setActive(this.addEntry(name));
-                lastSnapshot = null;
+                lastSavedKey = null;
                 this.saveNow();
             } else {
                 this.conflict = false;
-                lastSnapshot = null;
+                lastSavedKey = null;
                 this.saveNow();
             }
         },
@@ -344,7 +358,7 @@ export const useSchematicsStore = defineStore('schematics', {
             // undoable); a new schematic must not undo into the old one.
             engine.clearGraphData();
             engine.resetHistory();
-            lastSnapshot = null;
+            lastSavedKey = null;
             this.saveNow();
         },
 
@@ -370,7 +384,7 @@ export const useSchematicsStore = defineStore('schematics', {
             }
             this.conflict = false;
             this.setActive(id);
-            lastSnapshot = engine.serializeSnapshot();
+            lastSavedKey = engine.snapshot().key;
         },
 
         rename(id, name) {
@@ -403,7 +417,7 @@ export const useSchematicsStore = defineStore('schematics', {
                         engine.replaceGraphData(data);
                         this.conflict = false;
                         this.setActive(next.id);
-                        lastSnapshot = engine.serializeSnapshot();
+                        lastSavedKey = engine.snapshot().key;
                         return;
                     } catch (err) {
                         console.error('Failed to load schematic', err);

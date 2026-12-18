@@ -16,19 +16,9 @@ import {
     nextFreeId,
     updateAllOverclockCalculations,
 } from "./nodeActions";
-import {
-    buildShareCode,
-    documentVersion,
-    compressText,
-    FORMAT_VERSION,
-    makeDocument,
-    serializeDocument,
-} from "./codec";
+import { buildShareCode } from "./codec";
 import constants from "./constants";
-import {
-    serializeGraphForShare,
-    deserializeGraphFromShare,
-} from "./shareSerialization";
+import { fromDocument, takeSnapshot, toCompact } from "./snapshot";
 import { installEditorControls } from "./editorControls";
 import { startBoxSelection, syncSelectionClasses } from "./selection";
 
@@ -264,27 +254,16 @@ export function createGraphEngine(parentAccessor) {
     t.loadGraphData = (data) => {
         // Decode before touching the SVG so a bad payload leaves the current
         // graph intact.
-        let nodes;
-        let links;
-        if (documentVersion(data) >= FORMAT_VERSION) {
-            const tables = t.props.parentAccessor.state.recipe;
-            ({ nodes, links } = deserializeGraphFromShare(
-                data.graphData,
-                tables,
-            ));
-        } else {
-            ({ nodes, links } = data.graphData);
-        }
+        const { nodes, links } = fromDocument(
+            data,
+            t.props.parentAccessor.state.recipe,
+        );
         const svg = t.clearGraphDataRaw();
         t.createGraph(svg, nodes, links);
     };
 
-    // Uncompressed snapshot of the graph (flatted string). Cheap enough to
-    // diff against the previous snapshot to detect changes for autosave.
-    t.serializeSnapshot = () =>
-        serializeDocument(makeDocument(serializeGraphForShare(t.graphData)));
-
-    t.compressSnapshot = compressText;
+    // { compact, key } of the current graph (see snapshot.js).
+    t.snapshot = () => takeSnapshot(t.graphData);
 
     // Replace the whole graph (e.g. when switching schematics).
     t.replaceGraphData = (data) => {
@@ -297,7 +276,7 @@ export function createGraphEngine(parentAccessor) {
     };
 
     // Share code for the current graph (the part of a share link after '#').
-    t.buildShareCode = () => buildShareCode(serializeGraphForShare(t.graphData));
+    t.buildShareCode = () => buildShareCode(toCompact(t.graphData));
 
     t.analyze = () => {
         analyzeGraph.call(t);

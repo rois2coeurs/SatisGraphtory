@@ -1,29 +1,10 @@
-import {
-    serializeGraphForShare,
-    deserializeGraphFromShare,
-} from "./shareSerialization";
+import { fromCompact, takeSnapshot, toCompact } from "./snapshot";
 import { getSelectedNodes, setSelectedNodes } from "./selection";
 import { nextFreeId } from "./nodeActions";
 
 const HISTORY_LIMIT = 100;
 const COMMIT_DELAY_MS = 250;
 const PASTE_OFFSET = 100;
-
-// Positions of unfixed nodes drift with the force simulation, so they are
-// left out of the comparison key to avoid recording no-op history entries.
-const historyKey = (compact) =>
-    JSON.stringify({
-        nodes: compact.nodes.map((n) => {
-            const copy = { ...n };
-            delete copy.raw;
-            if (copy.fx == null) {
-                delete copy.x;
-                delete copy.y;
-            }
-            return copy;
-        }),
-        links: compact.links,
-    });
 
 export function installEditorControls(t) {
     const history = { undo: [], redo: [], timer: null };
@@ -36,8 +17,7 @@ export function installEditorControls(t) {
         clearTimeout(history.timer);
         history.timer = null;
         if (!t.graphData) return;
-        const compact = serializeGraphForShare(t.graphData);
-        const key = historyKey(compact);
+        const { compact, key } = takeSnapshot(t.graphData);
         const top = history.undo[history.undo.length - 1];
         if (top && top.key === key) return;
         history.undo.push({ json: JSON.stringify(compact), key });
@@ -58,10 +38,7 @@ export function installEditorControls(t) {
     };
 
     const restore = (entry) => {
-        const { nodes, links } = deserializeGraphFromShare(
-            JSON.parse(entry.json),
-            tables(),
-        );
+        const { nodes, links } = fromCompact(JSON.parse(entry.json), tables());
         t.deselectAll();
         t.setState({ contextMenu: null });
 
@@ -117,7 +94,7 @@ export function installEditorControls(t) {
         const links = t.graphData.links.filter(
             (l) => ids.has(l.source.id) && ids.has(l.target.id),
         );
-        t.clipboard = JSON.stringify(serializeGraphForShare({ nodes, links }));
+        t.clipboard = JSON.stringify(toCompact({ nodes, links }));
         t.pasteCount = 0;
         return true;
     };
@@ -145,7 +122,7 @@ export function installEditorControls(t) {
             l.targetId = idMap.get(l.targetId);
         });
 
-        const { nodes, links } = deserializeGraphFromShare(compact, tables());
+        const { nodes, links } = fromCompact(compact, tables());
         t.deselectAll();
         t.graphData.nodes.push(...nodes);
         t.graphData.links.push(...links);

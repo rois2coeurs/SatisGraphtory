@@ -32,13 +32,9 @@ const fromBase64Url = (base64url) => {
     return base64;
 };
 
-// Document -> uncompressed text, and that text -> stored string.
-export const serializeDocument = (doc) => stringify(doc);
-export const compressText = (text) =>
-    Base64.btoa(pako.deflate(text, { to: 'string' }));
-
 // Document -> stored string (autosave format).
-export const encodeDocument = (doc) => compressText(serializeDocument(doc));
+export const encodeDocument = (doc) =>
+    Base64.btoa(pako.deflate(stringify(doc), { to: 'string' }));
 
 // Stored string -> document. Throws on malformed input.
 export const decodeDocument = (encoded) =>
