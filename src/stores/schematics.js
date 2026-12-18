@@ -332,7 +332,10 @@ export const useSchematicsStore = defineStore('schematics', {
             this.saveNow();
             this.conflict = false;
             this.setActive(this.addEntry(name || 'Untitled'));
+            // clearGraphData keeps history on purpose (Clear graph is
+            // undoable); a new schematic must not undo into the old one.
             engine.clearGraphData();
+            engine.resetHistory();
             lastSnapshot = null;
             this.saveNow();
         },
