@@ -355,7 +355,7 @@ function handleTimeChange(value) {
                         suffix="%"
                         density="compact"
                         hide-details
-                        style="max-width: 90px"
+                        class="overclock-input"
                         @update:model-value="onOverclockChange"
                     />
                 </div>
@@ -563,7 +563,7 @@ function handleTimeChange(value) {
                         type="number"
                         label="Quantity (each)"
                         density="compact"
-                        style="max-width: 140px"
+                        class="source-quantity-input"
                         @update:model-value="handleQuantityChange"
                     />
                     <span>every</span>
@@ -572,7 +572,7 @@ function handleTimeChange(value) {
                         type="number"
                         label="Seconds"
                         density="compact"
-                        style="max-width: 100px"
+                        class="source-time-input"
                         @update:model-value="handleTimeChange"
                     />
                 </div>
@@ -633,5 +633,17 @@ function handleTimeChange(value) {
 
 .output-row .throughput-name {
   font-weight: 600;
+}
+
+.overclock-input {
+  max-width: 90px;
+}
+
+.source-quantity-input {
+  max-width: 140px;
+}
+
+.source-time-input {
+  max-width: 100px;
 }
 </style>

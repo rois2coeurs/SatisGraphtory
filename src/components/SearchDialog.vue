@@ -132,8 +132,7 @@ function onKeydown(event) {
                     </template>
 
                     <div
-                        class="d-flex align-center"
-                        style="cursor: pointer"
+                        class="d-flex align-center cursor-pointer"
                         @click="activate(entry)"
                     >
                         <div class="flex-grow-1">
