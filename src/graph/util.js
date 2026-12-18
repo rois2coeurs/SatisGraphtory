@@ -5,8 +5,8 @@ export const spliceUtil = function (object, item) {
     object.splice(object.indexOf(item), 1);
 };
 
-// Returns the graph encoded in the URL hash (a share link), or null when
-// there is no hash or it cannot be decoded.
+// Graph document encoded in the URL hash (a share link): null when there is
+// no share code, otherwise { data } or, when it cannot be decoded, { error }.
 export const loadSharedGraphFromHash = () => {
     if (!window.location.hash) return null;
     const hash = window.location.hash;
@@ -15,15 +15,18 @@ export const loadSharedGraphFromHash = () => {
     if (!location) return null;
 
     try {
-        return decodeShareCode(location);
+        const data = decodeShareCode(location);
+        if (!data || !data.graphData) throw new Error('missing graph data');
+        return { data };
     } catch (error) {
         console.error('Failed to load shared graph from URL hash', error);
-        return null;
+        return { error };
     }
 };
 
 // Drop the share code from the URL (keeping query params) once it has been
-// imported, so a reload restores the autosaved copy instead of re-importing.
+// handled, so a reload restores the autosaved copy instead of re-importing
+// (or re-reporting a broken link).
 export const clearShareHash = () => {
     const hash = window.location.hash;
     const qIdx = hash.indexOf('?');

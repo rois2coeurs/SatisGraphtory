@@ -73,6 +73,8 @@ export function createSchematicsStore(storage = createSchematicStorage(), storeI
     let saveErrorShown = false;
     // False when the startup graph was restored from storage as-is (nothing to save).
     let initialSaveNeeded = true;
+    // True when the startup graph came from a share link.
+    let startedFromShareLink = false;
     // Listeners currently installed, kept so they are added once and can be
     // removed (see attach / detach).
     let unsubscribeStorage = null;
@@ -149,16 +151,21 @@ export function createSchematicsStore(storage = createSchematicStorage(), storeI
             // Decide which graph to show at startup. A share link in the URL wins
             // and is imported as a new schematic; otherwise reopen this tab's
             // schematic, then the last used one, then the most recent one.
-            resolveStartupGraph(sharedGraph) {
+            // `shared` is loadSharedGraphFromHash()'s result.
+            resolveStartupGraph(shared) {
                 this.refreshList();
                 if (!unsubscribeStorage) {
                     unsubscribeStorage = storage.subscribe((change) => this.onStorage(change));
                 }
 
-                if (sharedGraph) {
+                if (shared && shared.error) {
+                    this.notify('Could not open the share link: it is incomplete or corrupt.', 'error');
+                }
+                if (shared && shared.data) {
                     this.setActive(this.addEntry('Shared schematic'));
                     lastSavedKey = null;
-                    return sharedGraph;
+                    startedFromShareLink = true;
+                    return shared.data;
                 }
 
                 const candidates = [
@@ -195,7 +202,9 @@ export function createSchematicsStore(storage = createSchematicStorage(), storeI
                     // Stored data inflated but could not be rebuilt into a graph:
                     // keep it untouched and continue in a fresh schematic.
                     const name = this.active ? this.active.name : 'schematic';
-                    this.notify(`Could not restore "${name}" (unreadable data). Started a new schematic.`, 'warning');
+                    this.notify(startedFromShareLink
+                        ? 'Could not open the share link (unreadable data). Started a new schematic.'
+                        : `Could not restore "${name}" (unreadable data). Started a new schematic.`, 'warning');
                     this.setActive(this.addEntry('Untitled'));
                     initialSaveNeeded = true;
                 }
