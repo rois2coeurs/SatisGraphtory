@@ -2,6 +2,8 @@
 // globalData.js are stored 1000x too large (see database.js's
 // normalizeFluidRecipeQuantities). Matched by name since the dataset has
 // no explicit item "form" (solid/fluid) field.
+import { rowById } from './tableIndex';
+
 const FLUID_ITEM_NAMES = new Set([
     "Water",
     "Crude Oil",
@@ -21,4 +23,4 @@ const FLUID_ITEM_NAMES = new Set([
 export const isFluidItem = (item) => !!item && FLUID_ITEM_NAMES.has(item.name);
 
 export const isFluidItemId = (itemId, itemsTable) =>
-    isFluidItem((itemsTable || []).find((item) => item.id === itemId));
+    isFluidItem(rowById(itemsTable, itemId));

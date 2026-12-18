@@ -12,6 +12,7 @@
 import { isFluidItem } from './fluidItems';
 import { removePath } from './edgeActions';
 import { isPassThrough, isStorageNode } from './nodeKinds';
+import { rowById } from './tableIndex';
 
 export { isStorageNode };
 
@@ -58,7 +59,7 @@ export function applyStorageConfig(node, itemsTable, t = null) {
     const item =
         itemId == null
             ? null
-            : (itemsTable || []).find((entry) => entry.id === itemId) || null;
+            : rowById(itemsTable, itemId) || null;
 
     if (mode === STORAGE_MODE_SOURCE) {
         node.infiniteSource = true;
@@ -94,7 +95,7 @@ function incompatibleLinks(node, config, itemsTable, t) {
     const item =
         config.itemId == null
             ? null
-            : (itemsTable || []).find((entry) => entry.id === config.itemId);
+            : rowById(itemsTable, config.itemId);
     const transport = item ? (isFluidItem(item) ? 'pipe' : 'belt') : null;
 
     return t.graphData.links.filter((link) => {

@@ -1,5 +1,6 @@
 import { buildRecipeNodePayload, buildMinerNodePayload, buildLogisticNodePayload, buildStorageNodePayload } from './nodePayloads';
 import { isLogistic } from './nodeKinds';
+import { rowById } from './tableIndex';
 
 const round = (n) => (n == null ? null : Math.round(n * 100) / 100);
 
@@ -60,13 +61,13 @@ export function deserializeGraphFromShare(compact, tables) {
                 entry.instanceId,
             );
         } else if (entry.kind === 'miner') {
-            const spring = tables.spring.find(s => s.id === entry.springId);
+            const spring = rowById(tables.spring, entry.springId);
             node = buildMinerNodePayload(spring, entry.purity, tables);
         } else if (entry.kind === 'logistic') {
-            const machineNode = tables.machine_node.find(n => n.id === entry.nodeId);
+            const machineNode = rowById(tables.machine_node, entry.nodeId);
             node = buildLogisticNodePayload(machineNode, tables);
         } else if (entry.kind === 'recipe') {
-            const recipe = tables.recipe.find(r => r.id === entry.recipeId);
+            const recipe = rowById(tables.recipe, entry.recipeId);
             node = buildRecipeNodePayload(recipe, tables);
         } else {
             node = entry.raw;

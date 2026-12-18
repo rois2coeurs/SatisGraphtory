@@ -5,6 +5,7 @@ import * as d3 from 'd3';
 import { downgrade_node_tier, updateNodeTierExternal, upgrade_node_tier, wheelZoomCalculation } from '../graph/nodeActions';
 import { isFluidItem } from '../graph/fluidItems';
 import { isContainer, isLogisticOrContainer } from '../graph/nodeKinds';
+import { rowById } from '../graph/tableIndex';
 import {
     DEFAULT_STORAGE_RATE,
     STORAGE_MODE_SINK,
@@ -197,7 +198,7 @@ const isStorage = computed(() => {
 const storageItemEntity = computed(() => {
     bump.value;
     if (storageItem.value == null) return null;
-    return props.items.find(item => item.id === storageItem.value) || null;
+    return rowById(props.items, storageItem.value) || null;
 });
 
 const storageIsFluid = computed(() => isFluidItem(storageItemEntity.value));
@@ -253,7 +254,7 @@ const shouldShowAnything = computed(() => (
 
 function updateContained() {
     const selected = props.selected;
-    selected.containedItems = (selected.allowedOut || []).map(id => props.items.find(item => item.id === id));
+    selected.containedItems = (selected.allowedOut || []).map(id => rowById(props.items, id));
 }
 
 function handleInfiniteSourceToggle(value) {

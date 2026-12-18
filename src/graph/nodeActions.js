@@ -8,6 +8,7 @@ import { syncSelectionClasses, toggleNodeSelection, unselectNode } from "./selec
 import { parseSvg } from "d3-interpolate/src/transform/parse";
 import { isStorageSink } from "./storage";
 import { isLogisticOrContainer } from "./nodeKinds";
+import { rowById } from "./tableIndex";
 
 const hasId = (node) => Number.isFinite(node.id);
 
@@ -367,8 +368,7 @@ export const updateComponents = function (elementsToUpdate) {
                 .attr("height", 25)
                 .attr("width", 25);
             const fetchRemainingIn = allowedInRemaining.map(
-                (item) =>
-                    itemAccessor.filter((findItem) => item === findItem.id)[0],
+                (item) => rowById(itemAccessor, item),
             );
 
             const outputtedItems = new Set();
@@ -428,8 +428,7 @@ export const updateComponents = function (elementsToUpdate) {
                 .attr("height", 25)
                 .attr("width", 25);
             const fetchRemainingOut = allowedOutRemaining.map(
-                (item) =>
-                    itemAccessor.filter((findItem) => item === findItem.id)[0],
+                (item) => rowById(itemAccessor, item),
             );
 
             const outputtedItemsIn = new Set();

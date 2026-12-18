@@ -2,6 +2,7 @@ import { defineStore } from 'pinia';
 import globalData from '../data/globalData';
 import { isFluidItem } from '../graph/fluidItems';
 import { isContainerClass, isLogisticClass } from '../graph/nodeKinds';
+import { indexById } from '../graph/tableIndex';
 
 // Fluid item quantities in globalData.js's recipe table are stored 1000x
 // too large relative to solid items (a raw-data artifact carried over from
@@ -74,6 +75,13 @@ export const useDatabaseStore = defineStore('database', {
     }),
     getters: {
         isLoaded: state => state.tables !== null,
+
+        // id -> row Maps (see graph/tableIndex.js)
+        itemById: state => indexById(state.tables && state.tables.item),
+        recipeById: state => indexById(state.tables && state.tables.recipe),
+        springById: state => indexById(state.tables && state.tables.spring),
+        machineNodeById: state => indexById(state.tables && state.tables.machine_node),
+        pathTypeById: state => indexById(state.tables && state.tables.path_type),
 
         machinesByClass: state => {
             if (!state.tables) return [];
