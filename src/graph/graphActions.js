@@ -273,10 +273,8 @@ export const analyzeGraph = function (optimize = false) {
                     provided.forEach((provideRaw) => {
                         const provide = JSON.parse(JSON.stringify(provideRaw));
 
-                        //TODO: change the 3 to the actual number of links out
                         provide.maxItemsPerSecLimiter =
                             provide.calculatedItemPerSecond;
-                        // / ((this.nodeOut[nodeGroupSource[0].id] || []).length || 1);
 
                         provide.reconstructionMultiplier =
                             (this.nodeOut[nodeGroupSource[0].id] || [])
@@ -1096,7 +1094,6 @@ export const initSimulation = () => {
                     .distance(60),
             )
             .force("charge", d3.forceManyBody().strength(20))
-            // .force('center', d3.forceCenter(width / 2, height / 2))
             .force(
                 "collision",
                 d3.forceCollide().radius(function (_d) {
@@ -1166,7 +1163,6 @@ export const updateGraph = function (
             drag_drag.call(this, d, t);
         })
         .on("end", function (d) {
-            // d3.event.sourceEvent.stopImmediatePropagation(); // REMOVEDNOW
             drag_end.call(this, d, t, simulation);
             t.isDraggingNode = false;
             // let the simulation cool down and stop instead of ticking forever
@@ -1196,9 +1192,7 @@ export const updateGraph = function (
         })
         .on("click", function (d) {
             d3.event.stopImmediatePropagation();
-            //REMOVEDNOW
             node_clicked.call(this, d, t);
-            // self.onNodeClicked.emit(d.id);
         })
         .on("dblclick", function (d) {
             d3.event.stopImmediatePropagation();
@@ -1324,18 +1318,6 @@ export const updateGraph = function (
         });
 
     simulation.force("link").links(links);
-    // simulation
-    // .force('link', d3.forceLink().links(forceLinks))
-    // experiment: weights>
-    // t.linkWeights = {}
-    // links.forEach(elem => {
-    //   t.linkWeights[elem.target.id] = t.linkWeights[elem.target.id] + 1 || 1;
-    //   // t.linkWeights[elem.source.id] = t.linkWeights[elem.source.id] + 1 || 1;
-    // })
-    //
-    // simulation.force('charge', d3.forceManyBody().strength(function(d) {
-    //   return 20 - (20 * t.linkWeights[d.id]);
-    // }));
     // Reheat, but target alpha 0 so the simulation decays and stops (d3 stops
     // below alphaMin). A non-zero alphaTarget kept it ticking at 60fps forever,
     // rewriting every node/link attribute each frame even when idle (#5).
@@ -1343,34 +1325,6 @@ export const updateGraph = function (
         .alpha(Math.max(simulation.alpha(), 0.3))
         .alphaTarget(t.isDraggingNode ? 0.3 : 0)
         .restart();
-
-    //     //get svg element.
-    //     var svg = document.getElementById("mainRender");
-    //
-    // //get svg source.
-    //     var serializer = new XMLSerializer();
-    //     var source = serializer.serializeToString(svg);
-    //
-    // //add name spaces.
-    //     if(!source.match(/^<svg[^>]+xmlns="http\:\/\/www\.w3\.org\/2000\/svg"/)){
-    //         source = source.replace(/^<svg/, '<svg xmlns="http://www.w3.org/2000/svg"');
-    //     }
-    //     if(!source.match(/^<svg[^>]+"http\:\/\/www\.w3\.org\/1999\/xlink"/)){
-    //         source = source.replace(/^<svg/, '<svg xmlns:xlink="http://www.w3.org/1999/xlink"');
-    //     }
-    //
-    // //add xml declaration
-    //     source = '<?xml version="1.0" standalone="no"?>\r\n' + source;
-    //
-    // //convert svg source to URI data scheme.
-    //     var url = "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(source);
-    //
-    // //set url value to a element's href attribute.
-    //
-    //     var download = document.createElement('a');
-    //     download.href = url;
-    //     download.download = 'reddot.png';
-    //     download.click();
 };
 
 export const deselect_path_and_nodes = function (t) {

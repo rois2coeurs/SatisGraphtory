@@ -559,8 +559,6 @@ export const addPath = function (passedThis, source, target) {
 export const pathMouseClick = function (d, t) {
     d3.event.stopImmediatePropagation();
     const parentElement = d3.select(this.parentElement);
-    // const styledLine = parentElement.select('.' + constants.lineStylingPathClass);
-    // const styledMarker = parentElement.select('.' + constants.lineStylingArrowClass);
 
     if (t.state && t.state.selectedPath && t.state.selectedPath === d) {
         // set the new selected one to this one
@@ -700,7 +698,6 @@ export const insertEdgeLabel = function (elem) {
 
             if (!d.itemIconLookup) return;
 
-            // d.tempIndex
             d.tempIndex[key] = index++;
 
             let definedColor = "LightCoral";
