@@ -1,5 +1,7 @@
 import { defineStore } from 'pinia';
-import { inflateStoredGraph, loadDefaultGraph } from '../graph/util';
+import { loadDefaultGraph } from '../data/defaultGraph';
+import { decodeDocument, encodeDocument, makeDocument } from '../graph/codec';
+import { documentKey } from '../graph/snapshot';
 import { createSchematicStorage } from './schematicStorage';
 
 // Autosave + multiple schematic management, persisted in localStorage.
@@ -18,8 +20,6 @@ import { createSchematicStorage } from './schematicStorage';
 // reloads the newer version; otherwise autosave is paused and the user picks
 // "load theirs", "overwrite" or "save mine as a copy".
 
-const SAVE_DEBOUNCE_MS = 500;
-const POLL_INTERVAL_MS = 2000;
 
 function isQuotaError(e) {
     return !!e && (
@@ -56,7 +56,7 @@ function newId() {
 function loadStoredGraph(storage, id) {
     const raw = storage.readData(id);
     if (!raw) return null;
-    const data = inflateStoredGraph(raw);
+    const data = decodeDocument(raw);
     if (!data || !data.graphData) throw new Error('missing graph data');
     return data;
 }
@@ -67,12 +67,14 @@ function loadStoredGraph(storage, id) {
 // engine holds d3 objects).
 export function createSchematicsStore(storage = createSchematicStorage(), storeId = 'schematics') {
     let engine = null;
-    let lastSnapshot = null;
-    let saveTimer = null;
-    let pollTimer = null;
+    // Snapshot key (see graph/snapshot.js) of the graph as last saved.
+    let lastSavedKey = null;
+    let unsubscribeChange = null;
     let saveErrorShown = false;
     // False when the startup graph was restored from storage as-is (nothing to save).
     let initialSaveNeeded = true;
+    // True when the startup graph came from a share link.
+    let startedFromShareLink = false;
     // Listeners currently installed, kept so they are added once and can be
     // removed (see attach / detach).
     let unsubscribeStorage = null;
@@ -149,16 +151,21 @@ export function createSchematicsStore(storage = createSchematicStorage(), storeI
             // Decide which graph to show at startup. A share link in the URL wins
             // and is imported as a new schematic; otherwise reopen this tab's
             // schematic, then the last used one, then the most recent one.
-            resolveStartupGraph(sharedGraph) {
+            // `shared` is loadSharedGraphFromHash()'s result.
+            resolveStartupGraph(shared) {
                 this.refreshList();
                 if (!unsubscribeStorage) {
                     unsubscribeStorage = storage.subscribe((change) => this.onStorage(change));
                 }
 
-                if (sharedGraph) {
+                if (shared && shared.error) {
+                    this.notify('Could not open the share link: it is incomplete or corrupt.', 'error');
+                }
+                if (shared && shared.data) {
                     this.setActive(this.addEntry('Shared schematic'));
-                    lastSnapshot = null;
-                    return sharedGraph;
+                    lastSavedKey = null;
+                    startedFromShareLink = true;
+                    return shared.data;
                 }
 
                 const candidates = [
@@ -188,23 +195,23 @@ export function createSchematicsStore(storage = createSchematicStorage(), storeI
 
             attach(graphEngine) {
                 engine = graphEngine;
-                engine.onChange = () => this.scheduleSave();
+                // the engine debounces edits and hands over a snapshot
+                if (unsubscribeChange) unsubscribeChange();
+                unsubscribeChange = engine.onGraphChange((snapshot) => this.saveNow(snapshot));
                 if (engine.loadError) {
                     // Stored data inflated but could not be rebuilt into a graph:
                     // keep it untouched and continue in a fresh schematic.
                     const name = this.active ? this.active.name : 'schematic';
-                    this.notify(`Could not restore "${name}" (unreadable data). Started a new schematic.`, 'warning');
+                    this.notify(startedFromShareLink
+                        ? 'Could not open the share link (unreadable data). Started a new schematic.'
+                        : `Could not restore "${name}" (unreadable data). Started a new schematic.`, 'warning');
                     this.setActive(this.addEntry('Untitled'));
                     initialSaveNeeded = true;
                 }
                 if (initialSaveNeeded) this.saveNow();
-                else lastSnapshot = engine.serializeSnapshot();
+                else lastSavedKey = engine.snapshot().key;
 
                 this.removePageListeners();
-                // Some edits (dragging, wheel overclock, tier changes) mutate the
-                // graph without going through updateGraph; polling a cheap
-                // snapshot diff catches those too.
-                pollTimer = setInterval(() => this.saveNow(), POLL_INTERVAL_MS);
                 pageListeners = {
                     pagehide: () => this.saveNow(),
                     visibilitychange: () => {
@@ -216,8 +223,6 @@ export function createSchematicsStore(storage = createSchematicStorage(), storeI
             },
 
             removePageListeners() {
-                clearInterval(pollTimer);
-                pollTimer = null;
                 if (!pageListeners) return;
                 window.removeEventListener('pagehide', pageListeners.pagehide);
                 document.removeEventListener('visibilitychange', pageListeners.visibilitychange);
@@ -227,39 +232,40 @@ export function createSchematicsStore(storage = createSchematicStorage(), storeI
             // Stop autosaving and remove every window/document listener.
             detach() {
                 this.removePageListeners();
-                clearTimeout(saveTimer);
+                if (unsubscribeChange) {
+                    unsubscribeChange();
+                    unsubscribeChange = null;
+                }
                 if (unsubscribeStorage) {
                     unsubscribeStorage();
                     unsubscribeStorage = null;
                 }
-                if (engine) engine.onChange = null;
                 engine = null;
             },
 
-            scheduleSave() {
-                clearTimeout(saveTimer);
-                saveTimer = setTimeout(() => this.saveNow(), SAVE_DEBOUNCE_MS);
-            },
-
-            saveNow() {
-                clearTimeout(saveTimer);
+            // `snapshot` is passed by the engine's change notification;
+            // otherwise the current graph is snapshotted.
+            saveNow(snapshot = null) {
                 if (!engine || !this.activeId || this.conflict) return;
 
-                let snapshot;
+                let encoded;
                 try {
-                    snapshot = engine.serializeSnapshot();
+                    if (!snapshot) snapshot = engine.snapshot();
+                    // The key ignores simulation drift of unfixed nodes, so an
+                    // idle graph is not rewritten over and over.
+                    if (snapshot.key === lastSavedKey) return;
+                    encoded = encodeDocument(makeDocument(snapshot.compact));
                 } catch (e) {
                     console.error('Failed to serialize graph for autosave', e);
                     return;
                 }
-                if (snapshot === lastSnapshot) return;
 
-                const err = storage.writeData(this.activeId, engine.compressSnapshot(snapshot));
+                const err = storage.writeData(this.activeId, encoded);
                 if (err) {
                     this.reportSaveError(err);
                     return;
                 }
-                lastSnapshot = snapshot;
+                lastSavedKey = snapshot.key;
                 const current = this.list.find(s => s.id === this.activeId);
                 if (this.upsertEntry({
                     id: this.activeId,
@@ -289,10 +295,17 @@ export function createSchematicsStore(storage = createSchematicStorage(), storeI
                 }
                 if (change.schematicId === this.activeId && change.newValue) {
                     if (this.conflict || !engine) return;
-                    const snapshot = engine.serializeSnapshot();
-                    if (engine.compressSnapshot(snapshot) === change.newValue) {
-                        lastSnapshot = snapshot;
-                    } else if (snapshot !== lastSnapshot) {
+                    const { key } = engine.snapshot();
+                    let theirKey = null;
+                    try {
+                        theirKey = documentKey(decodeDocument(change.newValue));
+                    } catch (_e) {
+                        // unreadable: treated as a different graph
+                    }
+                    if (theirKey === key) {
+                        // same graph (up to simulation drift): nothing to do
+                        lastSavedKey = key;
+                    } else if (key !== lastSavedKey) {
                         this.conflict = true;
                     } else {
                         this.loadActiveFromStorage('Updated with changes made in another tab.');
@@ -322,7 +335,7 @@ export function createSchematicsStore(storage = createSchematicStorage(), storeI
                 }
                 this.conflict = false;
                 if (id !== this.activeId) this.setActive(id);
-                lastSnapshot = engine.serializeSnapshot();
+                lastSavedKey = engine.snapshot().key;
                 return null;
             },
 
@@ -345,11 +358,11 @@ export function createSchematicsStore(storage = createSchematicStorage(), storeI
                     const name = (this.active ? this.active.name : 'Untitled') + ' (copy)';
                     this.conflict = false;
                     this.setActive(this.addEntry(name));
-                    lastSnapshot = null;
+                    lastSavedKey = null;
                     this.saveNow();
                 } else {
                     this.conflict = false;
-                    lastSnapshot = null;
+                    lastSavedKey = null;
                     this.saveNow();
                 }
             },
@@ -362,7 +375,7 @@ export function createSchematicsStore(storage = createSchematicStorage(), storeI
                 // undoable); a new schematic must not undo into the old one.
                 engine.clearGraphData();
                 engine.resetHistory();
-                lastSnapshot = null;
+                lastSavedKey = null;
                 this.saveNow();
             },
 

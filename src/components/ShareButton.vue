@@ -10,13 +10,12 @@ const open = ref(false);
 const shareUrl = ref('');
 const copied = ref(false);
 
-async function openDialog() {
-    shareUrl.value = 'Loading...';
-    open.value = true;
-    const resp = await props.engine.uploadDataWithResponse();
+function openDialog() {
+    const code = props.engine.buildShareCode();
     const port = window.location.port ? ':' + window.location.port : '';
     shareUrl.value = window.location.protocol + '//' + window.location.hostname + port
-        + window.location.pathname + '#' + resp + rebuildQueryParams();
+        + window.location.pathname + '#' + code + rebuildQueryParams();
+    open.value = true;
 }
 
 async function copyLink() {
