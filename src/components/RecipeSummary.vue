@@ -1,4 +1,6 @@
 <script setup>
+import ItemIcon from './common/ItemIcon.vue';
+
 defineProps({
     recipe: { type: Object, required: true },
 });
@@ -14,27 +16,19 @@ defineProps({
                 v-if="index > 0"
                 class="op"
             >+</span>
-            <v-avatar
-                size="16"
-                rounded="0"
-            >
-                <v-img
-                    :src="input.item.icon"
-                    :alt="input.item.name"
-                />
-            </v-avatar>
+            <ItemIcon
+                :src="input.item.icon"
+                :alt="input.item.name"
+                :size="16"
+            />
             <span class="qty">{{ input.quantity }}</span>
         </template>
         <span class="op">=</span>
-        <v-avatar
-            size="16"
-            rounded="0"
-        >
-            <v-img
-                :src="recipe.item.icon"
-                :alt="recipe.item.name"
-            />
-        </v-avatar>
+        <ItemIcon
+            :src="recipe.item.icon"
+            :alt="recipe.item.name"
+            :size="16"
+        />
         <span class="qty">{{ recipe.quantity }}</span>
     </div>
 </template>

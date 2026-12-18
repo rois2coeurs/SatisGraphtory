@@ -3,6 +3,7 @@ import { computed, nextTick, ref, watch } from 'vue';
 import { useDatabaseStore } from '../stores/database';
 import { buildRecipeNodePayload, buildMinerNodePayload, buildLogisticNodePayload, buildStorageNodePayload } from '../graph/nodePayloads';
 import RecipeSummary from './RecipeSummary.vue';
+import ItemIcon from './common/ItemIcon.vue';
 
 const props = defineProps({
     modelValue: { type: Boolean, required: true },
@@ -141,15 +142,11 @@ function onKeydown(event) {
                     @mouseenter="highlighted = index"
                 >
                     <template #prepend>
-                        <v-avatar
-                            size="28"
-                            rounded="0"
-                        >
-                            <v-img
-                                :src="entry.icon"
-                                :alt="entry.name"
-                            />
-                        </v-avatar>
+                        <ItemIcon
+                            :src="entry.icon"
+                            :alt="entry.name"
+                            :size="28"
+                        />
                     </template>
 
                     <div
@@ -168,15 +165,11 @@ function onKeydown(event) {
                                 </span>
                             </div>
                             <div class="d-flex align-center flex-wrap ga-1 text-caption text-medium-emphasis">
-                                <v-avatar
-                                    size="16"
-                                    rounded="0"
-                                >
-                                    <v-img
-                                        :src="entry.machineIcon"
-                                        :alt="entry.sublabel"
-                                    />
-                                </v-avatar>
+                                <ItemIcon
+                                    :src="entry.machineIcon"
+                                    :alt="entry.sublabel"
+                                    :size="16"
+                                />
                                 <span>{{ entry.sublabel }}</span>
                                 <RecipeSummary
                                     v-if="entry.kind === 'recipe'"
