@@ -10,6 +10,23 @@ export const drag_start = function (d, simulation, graphSvg) {
     } else {
         if (!d3.event.active) simulation.alphaTarget(0.3).restart();
         graphSvg.setState({ wasFixed: d.fx !== null && d.fy != null });
+
+        // dragging one node of a multi-selection moves the whole group
+        const selection = graphSvg.selection;
+        graphSvg.groupDrag = null;
+        if (selection && selection.size > 1 && selection.has(d)) {
+            graphSvg.groupDrag = {
+                originX: d3.event.x,
+                originY: d3.event.y,
+                items: [...selection]
+                    .filter((n) => n !== d)
+                    .map((n) => ({
+                        node: n,
+                        x: n.fx ?? n.x,
+                        y: n.fy ?? n.y,
+                    })),
+            };
+        }
     }
 };
 
@@ -33,6 +50,15 @@ export const drag_drag = (d, graphSvg) => {
     } else {
         d.fx = d3.event.x;
         d.fy = d3.event.y;
+        const group = graphSvg.groupDrag;
+        if (group) {
+            const dx = d3.event.x - group.originX;
+            const dy = d3.event.y - group.originY;
+            group.items.forEach((item) => {
+                item.node.fx = item.x + dx;
+                item.node.fy = item.y + dy;
+            });
+        }
         graphSvg.setState({ wasMoved: true });
     }
 };
@@ -56,14 +82,19 @@ export const drag_end = (d, graphSvg, _simulation) => {
         graphSvg.dragLine.classed("hidden", true).attr("d", "M0,0L0,0");
     } else {
         if (graphSvg.state && graphSvg.state.wasMoved) {
-            if (graphSvg.state.snapToGrid) {
-                if (d.fx) {
-                    d.fx = round_up(d.fx, 100);
-                    d.fy = round_up(d.fy, 100);
-                }
+            const moved = [d];
+            if (graphSvg.groupDrag) {
+                graphSvg.groupDrag.items.forEach((item) => moved.push(item.node));
             }
-            d.x = d.fx;
-            d.y = d.fy;
+            moved.forEach((n) => {
+                if (graphSvg.state.snapToGrid && n.fx != null) {
+                    n.fx = round_up(n.fx, 100);
+                    n.fy = round_up(n.fy, 100);
+                }
+                n.x = n.fx;
+                n.y = n.fy;
+            });
+            if (graphSvg.scheduleHistoryCommit) graphSvg.scheduleHistoryCommit();
         } else if (graphSvg.state && !graphSvg.state.wasFixed) {
             d.fx = null;
             d.fy = null;
@@ -73,5 +104,6 @@ export const drag_end = (d, graphSvg, _simulation) => {
         constants.graphNodeGrabbedClass,
         false,
     );
+    graphSvg.groupDrag = null;
     graphSvg.setState({ shiftHeld: false, wasMoved: false, wasFixed: false });
 };

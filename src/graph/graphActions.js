@@ -1197,8 +1197,11 @@ export const updateGraph = function (
             open_context_menu(d, t);
         })
         .on("wheel.zoom", function (d) {
-            console.debug("Wheel zoom");
+            // Ctrl/Cmd+wheel over a node zooms the canvas instead of
+            // changing the overclock: let it bubble to the zoom handler.
+            if (d3.event.ctrlKey || d3.event.metaKey) return;
             wheelZoomCalculation.call(this, d);
+            t.scheduleHistoryCommit();
         })
         .on("click", function (d) {
             console.debug("Clicked");

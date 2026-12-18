@@ -20,6 +20,8 @@ import {
     serializeGraphForShare,
     deserializeGraphFromShare,
 } from "./shareSerialization";
+import { installEditorControls } from "./editorControls";
+import { startBoxSelection, syncSelectionClasses } from "./selection";
 
 export const inflateGraphData = (data) =>
     parse(pako.inflate(Base64.atob(data), { to: "string" }));
@@ -31,6 +33,23 @@ export function createGraphEngine(parentAccessor) {
     };
 
     t.setState = (patch) => Object.assign(t.state, patch);
+    t.selection = new Set();
+
+    t.deselectAll = () => {
+        deselect_path_and_nodes.call(t, t);
+    };
+
+    t.selectAll = () => {
+        deselect_path_and_nodes.call(t, t);
+        t.graphData.nodes.forEach((node) => t.selection.add(node));
+        t.setState({
+            selectedNode: t.selection.size === 1 ? t.graphData.nodes[0] : null,
+            selectedCount: t.selection.size,
+        });
+        syncSelectionClasses(t);
+    };
+
+    installEditorControls(t);
 
     t.addNode = (nodeData) => {
         add_node(nodeData, t);
@@ -87,7 +106,20 @@ export function createGraphEngine(parentAccessor) {
         const graphObjects = t.svgGroup;
 
         inputSvg.on("click", function () {
+            if (t.suppressCanvasClick) return;
             deselect_path_and_nodes.call(this, t);
+        });
+
+        // Shift-drag (or Shift+Ctrl-drag to add) on empty canvas: box select.
+        // The zoom filter below ignores modified mousedowns so it won't pan.
+        inputSvg.on("mousedown.boxselect", () => {
+            const ev = d3.event;
+            if (!ev.shiftKey || ev.button !== 0) return;
+            if (ev.target.closest && ev.target.closest(".node-data-class")) {
+                return;
+            }
+            ev.preventDefault();
+            startBoxSelection(t);
         });
 
         d3.select(window)
@@ -101,6 +133,14 @@ export function createGraphEngine(parentAccessor) {
         t.zoom_handler = d3
             .zoom()
             .on("zoom", () => zoom_actions(graphObjects))
+            // d3's default filter drops every ctrl-modified event, which left
+            // Ctrl+wheel to the browser's page zoom. Accept wheel events with
+            // any modifier; keep modified mousedowns for selection/linking.
+            .filter(() => {
+                const ev = d3.event;
+                if (ev.type === "wheel") return true;
+                return !ev.ctrlKey && !ev.metaKey && !ev.shiftKey && !ev.button;
+            })
             .scaleExtent([0.1, 6]);
         t.zoom_handler(inputSvg);
         inputSvg.on("dblclick.zoom", null);
@@ -198,6 +238,8 @@ export function createGraphEngine(parentAccessor) {
 
     t.updateGraphHelper = () => {
         updateGraph.call(t, t.simulation, t.graphNodesGroup, t.graphLinksGroup);
+        syncSelectionClasses(t);
+        t.scheduleHistoryCommit();
     };
 
     t.clearGraphDataRaw = () => {
@@ -257,6 +299,7 @@ export function createGraphEngine(parentAccessor) {
     t.mount = () => {
         t.loadGraphData(t.props.parentAccessor.state.coreGraphData);
         t.analyze();
+        t.resetHistory();
     };
 
     return t;
