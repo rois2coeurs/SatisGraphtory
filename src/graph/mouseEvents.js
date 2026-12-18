@@ -71,12 +71,7 @@ export const drag_end = (d, graphSvg, _simulation) => {
         if (graphSvg.state.mouseOverNode) {
             const source = graphSvg.state.mouseDragSource;
             const target = graphSvg.state.mouseOverNode;
-            addPath.call(
-                this,
-                graphSvg,
-                source,
-                target,
-            );
+            addPath(graphSvg, source, target);
         }
         graphSvg.dragLine.classed("hidden", true).attr("d", "M0,0L0,0");
     } else {

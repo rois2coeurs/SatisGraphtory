@@ -8,6 +8,20 @@ import { syncSelectionClasses, toggleNodeSelection, unselectNode } from "./selec
 import { parseSvg } from "d3-interpolate/src/transform/parse";
 import { isStorageSink } from "./storage";
 
+const hasId = (node) => Number.isFinite(node.id);
+
+// First id not used by any node (0 for an empty graph). Nodes without a
+// numeric id are ignored here and get one from assignMissingIds.
+export const nextFreeId = (nodes) =>
+    nodes.reduce((next, node) => (hasId(node) ? Math.max(next, node.id + 1) : next), 0);
+
+// Gives every node lacking a numeric id a fresh one, starting at t.id.
+export const assignMissingIds = (nodes, t) => {
+    nodes.forEach((node) => {
+        if (!hasId(node)) node.id = t.id++;
+    });
+};
+
 // a sink storage is a dead end: it has no outputs
 export const effectiveOutputSlots = (node) =>
     isStorageSink(node)
@@ -29,7 +43,7 @@ export const add_node = (d, t) => {
         0.5 * (height / zoomData.scaleY) -
         zoomData.translateY / zoomData.scaleY;
 
-    d.id = d.id || t.id++;
+    if (!hasId(d)) d.id = t.id++;
     d.x = d.x || 0;
     d.y = d.y || 0;
 

@@ -81,7 +81,10 @@ function handleGlobalKeydown(event) {
 }
 
 onMounted(() => window.addEventListener('keydown', handleGlobalKeydown));
-onUnmounted(() => window.removeEventListener('keydown', handleGlobalKeydown));
+onUnmounted(() => {
+    window.removeEventListener('keydown', handleGlobalKeydown);
+    schematics.detach();
+});
 </script>
 
 <template>

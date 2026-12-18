@@ -3,6 +3,7 @@ import {
     deserializeGraphFromShare,
 } from "./shareSerialization";
 import { getSelectedNodes, setSelectedNodes } from "./selection";
+import { nextFreeId } from "./nodeActions";
 
 const HISTORY_LIMIT = 100;
 const COMMIT_DELAY_MS = 250;
@@ -69,8 +70,7 @@ export function installEditorControls(t) {
         t.graphNodesGroup.selectAll("*").remove();
         t.graphLinksGroup.selectAll("*").remove();
         t.graphData = { nodes, links };
-        const maxId = Math.max(-1, ...nodes.map((n) => n.id));
-        t.id = Math.max(t.id, maxId + 1);
+        t.id = Math.max(t.id, nextFreeId(nodes));
         // build the DOM first (analysis writes into node elements), then
         // analyze like a freshly loaded graph
         t.updateGraphHelper();

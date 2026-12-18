@@ -28,6 +28,16 @@ import { strongly_connected_components_standalone } from "./algorithms";
 import TinyQueue from "./TinyQueue";
 import { useExperimentalFeature } from "./util";
 
+// The loop solver expects exactly one link per (source, target) pair.
+const singleLink = (links, sourceId, targetId) => {
+    if (links.length !== 1) {
+        throw new Error(
+            `${links.length ? "Too many" : "No"} links found from node ${sourceId} to node ${targetId} (${links.length})`,
+        );
+    }
+    return links[0];
+};
+
 export const analyzeGraph = function (optimize = false) {
     const nodeUnion = new Set(Object.keys(this.nodeIn));
     Object.keys(this.nodeOut).forEach((node) => nodeUnion.add(node));
@@ -194,7 +204,9 @@ export const analyzeGraph = function (optimize = false) {
                     );
 
                     if (fetchedPurity.length !== 1) {
-                        throw new Error("Trying to get purity", purity, "wtf?");
+                        throw new Error(
+                            `Expected one purity named "${purity}" on spring ${recipe.id}, found ${fetchedPurity.length}`,
+                        );
                     }
                     const actualPurity = fetchedPurity[0];
 
@@ -767,9 +779,11 @@ export const analyzeGraph = function (optimize = false) {
                                         link.source.id === node.id &&
                                         link.target.id === outNode.id,
                                 );
-                                if (links && links.length !== 1) {
-                                    throw new Error("Too many links found!!!");
-                                }
+                                singleLink(
+                                    links,
+                                    node.id,
+                                    outNode.id,
+                                );
                                 resources[outNode.id] =
                                     resources[outNode.id] || 0;
                                 resources[outNode.id] += theseResources;
@@ -792,7 +806,7 @@ export const analyzeGraph = function (optimize = false) {
 
                         if (
                             !nodeGroupTarget.length ||
-                            delta > previousOutput ||
+                            delta > previousOutput[initialNode] ||
                             Math.round(delta * 1000000) === 0 ||
                             i === 998
                         ) {
@@ -852,10 +866,11 @@ export const analyzeGraph = function (optimize = false) {
                                 link.source.id === node.id &&
                                 link.target.id === outNode.id,
                         );
-                        if (links && links.length !== 1) {
-                            throw new Error("Too many links found!!!");
-                        }
-                        const foundLink = links[0];
+                        const foundLink = singleLink(
+                            links,
+                            node.id,
+                            outNode.id,
+                        );
                         const linkSpeed = foundLink.instance.speed;
 
                         const totalItems = Object.keys(

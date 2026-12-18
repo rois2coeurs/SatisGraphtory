@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia';
 import { inflateStoredGraph, loadDefaultGraph } from '../graph/util';
+import { localStore, safeGet, safeRemove, safeSet, sessionStore } from '../safeStorage';
 
 // Autosave + multiple schematic management, persisted in localStorage.
 //
@@ -26,31 +27,6 @@ const POLL_INTERVAL_MS = 2000;
 
 const dataKey = (id) => DATA_PREFIX + id;
 
-function safeGet(storage, key) {
-    try {
-        return storage.getItem(key);
-    } catch (_e) {
-        return null;
-    }
-}
-
-function safeSet(storage, key, value) {
-    try {
-        storage.setItem(key, value);
-        return null;
-    } catch (e) {
-        return e;
-    }
-}
-
-function safeRemove(storage, key) {
-    try {
-        storage.removeItem(key);
-    } catch (_e) {
-        // ignore
-    }
-}
-
 function isQuotaError(e) {
     return !!e && (
         e.name === 'QuotaExceededError'
@@ -61,7 +37,7 @@ function isQuotaError(e) {
 }
 
 function readIndex() {
-    const raw = safeGet(window.localStorage, INDEX_KEY);
+    const raw = safeGet(localStore, INDEX_KEY);
     if (!raw) return { list: [], corrupt: false };
     try {
         const parsed = JSON.parse(raw);
@@ -84,7 +60,7 @@ function newId() {
 }
 
 function loadStoredGraph(id) {
-    const raw = safeGet(window.localStorage, dataKey(id));
+    const raw = safeGet(localStore, dataKey(id));
     if (!raw) return null;
     const data = inflateStoredGraph(raw);
     if (!data || !data.graphData) throw new Error('missing graph data');
@@ -99,6 +75,10 @@ let pollTimer = null;
 let saveErrorShown = false;
 // False when the startup graph was restored from storage as-is (nothing to save).
 let initialSaveNeeded = true;
+// window/document listeners currently installed, kept so they are added
+// once and can be removed (see listen / detach).
+let storageListener = null;
+let pageListeners = null;
 
 export const useSchematicsStore = defineStore('schematics', {
     state: () => ({
@@ -135,7 +115,7 @@ export const useSchematicsStore = defineStore('schematics', {
         },
 
         writeIndex() {
-            const err = safeSet(window.localStorage, INDEX_KEY, JSON.stringify(this.list));
+            const err = safeSet(localStore, INDEX_KEY, JSON.stringify(this.list));
             if (err) this.reportSaveError(err);
             return !err;
         },
@@ -151,8 +131,8 @@ export const useSchematicsStore = defineStore('schematics', {
 
         setActive(id) {
             this.activeId = id;
-            safeSet(window.sessionStorage, SESSION_KEY, id);
-            safeSet(window.localStorage, LAST_KEY, id);
+            safeSet(sessionStore, SESSION_KEY, id);
+            safeSet(localStore, LAST_KEY, id);
         },
 
         uniqueName(base) {
@@ -174,7 +154,10 @@ export const useSchematicsStore = defineStore('schematics', {
         // schematic, then the last used one, then the most recent one.
         resolveStartupGraph(sharedGraph) {
             this.refreshList();
-            window.addEventListener('storage', (e) => this.onStorage(e));
+            if (!storageListener) {
+                storageListener = (e) => this.onStorage(e);
+                window.addEventListener('storage', storageListener);
+            }
 
             if (sharedGraph) {
                 this.setActive(this.addEntry('Shared schematic'));
@@ -183,8 +166,8 @@ export const useSchematicsStore = defineStore('schematics', {
             }
 
             const candidates = [
-                safeGet(window.sessionStorage, SESSION_KEY),
-                safeGet(window.localStorage, LAST_KEY),
+                safeGet(sessionStore, SESSION_KEY),
+                safeGet(localStore, LAST_KEY),
                 ...this.sorted.map(s => s.id),
             ];
             const id = candidates.find(c => c && this.list.some(s => s.id === c));
@@ -221,15 +204,40 @@ export const useSchematicsStore = defineStore('schematics', {
             if (initialSaveNeeded) this.saveNow();
             else lastSnapshot = engine.serializeSnapshot();
 
-            clearInterval(pollTimer);
+            this.removePageListeners();
             // Some edits (dragging, wheel overclock, tier changes) mutate the
             // graph without going through updateGraph; polling a cheap
             // snapshot diff catches those too.
             pollTimer = setInterval(() => this.saveNow(), POLL_INTERVAL_MS);
-            window.addEventListener('pagehide', () => this.saveNow());
-            document.addEventListener('visibilitychange', () => {
-                if (document.visibilityState === 'hidden') this.saveNow();
-            });
+            pageListeners = {
+                pagehide: () => this.saveNow(),
+                visibilitychange: () => {
+                    if (document.visibilityState === 'hidden') this.saveNow();
+                },
+            };
+            window.addEventListener('pagehide', pageListeners.pagehide);
+            document.addEventListener('visibilitychange', pageListeners.visibilitychange);
+        },
+
+        removePageListeners() {
+            clearInterval(pollTimer);
+            pollTimer = null;
+            if (!pageListeners) return;
+            window.removeEventListener('pagehide', pageListeners.pagehide);
+            document.removeEventListener('visibilitychange', pageListeners.visibilitychange);
+            pageListeners = null;
+        },
+
+        // Stop autosaving and remove every window/document listener.
+        detach() {
+            this.removePageListeners();
+            clearTimeout(saveTimer);
+            if (storageListener) {
+                window.removeEventListener('storage', storageListener);
+                storageListener = null;
+            }
+            if (engine) engine.onChange = null;
+            engine = null;
         },
 
         scheduleSave() {
@@ -250,7 +258,7 @@ export const useSchematicsStore = defineStore('schematics', {
             }
             if (snapshot === lastSnapshot) return;
 
-            const err = safeSet(window.localStorage, dataKey(this.activeId), engine.compressSnapshot(snapshot));
+            const err = safeSet(localStore, dataKey(this.activeId), engine.compressSnapshot(snapshot));
             if (err) {
                 this.reportSaveError(err);
                 return;
@@ -279,7 +287,7 @@ export const useSchematicsStore = defineStore('schematics', {
         },
 
         onStorage(e) {
-            if (e.storageArea !== window.localStorage) return;
+            if (e.storageArea !== localStore) return;
             if (e.key === null || e.key === INDEX_KEY) {
                 this.refreshList();
             }
@@ -332,7 +340,10 @@ export const useSchematicsStore = defineStore('schematics', {
             this.saveNow();
             this.conflict = false;
             this.setActive(this.addEntry(name || 'Untitled'));
+            // clearGraphData keeps history on purpose (Clear graph is
+            // undoable); a new schematic must not undo into the old one.
             engine.clearGraphData();
+            engine.resetHistory();
             lastSnapshot = null;
             this.saveNow();
         },
@@ -375,7 +386,7 @@ export const useSchematicsStore = defineStore('schematics', {
             const wasActive = id === this.activeId;
             if (wasActive) this.activeId = null;
             this.writeIndex();
-            safeRemove(window.localStorage, dataKey(id));
+            safeRemove(localStore, dataKey(id));
 
             if (!wasActive) return;
             const next = this.sorted[0];

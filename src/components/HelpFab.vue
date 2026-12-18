@@ -1,16 +1,17 @@
 <script setup>
 import { ref } from "vue";
 import TitledDialog from "./common/TitledDialog.vue";
+import { localStore, safeGet, safeSet } from "../safeStorage";
 
-const dontShowAgain = window.localStorage.getItem("dontShowAgainv2") === "1";
-window.localStorage.setItem("dontShowAgainv2", dontShowAgain ? "1" : "0");
+const dontShowAgain = safeGet(localStore, "dontShowAgainv2") === "1";
+safeSet(localStore, "dontShowAgainv2", dontShowAgain ? "1" : "0");
 
 const open = ref(!dontShowAgain);
 const dontShow = ref(dontShowAgain);
 
 function toggleDontShow(value) {
     dontShow.value = value;
-    window.localStorage.setItem("dontShowAgainv2", value ? "1" : "0");
+    safeSet(localStore, "dontShowAgainv2", value ? "1" : "0");
 }
 
 const legend = [
