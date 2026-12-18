@@ -1,9 +1,10 @@
 <script setup>
-import { computed, markRaw, onMounted, onUnmounted, ref } from 'vue';
+import { computed, markRaw, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useTheme } from 'vuetify';
 import { useDatabaseStore } from './stores/database';
 import { createParentAccessor } from './graph/createParentAccessor';
-import { loadHash, useExperimentalFeature } from './graph/util';
+import { clearShareHash, loadSharedGraphFromHash, useExperimentalFeature } from './graph/util';
+import { useSchematicsStore } from './stores/schematics';
 import MachineList from './components/MachineList.vue';
 import ResourceNodeList from './components/ResourceNodeList.vue';
 import GraphCanvas from './components/GraphCanvas.vue';
@@ -14,10 +15,12 @@ import InfoList from './components/InfoList.vue';
 import HelpFab from './components/HelpFab.vue';
 import ShareButton from './components/ShareButton.vue';
 import SearchDialog from './components/SearchDialog.vue';
+import SchematicMenu from './components/SchematicMenu.vue';
 
 const showOptimize = useExperimentalFeature('opt');
 
 const db = useDatabaseStore();
+const schematics = useSchematicsStore();
 const error = ref(null);
 const graphCanvas = ref(null);
 const clearDialogOpen = ref(false);
@@ -28,14 +31,22 @@ const parentAccessor = createParentAccessor(() => db.tables);
 onMounted(async () => {
     try {
         db.load();
-        const data = await loadHash();
+        // A share link in the URL takes priority over the autosave; it is
+        // imported as a new saved schematic and removed from the URL.
+        const shared = loadSharedGraphFromHash();
+        const data = schematics.resolveStartupGraph(shared);
+        if (shared) clearShareHash();
         // markRaw: the graph data is mutated by d3-force on every tick; letting
         // Vue deep-proxy it makes every x/y/vx/vy write go through reactivity.
-        parentAccessor.setState({ coreGraphData: markRaw(data) });
+        parentAccessor.setState({ coreGraphData: data ? markRaw(data) : data });
     } catch (e) {
         error.value = e.message;
         console.error(e);
     }
+});
+
+watch(graphCanvas, (canvas) => {
+    if (canvas) schematics.attach(canvas.engine);
 });
 
 const ready = computed(() => db.isLoaded && parentAccessor.state.coreGraphData !== null);
@@ -91,6 +102,7 @@ onUnmounted(() => window.removeEventListener('keydown', handleGlobalKeydown));
         >
             <v-app-bar-title>Satisgraphtory</v-app-bar-title>
             <template v-if="ready && graphCanvas">
+                <SchematicMenu />
                 <v-btn
                     variant="text"
                     @click="searchOpen = true"
