@@ -24,11 +24,14 @@ import {
     pathMouseClick,
     recalculateStorageContainers,
 } from "./edgeActions";
-import { strongly_connected_components_standalone } from "./algorithms";
-import TinyQueue from "./TinyQueue";
+import {
+    buildCondensation,
+    connectedNodes,
+    forEachInTopoOrder,
+    resetDerivedItemFields,
+} from "./algorithms";
 import {
     isContainer,
-    isLogisticOrContainer,
     isMerger,
     isSplitter,
 } from "./nodeKinds";
@@ -45,108 +48,13 @@ const singleLink = (links, sourceId, targetId) => {
 };
 
 export const analyzeGraph = function (optimize = false) {
-    const nodeUnion = new Set(Object.keys(this.nodeIn));
-    Object.keys(this.nodeOut).forEach((node) => nodeUnion.add(node));
-    const nodeUnionArray = Array.from(nodeUnion);
+    const nodes = connectedNodes(this.graphData.nodes, this.nodeIn, this.nodeOut);
+    nodes.forEach(resetDerivedItemFields);
 
-    const nodeLookup = {};
-
-    nodeUnionArray.forEach((value, index) => {
-        nodeUnionArray[index] = this.graphData.nodes.filter(
-            (elem) => elem.id.toString() === value,
-        )[0];
-        nodeLookup[nodeUnionArray[index].id] = nodeUnionArray[index];
-        nodeUnionArray[index].childProvides = [];
-        nodeUnionArray[index].hasSources = new Set();
-        if (!nodeUnionArray[index].infiniteSource) {
-            nodeUnionArray[index].containedItems = [];
-        }
-
-        if (isLogisticOrContainer(nodeUnionArray[index])) {
-            nodeUnionArray[index].allowedIn = [];
-            if (!nodeUnionArray[index].infiniteSource) {
-                nodeUnionArray[index].allowedOut = [];
-            }
-        }
-    });
-
-    const nodeOutWithSets = {};
-    Object.keys(this.nodeOut).forEach((key) => {
-        const value = this.nodeOut[key];
-        nodeOutWithSets[key] = new Set(value.map((elem) => elem.id.toString()));
-    });
-
-    const componentsList =
-        strongly_connected_components_standalone(nodeOutWithSets);
-    const superNodeGraphLookup = {};
-    this.singleToGroupNodeLookup = {};
-    const superNodeGraphLookupInflated = {};
-    const lookupArray = {};
-    componentsList.forEach((list, index) => {
-        superNodeGraphLookup[index] = list;
-        (list || []).forEach((item) => {
-            this.singleToGroupNodeLookup[item] = index;
-        });
-
-        superNodeGraphLookupInflated[index] = list.map((id) => nodeLookup[id]);
-        list.forEach((item) => {
-            lookupArray[item] = index;
-        });
-    });
-    const derivedGraphOutgoing = {};
-
-    // Derive a graph from this new info
-    Object.keys(this.nodeOut).forEach((node) => {
-        const ids = this.nodeOut[node].map((item) => item.id);
-        const thisNode = lookupArray[node];
-        derivedGraphOutgoing[thisNode] =
-            derivedGraphOutgoing[thisNode] || new Set();
-        const derivedGraphAccessor = derivedGraphOutgoing[thisNode];
-        ids.forEach((id) => {
-            const thisId = lookupArray[id];
-            if (thisId === thisNode) return;
-            derivedGraphAccessor.add(thisId);
-        });
-    });
-    const derivedGraphIncoming = {};
-    const immutableDerivedGraphIncoming = {};
-
-    // Derive a graph from this new info
-    Object.keys(this.nodeOut).forEach((node) => {
-        const ids = this.nodeOut[node].map((item) => item.id);
-        const thisNode = lookupArray[node];
-        derivedGraphIncoming[thisNode] =
-            derivedGraphIncoming[thisNode] || new Set();
-        immutableDerivedGraphIncoming[thisNode] =
-            immutableDerivedGraphIncoming[thisNode] || new Set();
-        ids.forEach((id) => {
-            const thisId = lookupArray[id];
-            if (thisId === thisNode) return;
-
-            if (!derivedGraphIncoming[thisId]) {
-                derivedGraphIncoming[thisId] = new Set();
-                immutableDerivedGraphIncoming[thisId] = new Set();
-            }
-
-            const derivedGraphAccessor = derivedGraphIncoming[thisId];
-            derivedGraphAccessor.add(thisNode);
-            immutableDerivedGraphIncoming[thisId].add(thisNode);
-        });
-    });
-    const myTinyQueue = new TinyQueue(
-        Array.from(
-            new Set([
-                ...Object.keys(derivedGraphOutgoing),
-                ...Object.keys(derivedGraphIncoming),
-            ]),
-        ),
-        (a, b) => {
-            return (
-                (derivedGraphIncoming[a] || []).size -
-                (derivedGraphIncoming[b] || []).size
-            );
-        },
-    );
+    const condensation = buildCondensation(this.nodeOut, nodes);
+    this.singleToGroupNodeLookup = condensation.groupOf;
+    const superNodeGraphLookupInflated = condensation.groups;
+    const derivedGraphOutgoing = condensation.outgoing;
 
     const providedThroughput = {};
 
@@ -172,9 +80,7 @@ export const analyzeGraph = function (optimize = false) {
         link.itemIconLookup = itemLookup;
     });
 
-    while (myTinyQueue.size()) {
-        const node = myTinyQueue.pop();
-
+    forEachInTopoOrder(condensation, (node) => {
         const thisNodeInflated = superNodeGraphLookupInflated[node];
         const outgoing = Array.from(derivedGraphOutgoing[node] || new Set());
         const outgoingInflated = outgoing.map(
@@ -1046,14 +952,7 @@ export const analyzeGraph = function (optimize = false) {
             node,
             outgoing,
         );
-
-        Object.keys(derivedGraphIncoming).forEach((key) => {
-            const accessor = derivedGraphIncoming[key];
-            accessor.delete(parseInt(node, 10));
-        });
-
-        myTinyQueue.reheapify();
-    }
+    });
 
     editEfficiencyArc("efficiency", 59, 322);
 };
