@@ -304,19 +304,41 @@ export const useSchematicsStore = defineStore('schematics', {
             }
         },
 
-        loadActiveFromStorage(successMessage) {
+        // Load schematic `id` from storage into the engine and make it the
+        // open one. Returns null on success, otherwise why it failed:
+        // 'missing' (no saved data), 'corrupt' (data can't be decoded) or
+        // 'unreadable' (decoded but the graph can't be rebuilt). The current
+        // graph is kept when the data is missing or corrupt.
+        openSchematic(id) {
+            let data;
             try {
-                const data = loadStoredGraph(this.activeId);
-                if (!data) return false;
-                engine.replaceGraphData(data);
-                lastSnapshot = engine.serializeSnapshot();
-                if (successMessage) this.notify(successMessage);
-                return true;
+                data = loadStoredGraph(id);
             } catch (err) {
                 console.error('Failed to load schematic', err);
+                return 'corrupt';
+            }
+            if (!data) return 'missing';
+            try {
+                engine.replaceGraphData(data);
+            } catch (err) {
+                console.error('Failed to load schematic', err);
+                return 'unreadable';
+            }
+            this.conflict = false;
+            if (id !== this.activeId) this.setActive(id);
+            lastSnapshot = engine.serializeSnapshot();
+            return null;
+        },
+
+        loadActiveFromStorage(successMessage) {
+            const error = this.openSchematic(this.activeId);
+            if (error === 'missing') return false;
+            if (error) {
                 this.notify('Could not load the schematic: saved data is corrupt.', 'error');
                 return false;
             }
+            if (successMessage) this.notify(successMessage);
+            return true;
         },
 
         resolveConflict(choice) {
@@ -350,27 +372,13 @@ export const useSchematicsStore = defineStore('schematics', {
 
         switchTo(id) {
             if (id === this.activeId) return;
-            let data;
-            try {
-                data = loadStoredGraph(id);
-            } catch (err) {
-                console.error('Failed to load schematic', err);
-            }
-            if (!data) {
-                this.notify('Could not open this schematic: saved data is missing or corrupt.', 'error');
-                return;
-            }
             this.saveNow();
-            try {
-                engine.replaceGraphData(data);
-            } catch (err) {
-                console.error('Failed to load schematic', err);
+            const error = this.openSchematic(id);
+            if (error === 'unreadable') {
                 this.notify('Could not open this schematic: saved data is unreadable.', 'error');
-                return;
+            } else if (error) {
+                this.notify('Could not open this schematic: saved data is missing or corrupt.', 'error');
             }
-            this.conflict = false;
-            this.setActive(id);
-            lastSnapshot = engine.serializeSnapshot();
         },
 
         rename(id, name) {
@@ -390,26 +398,7 @@ export const useSchematicsStore = defineStore('schematics', {
 
             if (!wasActive) return;
             const next = this.sorted[0];
-            if (next) {
-                const data = (() => {
-                    try {
-                        return loadStoredGraph(next.id);
-                    } catch (_e) {
-                        return null;
-                    }
-                })();
-                if (data) {
-                    try {
-                        engine.replaceGraphData(data);
-                        this.conflict = false;
-                        this.setActive(next.id);
-                        lastSnapshot = engine.serializeSnapshot();
-                        return;
-                    } catch (err) {
-                        console.error('Failed to load schematic', err);
-                    }
-                }
-            }
+            if (next && !this.openSchematic(next.id)) return;
             this.createSchematic('Untitled');
         },
     },
