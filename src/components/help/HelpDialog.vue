@@ -2,23 +2,78 @@
 import TitledDialog from "../common/TitledDialog.vue";
 import { useHelp } from "../../composables/useHelp";
 
-// The full help text. Never opened automatically.
-const { helpOpen, openShortcuts } = useHelp();
+// The full help: basics, legend, about and known issues, one tab each.
+// Never opened automatically (the first visit gets the quick start).
+const { helpOpen, helpTab, quickStartOpen, openShortcuts } = useHelp();
+
+const tabs = [
+    { value: "basics", title: "Basics" },
+    { value: "legend", title: "Legend" },
+    { value: "about", title: "About" },
+    { value: "issues", title: "Issues" },
+];
+
+const basics = [
+    {
+        icon: "mdi-factory",
+        text: "Add machines from the left menu, or search them with Ctrl+K.",
+    },
+    {
+        icon: "mdi-ray-start-arrow",
+        text: "Hold Shift and drag from one machine to another to add a belt.",
+    },
+    {
+        icon: "mdi-tune-variant",
+        text: "Select a machine to set its tier, overclock or output per minute. The mouse wheel on a machine changes its overclock.",
+    },
+    {
+        icon: "mdi-folder-outline",
+        text: "Schematics are saved automatically in this browser; switch or create them from the folder menu.",
+    },
+    {
+        icon: "mdi-share-variant",
+        text: "Share creates a link that opens a copy of the current schematic.",
+    },
+];
 
 const legend = [
     {
         color: "gold",
-        text: "a node/belt isn't receiving enough input to run at its target rate",
+        text: "A machine or belt isn't receiving enough input to run at its target rate.",
     },
     {
         color: "LightCoral",
-        text: "a node/belt is being asked to carry more than it can handle",
+        text: "A machine or belt is asked to carry more than it can handle.",
     },
     {
         color: "LightBlue",
-        text: "a belt's throughput number is an approximation (only happens in factories with a loop)",
+        text: "A belt's throughput is an approximation (only in factories with a loop).",
     },
 ];
+
+const credits = [
+    { name: "Alex", sub: "Original creator", username: "tehalexf" },
+    {
+        name: "Adam",
+        sub: "Original creator · @thinkaliker",
+        username: "thinkaliker",
+    },
+    { name: "rois2coeurs", sub: "Vue rewrite/update", username: "rois2coeurs" },
+].map((person) => ({
+    ...person,
+    href: `https://github.com/${person.username}`,
+    avatar: `https://github.com/${person.username}.png?size=80`,
+}));
+
+const knownIssues = [
+    "Resource nodes do not have purities displayed on the graph.",
+    "No option yet to hide belt and factory numbers.",
+];
+
+function showQuickStart() {
+    helpOpen.value = false;
+    quickStartOpen.value = true;
+}
 </script>
 
 <template>
@@ -28,118 +83,158 @@ const legend = [
         icon="mdi-help-circle-outline"
         color="secondary"
         max-width="560"
+        scrollable
     >
-        <v-card-text>
-            <p class="text-body-1">
-                This is a factory planner/optimizer/analyzer tool for
-                factories old and new, meant to accompany the game
-                Satisfactory by Coffee Stain Studios.
-            </p>
-
-            <v-alert
-                type="success"
-                variant="tonal"
-                density="compact"
-                class="mt-3"
+        <v-tabs
+            v-model="helpTab"
+            class="help-tabs"
+            color="secondary"
+            density="compact"
+            grow
+        >
+            <v-tab
+                v-for="tab in tabs"
+                :key="tab.value"
+                :value="tab.value"
             >
-                This tool will always be free.
-            </v-alert>
+                {{ tab.title }}
+            </v-tab>
+        </v-tabs>
+        <v-divider />
 
-            <div class="text-overline mt-5 mb-1">
-                Graph Basics
-            </div>
-            <ul class="basics-list">
-                <li>
-                    Use the <span class="key">left menu</span> to add
-                    machines to the diagram
-                </li>
-                <li>
-                    <span class="key">CLICK</span> on a node/path to select
-                    it
-                </li>
-                <li>
-                    <span class="key">BACKSPACE</span> on selected
-                    nodes/path to delete them
-                </li>
-                <li>
-                    Hold <span class="key">SHIFT</span> and drag from node
-                    to node to create belts
-                </li>
-                <li>
-                    <span class="key">MOUSE SCROLL</span> on a node to
-                    control its overclock
-                </li>
-                <li>
-                    <span class="key">CTRL</span>/<span class="key">SHIFT</span>
-                    + <span class="key">CLICK</span> to add/remove a node from
-                    the selection
-                </li>
-                <li>
-                    Hold <span class="key">SHIFT</span> and drag on empty space
-                    to box-select nodes (add <span class="key">CTRL</span> to
-                    extend the selection); drag a selected node to move them all
-                </li>
-                <li>
-                    <span class="key">CTRL+C</span> / <span class="key">CTRL+V</span>
-                    to copy/paste nodes, <span class="key">CTRL+X</span> to cut,
-                    <span class="key">CTRL+A</span> to select all
-                </li>
-                <li>
-                    <span class="key">CTRL+Z</span> to undo,
-                    <span class="key">CTRL+Y</span> /
-                    <span class="key">CTRL+SHIFT+Z</span> to redo
-                </li>
-                <li>
-                    <span class="key">MOUSE SCROLL</span> on empty space or
-                    <span class="key">CTRL+SCROLL</span> anywhere to zoom
-                </li>
-            </ul>
+        <v-card-text class="help-body">
+            <v-window v-model="helpTab">
+                <v-window-item value="basics">
+                    <p class="text-body-1">
+                        SatisGraphtory plans and balances factories for
+                        Satisfactory by Coffee Stain Studios.
+                    </p>
+                    <v-alert
+                        type="success"
+                        variant="tonal"
+                        density="compact"
+                        class="mt-3"
+                    >
+                        This tool will always be free.
+                    </v-alert>
+                    <v-list
+                        density="compact"
+                        class="pa-0 mt-3 wrap-list"
+                    >
+                        <v-list-item
+                            v-for="entry in basics"
+                            :key="entry.text"
+                        >
+                            <template #prepend>
+                                <v-icon color="secondary">
+                                    {{ entry.icon }}
+                                </v-icon>
+                            </template>
+                            {{ entry.text }}
+                        </v-list-item>
+                    </v-list>
+                </v-window-item>
 
-            <div class="text-overline mt-4 mb-1">
-                Sharing
-            </div>
-            <v-list
-                density="compact"
-                class="pa-0 wrap-list"
-            >
-                <v-list-item>
-                    <template #prepend>
-                        <v-icon color="secondary">
-                            mdi-share-variant
-                        </v-icon>
-                    </template>
-                    Generate a share code with the Share button in the top
-                    right.
-                </v-list-item>
-            </v-list>
+                <v-window-item value="legend">
+                    <p class="text-body-2 text-medium-emphasis mb-2">
+                        Rings around machines and belt colours show problems:
+                    </p>
+                    <v-list
+                        density="compact"
+                        class="pa-0 wrap-list"
+                    >
+                        <v-list-item
+                            v-for="entry in legend"
+                            :key="entry.text"
+                        >
+                            <template #prepend>
+                                <v-icon :style="{ color: entry.color }">
+                                    mdi-circle
+                                </v-icon>
+                            </template>
+                            {{ entry.text }}
+                        </v-list-item>
+                    </v-list>
+                </v-window-item>
 
-            <div class="text-overline mt-4 mb-1">
-                Legend
-            </div>
-            <v-list
-                density="compact"
-                class="pa-0 wrap-list"
-            >
-                <v-list-item
-                    v-for="entry in legend"
-                    :key="entry.text"
-                >
-                    <template #prepend>
-                        <v-icon :style="{ color: entry.color }">
-                            mdi-circle
-                        </v-icon>
-                    </template>
-                    {{ entry.text }}
-                </v-list-item>
-            </v-list>
+                <v-window-item value="about">
+                    <v-list
+                        lines="two"
+                        density="compact"
+                        class="pa-0"
+                    >
+                        <v-list-item
+                            v-for="person in credits"
+                            :key="person.name"
+                            :href="person.href"
+                            target="_blank"
+                            rel="noopener"
+                            :title="person.name"
+                            :subtitle="person.sub"
+                        >
+                            <template #prepend>
+                                <v-avatar
+                                    color="primary"
+                                    variant="tonal"
+                                >
+                                    <v-img
+                                        :src="person.avatar"
+                                        :alt="person.name"
+                                    >
+                                        <template #error>
+                                            <v-icon>mdi-account</v-icon>
+                                        </template>
+                                    </v-img>
+                                </v-avatar>
+                            </template>
+                            <template #append>
+                                <v-icon
+                                    size="small"
+                                    color="medium-emphasis"
+                                >
+                                    mdi-open-in-new
+                                </v-icon>
+                            </template>
+                        </v-list-item>
+                    </v-list>
+                    <div class="text-body-2 text-medium-emphasis mt-3">
+                        <p class="mb-2">
+                            Not officially affiliated with Satisfactory, Coffee
+                            Stain Studios AB, or THQ Nordic AB.
+                        </p>
+                        <p class="mb-2">
+                            Item/building/recipe icons sourced from the community
+                            project
+                            <em>greeny/SatisfactoryTools</em>.
+                        </p>
+                        <p class="mb-0">
+                            This build is an unofficial rewrite/update, in Vue, of
+                            the original SatisGraphtory, with game data regenerated
+                            from the game's own files rather than the original 2019
+                            dataset.
+                        </p>
+                    </div>
+                </v-window-item>
 
-            <p class="text-body-2 text-medium-emphasis mt-4 mb-0">
-                Revisit these instructions anytime via the
-                <v-icon size="small">
-                    mdi-help
-                </v-icon> button in the bottom
-                right.
-            </p>
+                <v-window-item value="issues">
+                    <v-list
+                        density="comfortable"
+                        class="pa-0 wrap-list"
+                    >
+                        <v-list-item
+                            v-for="issue in knownIssues"
+                            :key="issue"
+                        >
+                            <template #prepend>
+                                <v-icon color="warning">
+                                    mdi-alert-outline
+                                </v-icon>
+                            </template>
+                            {{ issue }}
+                        </v-list-item>
+                    </v-list>
+                </v-window-item>
+            </v-window>
         </v-card-text>
 
         <v-divider />
@@ -150,37 +245,26 @@ const legend = [
                 prepend-icon="mdi-keyboard-outline"
                 @click="openShortcuts"
             >
-                Keyboard shortcuts
+                Shortcuts
             </v-btn>
-            <v-spacer />
             <v-btn
-                color="secondary"
                 variant="text"
-                @click="helpOpen = false"
+                prepend-icon="mdi-school-outline"
+                @click="showQuickStart"
             >
-                Close
+                Quick start
             </v-btn>
         </v-card-actions>
     </TitledDialog>
 </template>
 
 <style scoped>
-.basics-list {
-    margin: 0;
-    padding-left: 1.2em;
+/* four tabs must fit a phone */
+.help-tabs :deep(.v-tab.v-tab.v-btn) {
+    min-width: 0;
+    padding-inline: 8px;
 }
-.basics-list li {
-    margin-bottom: 6px;
-}
-
-/* base .key style lives in app.css */
-.key {
-    padding: 1px 7px;
-    margin: 0 1px;
-    border-bottom-width: 2px;
-    font-size: 0.82em;
-    font-weight: 600;
-    letter-spacing: 0.02em;
-    line-height: 1.6;
+.help-body {
+    min-height: 260px;
 }
 </style>
