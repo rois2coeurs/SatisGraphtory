@@ -188,6 +188,60 @@ export function createGraphEngine({ tables, initialGraph }) {
         engine.updateGraphHelper();
     };
 
+    // Size of the canvas in screen pixels.
+    const viewSize = () => {
+        const el = engine.svgElement;
+        return el ? { width: el.clientWidth, height: el.clientHeight } : { width: 0, height: 0 };
+    };
+
+    // Move the camera to `transform` (a d3.zoomIdentity-based transform),
+    // animated over `duration` ms (0: at once).
+    const setCamera = (transform, duration) => {
+        if (!engine.inputSvg || !engine.zoom_handler) return;
+        const target = duration
+            ? engine.inputSvg.transition().duration(duration)
+            : engine.inputSvg.interrupt();
+        target.call(engine.zoom_handler.transform, transform);
+    };
+
+    // Zoom and pan so every node is in view, `padding` screen px from the
+    // edges. The zoom stays within constants.zoomExtent and never exceeds
+    // constants.maxFitZoom (a lone node isn't blown up). An empty graph
+    // gets the default camera.
+    engine.fitToGraph = (padding = constants.fitPadding, { duration = 0 } = {}) => {
+        const { width, height } = viewSize();
+        const nodes = engine.graphData ? engine.graphData.nodes : [];
+        if (!width || !height) return;
+        if (!nodes.length) {
+            setCamera(d3.zoomIdentity, duration);
+            return;
+        }
+        let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+        nodes.forEach((node) => {
+            const x = node.fx ?? node.x ?? 0;
+            const y = node.fy ?? node.y ?? 0;
+            x0 = Math.min(x0, x);
+            y0 = Math.min(y0, y);
+            x1 = Math.max(x1, x);
+            y1 = Math.max(y1, y);
+        });
+        const margin = constants.nodeExtent;
+        x0 -= margin;
+        y0 -= margin;
+        x1 += margin;
+        y1 += margin;
+        const [minZoom, maxZoom] = constants.zoomExtent;
+        const fit = Math.min(
+            (width - 2 * padding) / (x1 - x0),
+            (height - 2 * padding) / (y1 - y0),
+        );
+        const k = Math.max(minZoom, Math.min(maxZoom, constants.maxFitZoom, fit));
+        const transform = d3.zoomIdentity
+            .translate(width / 2 - (k * (x0 + x1)) / 2, height / 2 - (k * (y0 + y1)) / 2)
+            .scale(k);
+        setCamera(transform, duration);
+    };
+
     engine.jiggle = () => {
         engine.graphData.nodes.forEach((node) => {
             node.x = 0;
@@ -376,6 +430,7 @@ export function createGraphEngine({ tables, initialGraph }) {
         deselectAll(engine);
         const svg = engine.clearGraphDataRaw();
         engine.createGraph(svg);
+        engine.fitToGraph();
     };
 
     // Loads a document; returns the list of nodes/links skipped because the
@@ -402,6 +457,7 @@ export function createGraphEngine({ tables, initialGraph }) {
         deselectAll(engine);
         const problems = engine.loadGraphData(data);
         engine.analyze();
+        engine.fitToGraph();
         // Undo must not cross schematics: history belongs to the old graph.
         engine.resetHistory();
         return problems;
@@ -499,6 +555,7 @@ export function createGraphEngine({ tables, initialGraph }) {
             engine.createGraph(engine.clearGraphDataRaw());
         }
         engine.analyze();
+        engine.fitToGraph();
         engine.resetHistory();
     };
 

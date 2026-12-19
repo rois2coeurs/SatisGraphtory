@@ -45,6 +45,11 @@ const constants = {
     // d3 zoom scale limits [min, max]
     zoomExtent: [0.1, 6],
     resetCameraDurationMs: 750,
+    // fit-to-graph: margin around the view in screen px, the zoom it never
+    // exceeds, and how far a node (icon + labels) reaches from its centre
+    fitPadding: 40,
+    maxFitZoom: 1.5,
+    nodeExtent: 130,
     // force simulation alpha used while dragging / when reheating
     simulationAlpha: 0.3,
     // offset of a duplicated node from its original (context-menu Duplicate)
