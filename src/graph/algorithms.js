@@ -87,6 +87,17 @@ export const connectedNodes = (nodes, nodeIn, nodeOut) => {
     return Array.from(ids).map((id) => byId.get(id));
 };
 
+// node id -> its outgoing links, in graphData order.
+export const linksBySource = (links) => {
+    const bySource = new Map();
+    links.forEach((link) => {
+        const id = link.source.id;
+        if (!bySource.has(id)) bySource.set(id, []);
+        bySource.get(id).push(link);
+    });
+    return bySource;
+};
+
 // Item fields derived from the links, recomputed by every pass. Infinite
 // sources (storage sources) keep the items their configuration gives them.
 export const resetDerivedItemFields = (node) => {

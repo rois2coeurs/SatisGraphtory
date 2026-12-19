@@ -12,14 +12,6 @@ import { assignMissingIds, nextFreeId } from '../src/graph/nodeActions.js';
 import { analyzeGraph } from '../src/graph/graphActions.js';
 import { recalculateStorageContainers } from '../src/graph/edgeActions.js';
 
-// analyzeGraph used to repaint the efficiency arcs itself; give d3 an empty
-// document so that DOM call (if any) is a no-op.
-globalThis.document = globalThis.document || {
-    querySelectorAll: () => [],
-    querySelector: () => null,
-    documentElement: {},
-};
-
 let tables;
 
 beforeAll(() => {

@@ -5,6 +5,7 @@ import {
     buildCondensation,
     connectedNodes,
     forEachInTopoOrder,
+    linksBySource,
     resetDerivedItemFields,
 } from "./algorithms";
 import { spliceUtil } from "./util";
@@ -23,6 +24,7 @@ export const recalculateStorageContainers = function () {
     const derivedGraphOutgoing = condensation.outgoing;
 
     const globalProvideMap = {};
+    const outgoingLinks = linksBySource(this.graphData.links);
 
     const visitGroup = (node) => {
         const thisNodeInflated = superNodeGraphLookupInflated[node];
@@ -96,12 +98,8 @@ export const recalculateStorageContainers = function () {
                     if (!isLogisticOrContainer(node)) {
                         const mainItemId = node.data.recipe.item.id;
                         const seenItemIds = new Set();
-                        this.graphData.links
-                            .filter(
-                                (l) =>
-                                    l.source.id === node.id &&
-                                    targetNodeIds.has(l.target.id),
-                            )
+                        (outgoingLinks.get(node.id) || [])
+                            .filter((l) => targetNodeIds.has(l.target.id))
                             .forEach((l) => {
                                 const itemId = l.carriesItem || mainItemId;
                                 if (seenItemIds.has(itemId)) return;
