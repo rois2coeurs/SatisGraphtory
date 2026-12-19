@@ -26,19 +26,25 @@ export const syncSelectionClasses = (engine) => {
         .classed(constants.selectedNodeClass, (d) => engine.selection.has(d));
 };
 
-const hidePathHighlights = () => {
-    d3.selectAll("." + constants.lineStylingFullClass).attr("display", "none");
+const hidePathHighlights = (engine) => {
+    if (!engine.graphLinksGroup) return;
+    engine.graphLinksGroup
+        .selectAll("." + constants.lineStylingFullClass)
+        .attr("display", "none");
 };
 
 export const clearPathSelection = (engine) => {
-    hidePathHighlights();
+    hidePathHighlights(engine);
     engine.setState({ selectedPath: null });
 };
 
 export const clearNodeSelection = (engine) => {
-    d3.selectAll("." + constants.selectedNodeClass)
-        .classed(constants.selectedNodeClass, false)
-        .classed(constants.graphNodeGrabbedClass, false);
+    if (engine.graphNodesGroup) {
+        engine.graphNodesGroup
+            .selectAll("." + constants.selectedNodeClass)
+            .classed(constants.selectedNodeClass, false)
+            .classed(constants.graphNodeGrabbedClass, false);
+    }
     engine.selection.clear();
     engine.setState({ selectedNode: null, selectedCount: 0 });
 };

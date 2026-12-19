@@ -95,7 +95,7 @@ export const drag_end = (engine, d) => {
             engine.markChanged();
         }
     }
-    d3.select("." + constants.graphNodeGrabbedClass).classed(
+    engine.graphNodesGroup.select("." + constants.graphNodeGrabbedClass).classed(
         constants.graphNodeGrabbedClass,
         false,
     );

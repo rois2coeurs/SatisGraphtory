@@ -109,6 +109,15 @@ export const duplicate_node = (engine, original) => {
     return clone;
 };
 
+// The tier `step` places (+1 up, -1 down) from the current one of a node
+// or link, or null when there is none.
+export const adjacentTier = (node, step) => {
+    if (!node.upgradeTypes) return null;
+    const index = node.upgradeTypes.indexOf(node.instance) + step;
+    if (index < 0 || index >= node.upgradeTypes.length) return null;
+    return node.upgradeTypes[index];
+};
+
 export const can_upgrade_tier = (node) =>
     !!node.upgradeTypes &&
     node.upgradeTypes.indexOf(node.instance) + 1 < node.upgradeTypes.length;
@@ -191,12 +200,11 @@ const overClockCalculation = (d, percentage_metric, offset, endOffsetRaw) => {
     return arc({ startAngle: start, endAngle: end });
 };
 
-export const addEfficiencyArc = (
-    parent,
-    percentage_metric,
-    offset,
-    endOffset,
-) => {
+// Efficiency arc around machine nodes: d.efficiency (0..1) drawn from
+// `offset` degrees over `endOffset` degrees.
+const EFFICIENCY_ARC = { metric: "efficiency", offset: 59, endOffset: 322 };
+
+export const addEfficiencyArc = (engine, parent) => {
     parent
         .append("path")
         .filter(function (d) {
@@ -206,7 +214,7 @@ export const addEfficiencyArc = (
         .attr("fill", "none")
         .attr("stroke-width", 8);
 
-    editEfficiencyArc(percentage_metric, offset, endOffset);
+    repaintEfficiencyArcs(engine);
 };
 
 // Red (0%) -> yellow (50%) -> green (100%) hex colour of a percentage.
@@ -225,8 +233,11 @@ const perc2color = (perc) => {
     return "#" + ("000000" + h.toString(16)).slice(-6);
 };
 
-export const editEfficiencyArc = (percentage_metric, offset, endOffset) => {
-    d3.selectAll("." + constants.overclockedArcClass)
+// Redraws the efficiency arcs of every node from the last analysis.
+export const repaintEfficiencyArcs = (engine) => {
+    const { metric: percentage_metric, offset, endOffset } = EFFICIENCY_ARC;
+    engine.graphNodesGroup
+        .selectAll("." + constants.overclockedArcClass)
         .attr("d", function (d) {
             return overClockCalculation(
                 d,
@@ -264,9 +275,24 @@ export const addNodeImage = (parent) => {
         .attr("width", 100);
 };
 
-export const updateAllOverclockCalculations = () => {
-    updateOverclock(d3.selectAll("." + constants.overclockedTextClass));
+// Refreshes the overclock label of every node.
+export const updateAllOverclockCalculations = (engine) => {
+    updateOverclock(
+        engine.graphNodesGroup.selectAll("." + constants.overclockedTextClass),
+    );
 };
+
+// The tier label group of a node, or the label group of a link.
+export const tierLabelElement = (engine, nodeOrLink) =>
+    nodeOrLink.source
+        ? engine.graphLinksGroup.select(
+            "#path-parent" + nodeOrLink.source.id + "-" + nodeOrLink.target.id,
+        )
+        : engine.graphNodesGroup.select("#node-level-accessor-" + nodeOrLink.id);
+
+// The overclock label of a node.
+export const overclockLabelElement = (engine, node) =>
+    engine.graphNodesGroup.select("#node-overclock-accessor-" + node.id);
 
 // Mouse wheel on node `d` (its <g> element `element`): +-1 overclock,
 // wrapping within constants.minOverclock..maxOverclock.

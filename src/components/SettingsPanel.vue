@@ -1,6 +1,5 @@
 <script setup>
 import { computed } from 'vue';
-import * as d3 from 'd3';
 import { useExperimentalFeature } from '../graph/util';
 
 const nodePhysics = useExperimentalFeature('nodePhysics');
@@ -16,11 +15,7 @@ const snapToGrid = computed({
 
 const showAllBelts = computed({
     get: () => props.engine.state.showAllBelts !== false,
-    set: (value) => {
-        props.engine.setState({ showAllBelts: value });
-        d3.selectAll('.link-has-no-problems').classed('hiddenGraphElement', !value);
-        d3.selectAll('.link-has-problems').classed('hiddenGraphElement', false);
-    },
+    set: (value) => props.engine.setShowAllBelts(value),
 });
 </script>
 

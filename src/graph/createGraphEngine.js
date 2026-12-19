@@ -11,11 +11,16 @@ import {
 import { appendMarkerAttributes } from "./markerActions";
 import {
     add_node,
+    applyOverclock,
     assignMissingIds,
-    editEfficiencyArc,
     nextFreeId,
+    overclockLabelElement,
+    repaintEfficiencyArcs,
+    tierLabelElement,
     updateAllOverclockCalculations,
+    updateNodeTierExternal,
 } from "./nodeActions";
+import { setStorageConfig } from "./storage";
 import { buildShareCode } from "./codec";
 import constants from "./constants";
 import { fromDocument, takeSnapshot, toCompact } from "./snapshot";
@@ -40,7 +45,10 @@ export function createGraphEngine({ tables, initialGraph }) {
         // Reactive UI state read by the Vue components: snapToGrid,
         // showAllBelts, selectedNode / selectedPath / selectedCount
         // (selection.js), contextMenu, canUndo / canRedo (editorControls.js).
-        state: shallowReactive({ snapToGrid: true }),
+        // `revision` counts model changes made through the engine (every
+        // redraw and the set* methods below): read it in a computed to
+        // re-evaluate when a node changes (nodes themselves aren't reactive).
+        state: shallowReactive({ snapToGrid: true, revision: 0 }),
         // Game data tables (database store).
         tables,
 
@@ -326,7 +334,12 @@ export function createGraphEngine({ tables, initialGraph }) {
         engine.updateGraphHelper();
     };
 
+    const bumpRevision = () => {
+        engine.state.revision += 1;
+    };
+
     engine.updateGraphHelper = () => {
+        bumpRevision();
         updateGraph(engine);
         syncSelectionClasses(engine);
         engine.markChanged();
@@ -373,23 +386,53 @@ export function createGraphEngine({ tables, initialGraph }) {
     // Share code for the current graph (the part of a share link after '#').
     engine.buildShareCode = () => buildShareCode(toCompact(engine.graphData));
 
-    // analyzeGraph only computes; repaint the arcs from its results.
-    const repaintEfficiencyArcs = () =>
-        editEfficiencyArc("efficiency", 59, 322);
-
     engine.analyze = () => {
         rebuildAdjacency(engine);
         analyzeGraph(engine);
-        repaintEfficiencyArcs();
+        // analyzeGraph only computes; repaint the arcs from its results.
+        repaintEfficiencyArcs(engine);
         engine.updateGraphHelper();
     };
 
     engine.optimize = () => {
         rebuildAdjacency(engine);
         analyzeGraph(engine, true);
-        repaintEfficiencyArcs();
-        updateAllOverclockCalculations();
+        repaintEfficiencyArcs(engine);
+        updateAllOverclockCalculations(engine);
         engine.updateGraphHelper();
+    };
+
+    // --- model edits from the UI; each one redraws what it changed ---
+
+    // Switch a node or link to `instance` (one of its upgradeTypes).
+    engine.setNodeTier = (nodeOrLink, instance) => {
+        nodeOrLink.instance = instance;
+        updateNodeTierExternal(tierLabelElement(engine, nodeOrLink));
+        engine.updateGraphHelper();
+    };
+
+    // Set a machine's overclock (percent) and refresh its label.
+    engine.setOverclock = (node, overclock) => {
+        applyOverclock(node, overclock, overclockLabelElement(engine, node));
+        bumpRevision();
+        engine.markChanged();
+    };
+
+    // Show every link's throughput rows, or only those of links with a
+    // problem.
+    engine.setShowAllBelts = (value) => {
+        engine.setState({ showAllBelts: value });
+        engine.graphLinksGroup
+            .selectAll(".link-has-no-problems")
+            .classed("hiddenGraphElement", !value);
+        engine.graphLinksGroup
+            .selectAll(".link-has-problems")
+            .classed("hiddenGraphElement", false);
+    };
+
+    // Change a storage node's mode / item / rate (see storage.js).
+    engine.setStorageConfig = (node, patch) => {
+        setStorageConfig(engine, node, patch);
     };
 
     // Draws the initial graph into `svgElement`.

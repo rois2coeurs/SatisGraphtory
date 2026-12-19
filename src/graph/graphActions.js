@@ -188,7 +188,7 @@ export const updateGraph = (engine) => {
         .attr("cursor", "pointer")
         .attr("r", () => 50);
 
-    addEfficiencyArc(graphNodesEnter, "efficiency", 59, 322);
+    addEfficiencyArc(engine, graphNodesEnter);
     addNodeImage(graphNodesEnter);
     insertNodeOverclock(graphNodesEnter);
     insertNodeTier(graphNodesEnter);
