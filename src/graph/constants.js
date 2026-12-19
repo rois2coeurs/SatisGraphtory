@@ -1,3 +1,5 @@
+import missingItemsArrowIcon from "../assets/missing-item-arrow.svg";
+
 const constants = {
     lineObjectClass: "line-object",
     lineParentObjectClass: "lineParentObjectClass",
@@ -31,9 +33,16 @@ const constants = {
     beltColor: "#000000",
     nodeByproductIconClass: "nodeByproductIconClass",
 
-    // remote icons
-    missingItemsArrowIcon:
-        "https://raw.githubusercontent.com/rhocode/rhocode.github.io/master/img/satoolsfactory_icons/arrow.png",
+    // Shift-drag link feedback (temporary colours, restyled by U08): the
+    // drag line and the hovered target turn green when the drop would
+    // link, red when it would be refused.
+    linkValidColor: "#2e7d32",
+    linkInvalidColor: "#c62828",
+    linkDragColor: "#000000",
+
+    // arrow next to the missing-item icons (bundled, works offline)
+    missingItemsArrowIcon,
+    // remote icon
     fallbackMachineIcon:
         "https://raw.githubusercontent.com/rhocode/rhocode.github.io/master/img/satoolsfactory_icons/Smelter.png",
 

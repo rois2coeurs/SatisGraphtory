@@ -20,12 +20,16 @@ export const shortcutsBlocked = () => {
     return !!(el && el.closest && el.closest(".v-overlay, [role='dialog']"));
 };
 
-// Escape closes the node context menu if it is open, else clears the
-// selection; dialogs and fields keep Escape for themselves.
+// Escape closes the context menu or the missing-item menu if open, else
+// clears the selection; dialogs and fields keep Escape for themselves.
 const handleEscape = (engine) => {
     if (typingInField() || dialogOpen()) return;
     if (engine.state.contextMenu) {
         engine.closeContextMenu();
+        return;
+    }
+    if (engine.state.missingItemMenu) {
+        engine.closeMissingItemMenu();
         return;
     }
     // a menu/overlay with focus (it closes itself on Escape)

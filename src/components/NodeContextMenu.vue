@@ -13,6 +13,12 @@ const engine = useEngine();
 
 const contextMenu = computed(() => engine.state.contextMenu);
 const node = computed(() => contextMenu.value ? contextMenu.value.node : null);
+// a belt or pipe (right-click on a link), when the menu isn't for a node
+const link = computed(() => contextMenu.value ? contextMenu.value.link : null);
+// what the tier and delete items act on
+const subject = computed(() => node.value || link.value);
+const linkKind = computed(() =>
+    link.value && link.value.instance && link.value.instance.transport_type === 'pipe' ? 'Pipe' : 'Belt');
 const target = computed(() => contextMenu.value ? [contextMenu.value.x, contextMenu.value.y] : [0, 0]);
 
 const open = computed({
@@ -22,14 +28,14 @@ const open = computed({
     },
 });
 
-const canUpgrade = computed(() => !!node.value && can_upgrade_tier(node.value));
-const canDowngrade = computed(() => !!node.value && can_downgrade_tier(node.value));
+const canUpgrade = computed(() => !!subject.value && can_upgrade_tier(subject.value));
+const canDowngrade = computed(() => !!subject.value && can_downgrade_tier(subject.value));
 const isStorage = computed(() => isStorageNode(node.value));
 const isSource = computed(() => isStorageSource(node.value));
 
-// Run `action(node)` on the menu's node, then close the menu.
+// Run `action(subject)` on the menu's node or link, then close the menu.
 function act(action) {
-    action(node.value);
+    action(subject.value);
     engine.closeContextMenu();
 }
 
@@ -71,7 +77,7 @@ function toggleStorageMode() {
 }
 
 function remove() {
-    act(engine.deleteNode);
+    act(node.value ? engine.deleteNode : engine.deleteLink);
 }
 </script>
 
@@ -83,35 +89,40 @@ function remove() {
         location="bottom start"
     >
         <v-list
-            v-if="node"
+            v-if="subject"
             density="compact"
         >
-            <v-list-item @click="inspect">
-                <template #prepend>
-                    <v-icon>mdi-magnify</v-icon>
-                </template>
-                Inspect
-            </v-list-item>
-            <template v-if="isStorage">
-                <v-list-item @click="storageSettings">
+            <v-list-subheader v-if="link">
+                {{ link.instance ? link.instance.name : linkKind }}
+            </v-list-subheader>
+            <template v-if="node">
+                <v-list-item @click="inspect">
                     <template #prepend>
-                        <v-icon>mdi-cog</v-icon>
+                        <v-icon>mdi-magnify</v-icon>
                     </template>
-                    Storage Settings
+                    Inspect
                 </v-list-item>
-                <v-list-item @click="toggleStorageMode">
+                <template v-if="isStorage">
+                    <v-list-item @click="storageSettings">
+                        <template #prepend>
+                            <v-icon>mdi-cog</v-icon>
+                        </template>
+                        Storage Settings
+                    </v-list-item>
+                    <v-list-item @click="toggleStorageMode">
+                        <template #prepend>
+                            <v-icon>{{ isSource ? 'mdi-tray-arrow-down' : 'mdi-tray-arrow-up' }}</v-icon>
+                        </template>
+                        {{ isSource ? 'Use as Sink' : 'Use as Source' }}
+                    </v-list-item>
+                </template>
+                <v-list-item @click="duplicate">
                     <template #prepend>
-                        <v-icon>{{ isSource ? 'mdi-tray-arrow-down' : 'mdi-tray-arrow-up' }}</v-icon>
+                        <v-icon>mdi-content-copy</v-icon>
                     </template>
-                    {{ isSource ? 'Use as Sink' : 'Use as Source' }}
+                    Duplicate
                 </v-list-item>
             </template>
-            <v-list-item @click="duplicate">
-                <template #prepend>
-                    <v-icon>mdi-content-copy</v-icon>
-                </template>
-                Duplicate
-            </v-list-item>
             <v-list-item
                 :disabled="!canUpgrade"
                 @click="upgrade"
@@ -137,7 +148,7 @@ function remove() {
                         mdi-delete
                     </v-icon>
                 </template>
-                Delete
+                {{ link ? `Delete ${linkKind.toLowerCase()}` : 'Delete' }}
             </v-list-item>
         </v-list>
     </v-menu>

@@ -24,6 +24,7 @@ import {
     updateNodeTierExternal,
 } from "./nodeActions";
 import { setStorageConfig } from "./storage";
+import { addPath, linkCandidates, removePath } from "./edgeActions";
 import { setInfiniteSource, setInfiniteSourceConfig } from "./infiniteSource";
 import { buildShareCode } from "./codec";
 import constants from "./constants";
@@ -53,7 +54,8 @@ export function createGraphEngine({ tables, initialGraph }) {
     const engine = {
         // Reactive UI state read by the Vue components: snapToGrid,
         // showAllBelts, selectedNode / selectedPath / selectedCount
-        // (selection.js), contextMenu, canUndo / canRedo (editorControls.js).
+        // (selection.js), contextMenu, missingItemMenu (nodeActions.js),
+        // canUndo / canRedo (editorControls.js).
         // `revision` counts model changes (every markChanged(), so every
         // redraw, set* method and mouse edit) and analyses: read it in a
         // computed / watch to re-evaluate when a node or its rates change
@@ -91,6 +93,9 @@ export function createGraphEngine({ tables, initialGraph }) {
         graphNodesGroup: null,
         graphLinksGroup: null,
         dragLine: null,
+        // Label near the cursor saying why a Shift-drag drop would be
+        // refused (mouseEvents.js); outside the zoomed group.
+        dragLabel: null,
         zoom_handler: null,
         simulation: null,
 
@@ -105,6 +110,10 @@ export function createGraphEngine({ tables, initialGraph }) {
             // Node the link drag started from / node under the mouse.
             mouseDragSource: null,
             mouseOverNode: null,
+            // Node highlighted as the link drag's drop target, and the
+            // canLink result for it (mouseEvents.js).
+            linkTarget: null,
+            linkCheck: null,
             // The dragged node was pinned before the drag / has moved.
             wasFixed: false,
             wasMoved: false,
@@ -127,6 +136,19 @@ export function createGraphEngine({ tables, initialGraph }) {
     // Plain-click selection of one node (toggles off if it is the only one).
     engine.selectNode = (node) => selectNode(engine, node);
     engine.closeContextMenu = () => close_context_menu(engine);
+    engine.closeMissingItemMenu = () => engine.setState({ missingItemMenu: null });
+
+    // Nodes `node` could be linked to for item `itemId` (see linkCandidates).
+    engine.linkCandidates = (node, itemId, side) =>
+        linkCandidates(engine, node, itemId, side);
+
+    // Link `source` -> `target`; tells the user why when refused. Returns
+    // whether the link was added.
+    engine.connect = (source, target) => {
+        const result = addPath(engine, source, target);
+        if (!result.ok) engine.notify(result.reason, { color: "warning" });
+        return result.ok;
+    };
 
     // Events (engine.on(name, listener) returns an unsubscribe function):
     //  - "change"    (snapshot): the graph was edited. Debounced: anything
@@ -413,6 +435,16 @@ export function createGraphEngine({ tables, initialGraph }) {
                 .attr("id", "dragged-end-arrow")
                 .attr("refX", 7),
         );
+        [["valid", constants.linkValidColor], ["invalid", constants.linkInvalidColor]]
+            .forEach(([name, color]) => {
+                appendMarkerAttributes(
+                    defs
+                        .append("svg:marker")
+                        .attr("id", "dragged-end-arrow-" + name)
+                        .attr("fill", color)
+                        .attr("refX", 7),
+                );
+            });
 
         const filter = defs
             .append("filter")
@@ -455,7 +487,8 @@ export function createGraphEngine({ tables, initialGraph }) {
             .append("svg:path")
             .attr("class", "link dragline line-object hidden")
             .attr("d", "M0,0L0,0")
-            .attr("stroke", () => d3.color("#000000"))
+            .attr("stroke", constants.linkDragColor)
+            .style("pointer-events", "none")
             .style("marker-end", "url(#dragged-end-arrow)");
 
         const graphLinksGroup = graphObjects
@@ -465,6 +498,23 @@ export function createGraphEngine({ tables, initialGraph }) {
         const graphNodesGroup = graphObjects
             .append("g")
             .attr("class", "nodes-g-group");
+
+        // drawn last, in screen coordinates (not zoomed)
+        engine.dragLabel = inputSvg
+            .append("g")
+            .attr("class", "drag-label")
+            .attr("display", "none")
+            .style("pointer-events", "none");
+        engine.dragLabel
+            .append("rect")
+            .attr("rx", 4)
+            .attr("fill", constants.linkInvalidColor);
+        engine.dragLabel
+            .append("text")
+            .attr("fill", "white")
+            .attr("font-family", "Roboto, sans-serif")
+            .attr("font-size", 13)
+            .style("dominant-baseline", "central");
 
         const simulation = initSimulation(engine);
 
@@ -571,6 +621,14 @@ export function createGraphEngine({ tables, initialGraph }) {
     // Remove a node and its links.
     engine.deleteNode = (node) => {
         delete_node(engine, node);
+        engine.updateGraphHelper();
+    };
+
+    // Remove a link (belt or pipe).
+    engine.deleteLink = (link) => {
+        if (engine.graphData.links.indexOf(link) === -1) return;
+        if (engine.state.selectedPath === link) engine.setState({ selectedPath: null });
+        removePath(engine, link);
         engine.updateGraphHelper();
     };
 

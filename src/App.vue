@@ -8,6 +8,7 @@ import ResourceNodeList from './components/ResourceNodeList.vue';
 import GraphCanvas from './components/GraphCanvas.vue';
 import SelectorPanel from './components/SelectorPanel.vue';
 import NodeContextMenu from './components/NodeContextMenu.vue';
+import MissingItemMenu from './components/MissingItemMenu.vue';
 import SettingsPanel from './components/SettingsPanel.vue';
 import InfoList from './components/InfoList.vue';
 import HelpCenter from './components/help/HelpCenter.vue';
@@ -26,6 +27,13 @@ const error = ref(null);
 const graphCanvas = ref(null);
 const clearDialogOpen = ref(false);
 const searchOpen = ref(false);
+// Text the search dialog opens with (e.g. an item from the missing-item menu).
+const searchQuery = ref('');
+
+function openSearch(query = '') {
+    searchQuery.value = query;
+    searchOpen.value = true;
+}
 
 // Width of the left drawer (px); also exposed to CSS as --drawer-width.
 const DRAWER_WIDTH = 260;
@@ -104,7 +112,7 @@ const { night, toggleNight } = useNightMode();
 function handleGlobalKeydown(event) {
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
-        searchOpen.value = true;
+        openSearch();
     }
 }
 
@@ -126,7 +134,7 @@ onUnmounted(() => {
                 <SchematicMenu />
                 <v-btn
                     variant="text"
-                    @click="searchOpen = true"
+                    @click="openSearch()"
                 >
                     <v-icon start>
                         mdi-magnify
@@ -222,6 +230,10 @@ onUnmounted(() => {
                 <ZoomControls v-if="ready && engine" />
                 <HelpCenter v-if="ready" />
                 <NodeContextMenu v-if="ready && engine" />
+                <MissingItemMenu
+                    v-if="ready && engine"
+                    @search="openSearch"
+                />
             </div>
         </v-main>
 
@@ -236,6 +248,7 @@ onUnmounted(() => {
         <SearchDialog
             v-if="ready && engine"
             v-model="searchOpen"
+            :initial-query="searchQuery"
         />
     </v-app>
 </template>
