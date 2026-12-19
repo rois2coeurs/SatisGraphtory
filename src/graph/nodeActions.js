@@ -9,6 +9,7 @@ import { isLogisticOrContainer } from "./nodeKinds";
 import { rowById } from "./tableIndex";
 import { appendOutlinedText } from "./render/outlinedText";
 import { compareThroughput, renderThroughputRows } from "./render/throughput";
+import { findFreeSpot } from "./placement";
 
 const hasId = (node) => Number.isFinite(node.id);
 
@@ -44,11 +45,15 @@ export const add_node = (engine, d) => {
     const viewCenter = [(0.5 * width - tx) / k, (0.5 * height - ty) / k];
 
     if (!hasId(d)) d.id = engine.id++;
-    d.x = d.x || 0;
-    d.y = d.y || 0;
 
-    d.fx = viewCenter[0];
-    d.fy = viewCenter[1];
+    // nearest free spot to the middle of the view (never on another node)
+    const [x, y] = findFreeSpot(engine.graphData.nodes, viewCenter, {
+        step: constants.gridSize,
+        spacing: constants.placementSpacing,
+        snap: engine.state.snapToGrid,
+    });
+    d.x = d.fx = x;
+    d.y = d.fy = y;
 
     d.overclock = d.overclock || 100;
     engine.graphData.nodes.push(d);
@@ -277,27 +282,16 @@ export const tierLabelElement = (engine, nodeOrLink) =>
 export const overclockLabelElement = (engine, node) =>
     engine.graphNodesGroup.select("#node-overclock-accessor-" + node.id);
 
-// Mouse wheel on node `d` (its <g> element `element`): +-1 overclock,
-// wrapping within constants.minOverclock..maxOverclock.
-export const adjustOverclock = (d, element, event) => {
-    event.stopImmediatePropagation();
-    let roughEstimate = -1;
-
-    if (event.deltaY < 0) {
-        roughEstimate = 1;
-    }
-
-    d.overclock = d.overclock + roughEstimate;
-    // wrap around within minOverclock..maxOverclock
-    const overclockSteps = constants.maxOverclock - constants.minOverclock + 1;
-    if (d.overclock < constants.minOverclock) {
-        d.overclock = overclockSteps + d.overclock;
-    } else if (d.overclock > constants.maxOverclock) {
-        d.overclock = d.overclock - overclockSteps;
-    }
+// Alt+wheel on node `d` (its <g> element `element`): overclock +-`step`
+// percent, clamped to constants.minOverclock..maxOverclock. Returns the new
+// overclock.
+export const adjustOverclock = (d, element, step) => {
+    const next = Math.round((d.overclock ?? 100) + step);
+    d.overclock = Math.min(constants.maxOverclock, Math.max(constants.minOverclock, next));
     updateOverclock(
         d3.select(element).select("." + constants.overclockedTextClass),
     );
+    return d.overclock;
 };
 
 // Sets the overclock of `d` and refreshes its label `textElement`.
