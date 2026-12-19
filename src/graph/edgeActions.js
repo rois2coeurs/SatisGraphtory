@@ -12,6 +12,7 @@ import { spliceUtil } from "./util";
 import { effectiveOutputSlots, updateNodeTierExternal } from "./nodeActions";
 import { isFluidItemId, transportTypeForItem } from "./fluidItems";
 import { rowById } from "./tableIndex";
+import { compareThroughput, renderThroughputRows } from "./render/throughput";
 import { applyStorageConfig, storageSinkItemId } from "./storage";
 import { isLogisticOrContainer, isMerger, isStorageNode } from "./nodeKinds";
 
@@ -346,84 +347,41 @@ export const addPath = function (passedThis, source, target) {
         return existing;
     };
 
-    if (
+    // Splitters/mergers/containers without items yet, and anything touching
+    // a merger, connect without checking items; other nodes need at least
+    // one item the source outputs and the target accepts.
+    const connectsWithoutItems =
         (specialSource && !sourceChecker) ||
         (specialTarget && !targetChecker) ||
         mergerTarget ||
-        mergerSource
-    ) {
-        // special handling if the source is a container
-        if (target.infiniteSource) {
-            return;
-        }
-        // check if there are open slots
-        const outgoing = source.id;
-        const incoming = target.id;
+        mergerSource;
+    const hasSharedItems = () =>
+        target.allowedIn.filter((value) => source.allowedOut.includes(value))
+            .length > 0;
 
-        const usedOut = passedThis.nodeOut[outgoing]
-            ? passedThis.nodeOut[outgoing].length
-            : 0;
-        const usedIn = passedThis.nodeIn[incoming]
-            ? passedThis.nodeIn[incoming].length
-            : 0;
-
-        // return early if we can't do anything with this node,
-        if (
-            usedOut >= effectiveOutputSlots(source) ||
-            usedIn >= target.instance.input_slots
-        ) {
-            passedThis.updateGraphHelper();
-            return;
-        }
-
-        const filterResult = replaceReverseEdge();
-
-        if (filterResult.length === 0) {
-            passedThis.graphData.links.push(newEdge);
-            commitTransportType();
-        }
-        passedThis.updateGraphHelper();
-    } else {
-        //checked
-
-        if (target.infiniteSource) {
-            return;
-        }
-
-        // Check if there are items you can shove in
-        const sharedItems = target.allowedIn.filter((value) =>
-            source.allowedOut.includes(value),
-        );
-
-        // check if there are open slots
-        const outgoing = source.id;
-        const incoming = target.id;
-
-        const usedOut = passedThis.nodeOut[outgoing]
-            ? passedThis.nodeOut[outgoing].length
-            : 0;
-        const usedIn = passedThis.nodeIn[incoming]
-            ? passedThis.nodeIn[incoming].length
-            : 0;
-
-        // return early if we can't do anything with this node.
-        if (
-            usedOut >= effectiveOutputSlots(source) ||
-            usedIn >= target.instance.input_slots ||
-            sharedItems.length <= 0
-        ) {
-            passedThis.updateGraphHelper();
-            return;
-        }
-
-        const filterResult = replaceReverseEdge();
-
-        if (filterResult.length === 0) {
-            passedThis.graphData.links.push(newEdge);
-            commitTransportType();
-        }
-        passedThis.updateGraphHelper();
+    if (target.infiniteSource) {
+        return;
     }
+
+    // check if there are open slots
+    const usedOut = (passedThis.nodeOut[source.id] || []).length;
+    const usedIn = (passedThis.nodeIn[target.id] || []).length;
+
+    // return early if we can't do anything with this node
+    if (
+        usedOut >= effectiveOutputSlots(source) ||
+        usedIn >= target.instance.input_slots ||
+        (!connectsWithoutItems && !hasSharedItems())
+    ) {
+        passedThis.updateGraphHelper();
+        return;
+    }
+
+    if (replaceReverseEdge().length === 0) {
+        passedThis.graphData.links.push(newEdge);
+        commitTransportType();
+    }
+    passedThis.updateGraphHelper();
 };
 
 export const pathMouseClick = function (d, t) {
@@ -471,63 +429,60 @@ export const removePath = function (d, t) {
     });
 };
 
-export const calculateLabelPositions = function (link_label) {
-    const text = link_label.selectAll("." + constants.nodeVersionTextClass);
-    text.attr("x", function (d) {
-        const node = d3
-            .select(d3.select(this).node().parentElement.parentElement)
-            .select("path")
-            .node();
-        const pathLength = node.getTotalLength();
-        d.point = node.getPointAtLength(pathLength / 2);
-        return d.point.x;
-    }).attr("y", function (d) {
-        return d.point.y;
-    });
+// Midpoint of the link path that owns `el` (a label element two levels
+// below the link group).
+const pathMidpoint = (el) => {
+    const path = d3.select(el.parentElement.parentElement).select("path").node();
+    return path.getPointAtLength(path.getTotalLength() / 2);
+};
 
-    const image = link_label.selectAll(
-        "." + constants.lineLimitedThroughputClass,
-    );
-    image
+// Places the tier label and the throughput rows of each link at the
+// middle of its path; d.point caches the midpoint for the "y" pass.
+export const calculateLabelPositions = function (link_label) {
+    // y offset of a throughput row: its index (tempIndex by data-key) * 20
+    const rowY = (el, d, offset) =>
+        d.point.y + d.tempIndex[d3.select(el).attr("data-key")] * 20 + offset;
+
+    link_label
+        .selectAll("." + constants.nodeVersionTextClass)
         .attr("x", function (d) {
-            const node = d3
-                .select(d3.select(this).node().parentElement.parentElement)
-                .select("path")
-                .node();
-            const pathLength = node.getTotalLength();
-            d.point = node.getPointAtLength(pathLength / 2);
+            d.point = pathMidpoint(this);
+            return d.point.x;
+        })
+        .attr("y", function (d) {
+            return d.point.y;
+        });
+
+    link_label
+        .selectAll("." + constants.lineLimitedThroughputClass)
+        .attr("x", function (d) {
+            d.point = pathMidpoint(this);
             return d.point.x - 44;
         })
         .attr("y", function (d) {
-            return (
-                d.point.y +
-                d.tempIndex[d3.select(this).attr("data-key")] * 20 +
-                15
-            );
+            return rowY(this, d, 15);
         });
 
-    const secondarytext = link_label.selectAll(
-        "." + constants.lineLimitedThroughputText,
-    );
-    secondarytext
+    link_label
+        .selectAll("." + constants.lineLimitedThroughputText)
         .attr("x", function (d) {
-            const node = d3
-                .select(d3.select(this).node().parentElement.parentElement)
-                .select("path")
-                .node();
-            const pathLength = node.getTotalLength();
-            d.point = node.getPointAtLength(pathLength / 2);
+            d.point = pathMidpoint(this);
             return d.point.x - 20;
         })
         .attr("y", function (d) {
-            return (
-                d.point.y +
-                d.tempIndex[d3.select(this).attr("data-key")] * 20 +
-                24
-            );
+            return rowY(this, d, 24);
         });
 };
 
+// Link rows: white up to max; above max light coral, or light blue when
+// the link is force-overwritable.
+const linkThroughputStatus = (item, d) =>
+    compareThroughput(item) <= 0
+        ? { color: "white", problem: false }
+        : { color: d.forceOverwritable ? "LightBlue" : "LightCoral", problem: true };
+
+// Enter: tier label and throughput group of newly added links, then
+// redraws the throughput rows of every link.
 export const insertEdgeLabel = function (elem) {
     // Perhaps not needed!
     const link_label = elem.append("g").attr("class", "textLabel");
@@ -536,81 +491,33 @@ export const insertEdgeLabel = function (elem) {
 
     elem.append("g").attr("class", "resourceThroughput");
 
-    d3.selectAll("." + constants.lineLimitedThroughputText).remove();
-    d3.selectAll("." + constants.lineLimitedThroughputClass).remove();
+    updateLinkThroughputRows(this);
+};
 
-    d3.selectAll(".resourceThroughput").each(function (d) {
+// Update: the throughput rows of every link of the graph.
+const updateLinkThroughputRows = (t) => {
+    const linksGroup = t.graphLinksGroup;
+    linksGroup.selectAll("." + constants.lineLimitedThroughputText).remove();
+    linksGroup.selectAll("." + constants.lineLimitedThroughputClass).remove();
+
+    linksGroup.selectAll(".resourceThroughput").each(function (d) {
         const edgeThis = d3.select(this);
 
-        let index = 0;
+        // row index per item key, read by calculateLabelPositions
         d.tempIndex = {};
-        Object.keys(d.itemThroughPut || {}).forEach((key) => {
-            const item = d.itemThroughPut[key];
+        if (d.itemIconLookup) {
+            Object.keys(d.itemThroughPut || {}).forEach((key, index) => {
+                d.tempIndex[key] = index;
+            });
+        }
 
-            if (!d.itemIconLookup) return;
-
-            d.tempIndex[key] = index++;
-
-            let definedColor = "LightCoral";
-            let linkClass = "link-has-problems";
-
-            if (d.forceOverwritable) {
-                definedColor = "LightBlue";
-            }
-
-            if (Math.round(item.actual * 1000) <= Math.round(item.max * 1000)) {
-                definedColor = "white";
-                linkClass = "";
-            }
-
-            const icon = d.itemIconLookup[key];
-
-            edgeThis.classed("link-has-problems", false);
-            edgeThis.classed("link-has-no-problems", true);
-            if (linkClass.length) {
-                edgeThis.classed("link-has-problems", true);
-                edgeThis.classed("link-has-no-problems", false);
-            }
-
-            edgeThis
-                .append("svg:image")
-                .classed(constants.lineLimitedThroughputClass, true)
-                .attr("xlink:href", () => icon)
-                .attr("data-key", key)
-                .attr("height", 20)
-                .attr("width", 20);
-
-            edgeThis
-                .append("text")
-                .attr("fill", "black")
-                .attr("class", "overclockFont")
-                .classed(constants.lineLimitedThroughputText, true)
-                .style("text-anchor", "start")
-                .style("dominant-baseline", "central")
-                .attr("stroke", "black")
-                .attr("stroke-width", 4)
-                .attr("font-size", 20)
-                .attr("data-key", key)
-                .text(() => (
-                    Math.round(item.actual * 100) / 100 +
-                    "/" +
-                    Math.round(item.max * 100) / 100
-                ));
-
-            edgeThis
-                .append("text")
-                .attr("fill", definedColor)
-                .attr("class", "overclockFont")
-                .classed(constants.lineLimitedThroughputText, true)
-                .style("text-anchor", "start")
-                .style("dominant-baseline", "central")
-                .attr("font-size", 20)
-                .attr("data-key", key)
-                .text(() => (
-                    Math.round(item.actual * 100) / 100 +
-                    "/" +
-                    Math.round(item.max * 100) / 100
-                ));
+        renderThroughputRows(edgeThis, d, {
+            status: linkThroughputStatus,
+            problemPrefix: "link",
+            imageClass: constants.lineLimitedThroughputClass,
+            textClass: constants.lineLimitedThroughputText,
+            imageAttrs: (key) => ({ "data-key": key, height: 20, width: 20 }),
+            textAttrs: (key) => ({ "font-size": 20, "data-key": key }),
         });
     });
 };

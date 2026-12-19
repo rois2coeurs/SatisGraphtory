@@ -13,7 +13,7 @@ import {
     node_mouse_over,
     node_mouse_up,
     open_context_menu,
-    wheelZoomCalculation,
+    adjustOverclock,
 } from "./nodeActions";
 import { drag_drag, drag_end, drag_start } from "./mouseEvents";
 import { clearNodeSelection } from "./selection";
@@ -161,7 +161,7 @@ export const updateGraph = function (
             // Ctrl/Cmd+wheel over a node zooms the canvas instead of
             // changing the overclock: let it bubble to the zoom handler.
             if (d3.event.ctrlKey || d3.event.metaKey) return;
-            wheelZoomCalculation.call(this, d);
+            adjustOverclock.call(this, d);
             t.markChanged();
         })
         .on("click", function (d) {

@@ -31,6 +31,12 @@ const constants = {
     beltColor: "#000000",
     nodeByproductIconClass: "nodeByproductIconClass",
 
+    // remote icons
+    missingItemsArrowIcon:
+        "https://raw.githubusercontent.com/rhocode/rhocode.github.io/master/img/satoolsfactory_icons/arrow.png",
+    fallbackMachineIcon:
+        "https://raw.githubusercontent.com/rhocode/rhocode.github.io/master/img/satoolsfactory_icons/Smelter.png",
+
     // overclock percentage range (the mouse wheel wraps around it)
     minOverclock: 0,
     maxOverclock: 250,
