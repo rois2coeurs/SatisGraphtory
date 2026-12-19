@@ -26,6 +26,7 @@ import {
 import { solveRates } from "./rateSolver";
 import { rebuildAdjacency } from "./algorithms";
 import { useExperimentalFeature } from "./util";
+import { isLogisticOrContainer } from "./nodeKinds";
 
 // Recomputes the rates of the whole graph (see rateSolver.js). The caller
 // repaints (efficiency arcs, labels) afterwards.
@@ -145,11 +146,21 @@ export const updateGraph = (engine) => {
             open_context_menu(engine, d, event);
         })
         .on("wheel.zoom", function (event, d) {
-            // Ctrl/Cmd+wheel over a node zooms the canvas instead of
-            // changing the overclock: let it bubble to the zoom handler.
-            if (event.ctrlKey || event.metaKey) return;
-            adjustOverclock(d, this, event);
+            // The wheel zooms the canvas, over nodes too (the event bubbles
+            // to the zoom handler). Alt+wheel over a machine changes its
+            // overclock instead: 1% steps, 10% with Shift. One wheel burst
+            // is one undo step: markChanged() is debounced.
+            if (!event.altKey || event.ctrlKey || event.metaKey) return;
+            if (isLogisticOrContainer(d)) return;
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            // some browsers turn Shift+wheel into a horizontal scroll
+            const delta = event.deltaY || event.deltaX;
+            if (!delta) return;
+            const step = (delta < 0 ? 1 : -1) * (event.shiftKey ? 10 : 1);
+            const overclock = adjustOverclock(d, this, step);
             engine.markChanged();
+            engine.notify(`Overclock ${overclock}%`, { key: `overclock-${d.id}` });
         })
         .on("click", function (event, d) {
             event.stopImmediatePropagation();

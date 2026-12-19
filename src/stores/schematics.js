@@ -107,8 +107,10 @@ export function createSchematicsStore(storage = createSchematicStorage(), storeI
         },
 
         actions: {
-            notify(text, color = 'info') {
-                this.message = { text, color, key: Date.now() };
+            // `key`: a message with the key of the one shown replaces its text
+            // without re-opening the toast.
+            notify(text, color = 'info', key = Date.now()) {
+                this.message = { text, color, key };
             },
 
             refreshList() {

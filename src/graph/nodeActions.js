@@ -277,27 +277,16 @@ export const tierLabelElement = (engine, nodeOrLink) =>
 export const overclockLabelElement = (engine, node) =>
     engine.graphNodesGroup.select("#node-overclock-accessor-" + node.id);
 
-// Mouse wheel on node `d` (its <g> element `element`): +-1 overclock,
-// wrapping within constants.minOverclock..maxOverclock.
-export const adjustOverclock = (d, element, event) => {
-    event.stopImmediatePropagation();
-    let roughEstimate = -1;
-
-    if (event.deltaY < 0) {
-        roughEstimate = 1;
-    }
-
-    d.overclock = d.overclock + roughEstimate;
-    // wrap around within minOverclock..maxOverclock
-    const overclockSteps = constants.maxOverclock - constants.minOverclock + 1;
-    if (d.overclock < constants.minOverclock) {
-        d.overclock = overclockSteps + d.overclock;
-    } else if (d.overclock > constants.maxOverclock) {
-        d.overclock = d.overclock - overclockSteps;
-    }
+// Alt+wheel on node `d` (its <g> element `element`): overclock +-`step`
+// percent, clamped to constants.minOverclock..maxOverclock. Returns the new
+// overclock.
+export const adjustOverclock = (d, element, step) => {
+    const next = Math.round((d.overclock ?? 100) + step);
+    d.overclock = Math.min(constants.maxOverclock, Math.max(constants.minOverclock, next));
     updateOverclock(
         d3.select(element).select("." + constants.overclockedTextClass),
     );
+    return d.overclock;
 };
 
 // Sets the overclock of `d` and refreshes its label `textElement`.

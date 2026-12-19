@@ -133,7 +133,11 @@ export function createGraphEngine({ tables, initialGraph }) {
     //                started empty, or (error.partial) loaded it without
     //                the nodes listed in error.problems (also kept in
     //                engine.loadError for listeners attached after mount).
-    const listeners = { change: new Set(), loadError: new Set() };
+    //  - "notify"    ({ text, color, key }): a short message for the user
+    //                (toast). Messages with the same key replace each other
+    //                without re-opening the toast (e.g. "Overclock 135%"
+    //                while the wheel turns).
+    const listeners = { change: new Set(), loadError: new Set(), notify: new Set() };
 
     engine.on = (event, listener) => {
         listeners[event].add(listener);
@@ -142,6 +146,10 @@ export function createGraphEngine({ tables, initialGraph }) {
 
     const emit = (event, payload) => {
         listeners[event].forEach((listener) => listener(payload));
+    };
+
+    engine.notify = (text, { color = "info", key } = {}) => {
+        emit("notify", { text, color, key });
     };
 
     let changeTimer = null;
@@ -251,7 +259,7 @@ export function createGraphEngine({ tables, initialGraph }) {
                 return !ev.ctrlKey && !ev.metaKey && !ev.shiftKey && !ev.button;
             })
             // d3 v6+ zooms 10x faster on Ctrl+wheel (meant for trackpad
-            // pinch); keep the d3 v5 speed, Ctrl+wheel is the main zoom here.
+            // pinch); keep the d3 v5 speed for plain and Ctrl+wheel alike.
             .wheelDelta((ev) =>
                 -ev.deltaY * (ev.deltaMode === 1 ? 0.05 : ev.deltaMode ? 1 : 0.002))
             .scaleExtent(constants.zoomExtent);

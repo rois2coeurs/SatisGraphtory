@@ -56,7 +56,9 @@ const engine = computed(() => graphCanvas.value?.engine || null);
 provideEngine(engine);
 
 watch(engine, (value) => {
-    if (value) schematics.attach(value);
+    if (!value) return;
+    schematics.attach(value);
+    value.on('notify', ({ text, color, key }) => schematics.notify(text, color, key));
 });
 
 const ready = computed(() => db.isLoaded && initialGraph.value !== null);

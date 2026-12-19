@@ -86,8 +86,9 @@ const legend = [
                     to node to create belts
                 </li>
                 <li>
-                    <span class="key">MOUSE SCROLL</span> on a node to
-                    control its overclock
+                    <span class="key">ALT+SCROLL</span> on a machine to
+                    change its overclock (add <span class="key">SHIFT</span>
+                    for 10% steps)
                 </li>
                 <li>
                     <span class="key">CTRL</span>/<span class="key">SHIFT</span>
@@ -110,8 +111,7 @@ const legend = [
                     <span class="key">CTRL+SHIFT+Z</span> to redo
                 </li>
                 <li>
-                    <span class="key">MOUSE SCROLL</span> on empty space or
-                    <span class="key">CTRL+SCROLL</span> anywhere to zoom
+                    <span class="key">MOUSE SCROLL</span> anywhere to zoom
                 </li>
             </ul>
 

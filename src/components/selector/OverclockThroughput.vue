@@ -17,7 +17,7 @@ const engine = useEngine();
 const sliderValue = ref(100);
 
 // Show the node's overclock (when selected, or changed elsewhere, e.g. by
-// mouse wheel); a field being typed in isn't rewritten with its own value.
+// Alt+wheel); a field being typed in isn't rewritten with its own value.
 watch(() => [props.node, engine.state.revision], ([node], [previousNode] = []) => {
     const overclock = node.overclock ?? 100;
     if (node !== previousNode || Number(sliderValue.value) !== overclock) sliderValue.value = overclock;

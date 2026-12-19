@@ -37,7 +37,7 @@ const constants = {
     fallbackMachineIcon:
         "https://raw.githubusercontent.com/rhocode/rhocode.github.io/master/img/satoolsfactory_icons/Smelter.png",
 
-    // overclock percentage range (the mouse wheel wraps around it)
+    // overclock percentage range (Alt+wheel is clamped to it)
     minOverclock: 0,
     maxOverclock: 250,
     // snap-to-grid cell size, in graph units
