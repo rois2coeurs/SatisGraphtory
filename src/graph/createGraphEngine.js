@@ -24,7 +24,7 @@ import {
     updateNodeTierExternal,
 } from "./nodeActions";
 import { setStorageConfig } from "./storage";
-import { addPath, linkCandidates } from "./edgeActions";
+import { addPath, linkCandidates, removePath } from "./edgeActions";
 import { setInfiniteSource, setInfiniteSourceConfig } from "./infiniteSource";
 import { buildShareCode } from "./codec";
 import constants from "./constants";
@@ -621,6 +621,14 @@ export function createGraphEngine({ tables, initialGraph }) {
     // Remove a node and its links.
     engine.deleteNode = (node) => {
         delete_node(engine, node);
+        engine.updateGraphHelper();
+    };
+
+    // Remove a link (belt or pipe).
+    engine.deleteLink = (link) => {
+        if (engine.graphData.links.indexOf(link) === -1) return;
+        if (engine.state.selectedPath === link) engine.setState({ selectedPath: null });
+        removePath(engine, link);
         engine.updateGraphHelper();
     };
 

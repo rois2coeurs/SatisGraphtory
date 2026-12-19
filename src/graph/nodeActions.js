@@ -136,10 +136,13 @@ export const node_clicked = (engine, d, event) => {
     }
 };
 
-export const open_context_menu = (engine, node, event) => {
+// Context menu of a node, or of a link (belt / pipe) when `link` is true.
+export const open_context_menu = (engine, target, event, link = false) => {
     engine.setState({
+        missingItemMenu: null,
         contextMenu: {
-            node,
+            node: link ? null : target,
+            link: link ? target : null,
             x: event.clientX,
             y: event.clientY,
         },

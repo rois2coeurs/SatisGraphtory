@@ -278,6 +278,11 @@ export const updateGraph = (engine) => {
         .classed(constants.lineHitboxObjectClass, true)
         .on("click", function (event, d) {
             pathMouseClick(engine, d, this, event);
+        })
+        .on("contextmenu", function (event, d) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            open_context_menu(engine, d, event, true);
         });
 
     // merge
