@@ -582,6 +582,8 @@ const linkThroughputStatus = (item, d) =>
         ? { color: "white", problem: false }
         : { color: d.forceOverwritable ? "LightBlue" : "LightCoral", problem: true };
 
+// Enter: tier label and throughput group of newly added links, then
+// redraws the throughput rows of every link.
 export const insertEdgeLabel = function (elem) {
     // Perhaps not needed!
     const link_label = elem.append("g").attr("class", "textLabel");
@@ -590,10 +592,16 @@ export const insertEdgeLabel = function (elem) {
 
     elem.append("g").attr("class", "resourceThroughput");
 
-    d3.selectAll("." + constants.lineLimitedThroughputText).remove();
-    d3.selectAll("." + constants.lineLimitedThroughputClass).remove();
+    updateLinkThroughputRows(this);
+};
 
-    d3.selectAll(".resourceThroughput").each(function (d) {
+// Update: the throughput rows of every link of the graph.
+const updateLinkThroughputRows = (t) => {
+    const linksGroup = t.graphLinksGroup;
+    linksGroup.selectAll("." + constants.lineLimitedThroughputText).remove();
+    linksGroup.selectAll("." + constants.lineLimitedThroughputClass).remove();
+
+    linksGroup.selectAll(".resourceThroughput").each(function (d) {
         const edgeThis = d3.select(this);
 
         // row index per item key, read by calculateLabelPositions

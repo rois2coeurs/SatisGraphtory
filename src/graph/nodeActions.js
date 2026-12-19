@@ -420,13 +420,6 @@ export const updateComponents = function (elementsToUpdate) {
     });
 };
 
-export const forceUpdateComponentLabel = function () {
-    updateComponents.call(
-        this,
-        d3.selectAll("." + constants.nodeRequirementsIconClass),
-    );
-};
-
 // Items/min label above a node: its main product, or the sum of everything
 // it outputs when it has no recipe product (containers, splitters...).
 const producedPerMinuteLabel = (d) => {
@@ -449,16 +442,16 @@ const nodeThroughputStatus = (item) => {
     return { color: cmp < 0 ? "gold" : "LightCoral", problem: true };
 };
 
+// Enter: label groups and the static recipe icons of newly added nodes,
+// then refreshes the labels of every node (updateNodeLabels).
 export const insertComponents = function (parentElement) {
-    const el1 = parentElement
+    parentElement
         .append("g")
-        .classed(constants.nodeRequirementsIconClass, true);
-
-    el1.each(function (d) {
-        if (isLogisticOrContainer(d)) {
-            // save this for later...
-        } else {
-            d3.select(this)
+        .classed(constants.nodeRequirementsIconClass, true)
+        .each(function (d) {
+            if (isLogisticOrContainer(d)) return; // icons set by updateNodeLabels
+            const group = d3.select(this);
+            group
                 .append("svg:image")
                 .classed(constants.nodeProducesClass, true)
                 .attr("xlink:href", (d) => d.data.recipe.item.icon)
@@ -468,7 +461,7 @@ export const insertComponents = function (parentElement) {
                 .attr("width", 40);
 
             (d.data.recipe.byproducts || []).forEach((byproduct, index) => {
-                d3.select(this)
+                group
                     .append("svg:image")
                     .classed(constants.nodeProducesClass, true)
                     .classed(constants.nodeByproductIconClass, true)
@@ -478,11 +471,25 @@ export const insertComponents = function (parentElement) {
                     .attr("height", 24)
                     .attr("width", 24);
             });
-        }
-    });
+        });
+    parentElement.append("g").classed(constants.nodeSurplusIconClass, true);
+    parentElement
+        .append("g")
+        .classed(constants.nodeLimitingThroughputClass, true);
 
-    d3.selectAll("." + constants.nodeRequirementsIconClass).each(function (d) {
-        if (isLogisticOrContainer(d)) {
+    updateNodeLabels(this);
+};
+
+// Update: the labels of every node of the graph that depend on its links
+// and the last analysis (contained items of splitters/mergers/containers,
+// items/min, throughput rows, missing-item icons).
+const updateNodeLabels = (t) => {
+    const nodesGroup = t.graphNodesGroup;
+
+    nodesGroup
+        .selectAll("." + constants.nodeRequirementsIconClass)
+        .filter((d) => isLogisticOrContainer(d))
+        .each(function (d) {
             const nodeThis = d3.select(this);
             nodeThis.selectAll("." + constants.nodeProducesClass).remove();
             const outputtedItems = new Set();
@@ -501,30 +508,26 @@ export const insertComponents = function (parentElement) {
                     .attr("height", 40)
                     .attr("width", 40);
             });
-        }
-    });
-
-    parentElement.append("g").classed(constants.nodeSurplusIconClass, true);
-
-    d3.selectAll("." + constants.nodeSurplusIconClass).each(function (d) {
-        const nodeThis = d3.select(this);
-        nodeThis.selectAll("." + constants.nodeProducesPerMinText).remove();
-
-        appendOutlinedText(nodeThis, {
-            className: constants.nodeProducesPerMinText,
-            anchor: "end",
-            fill: "white",
-            attrs: { x: -5, y: -37, "font-size": 30 },
-            text: producedPerMinuteLabel(d),
         });
-    });
 
-    parentElement
-        .append("g")
-        .classed(constants.nodeLimitingThroughputClass, true);
+    nodesGroup
+        .selectAll("." + constants.nodeSurplusIconClass)
+        .each(function (d) {
+            const nodeThis = d3.select(this);
+            nodeThis.selectAll("." + constants.nodeProducesPerMinText).remove();
 
-    d3.selectAll("." + constants.nodeLimitingThroughputClass).each(
-        function (d) {
+            appendOutlinedText(nodeThis, {
+                className: constants.nodeProducesPerMinText,
+                anchor: "end",
+                fill: "white",
+                attrs: { x: -5, y: -37, "font-size": 30 },
+                text: producedPerMinuteLabel(d),
+            });
+        });
+
+    nodesGroup
+        .selectAll("." + constants.nodeLimitingThroughputClass)
+        .each(function (d) {
             const nodeThis = d3.select(this);
             nodeThis
                 .selectAll("." + constants.nodeLimitingThroughputText)
@@ -547,10 +550,12 @@ export const insertComponents = function (parentElement) {
                     "font-size": 20,
                 }),
             });
-        },
-    );
+        });
 
-    forceUpdateComponentLabel.call(this);
+    updateComponents.call(
+        t,
+        nodesGroup.selectAll("." + constants.nodeRequirementsIconClass),
+    );
 };
 
 export const updateNodeTierExternal = function (el, x = 35, y = 35) {
