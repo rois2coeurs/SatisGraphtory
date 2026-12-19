@@ -31,8 +31,7 @@ body {
     cursor: pointer;
 }
 .overclockFont {
-    font-family: var(--ui-font);
-    font-variant-numeric: tabular-nums;
+    font-family: serif;
     shape-rendering: crispEdges;
 }
 .overclockedArcClass {
