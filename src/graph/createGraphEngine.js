@@ -242,6 +242,22 @@ export function createGraphEngine({ tables, initialGraph }) {
         setCamera(transform, duration);
     };
 
+    // Pan so node `nodeId` is in the middle of the view, keeping the zoom.
+    // Returns false when there is no such node.
+    engine.centerOn = (nodeId, { duration = constants.fitDurationMs } = {}) => {
+        const node = engine.graphData && engine.graphData.nodes.find((n) => n.id === nodeId);
+        const { width, height } = viewSize();
+        if (!node || !width || !height) return false;
+        const k = d3.zoomTransform(engine.inputSvg.node()).k;
+        const x = node.fx ?? node.x ?? 0;
+        const y = node.fy ?? node.y ?? 0;
+        setCamera(
+            d3.zoomIdentity.translate(width / 2 - k * x, height / 2 - k * y).scale(k),
+            duration,
+        );
+        return true;
+    };
+
     // Zoom factor of one zoom-in step (buttons and +/- keys).
     engine.zoomStep = constants.zoomStep;
 
