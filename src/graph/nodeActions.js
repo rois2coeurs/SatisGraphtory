@@ -122,20 +122,6 @@ export const can_upgrade_tier = (node) =>
 export const can_downgrade_tier = (node) =>
     !!node.upgradeTypes && node.upgradeTypes.indexOf(node.instance) > 0;
 
-export const upgrade_node_tier = (node) => {
-    if (!can_upgrade_tier(node)) return false;
-    const index = node.upgradeTypes.indexOf(node.instance);
-    node.instance = node.upgradeTypes[index + 1];
-    return true;
-};
-
-export const downgrade_node_tier = (node) => {
-    if (!can_downgrade_tier(node)) return false;
-    const index = node.upgradeTypes.indexOf(node.instance) - 1;
-    node.instance = node.upgradeTypes[index];
-    return true;
-};
-
 export const node_clicked = (engine, d, event) => {
     const ev = event;
     if (ev && (ev.ctrlKey || ev.metaKey || ev.shiftKey)) {

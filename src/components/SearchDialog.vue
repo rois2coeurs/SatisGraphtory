@@ -8,7 +8,7 @@ import { useAddNode } from '../composables/useAddNode';
 const props = defineProps({
     modelValue: { type: Boolean, required: true },
 });
-const emit = defineEmits(['update:modelValue', 'add-node']);
+const emit = defineEmits(['update:modelValue']);
 
 const db = useDatabaseStore();
 const query = ref('');
@@ -40,7 +40,7 @@ function close() {
     emit('update:modelValue', false);
 }
 
-const { addRecipe, addMiner, addLogistic, addStorage } = useAddNode(emit, { onAdded: close });
+const { addRecipe, addMiner, addLogistic, addStorage } = useAddNode({ onAdded: close });
 
 function activate(entry, purityName) {
     if (entry.kind === 'recipe') addRecipe(entry.data);

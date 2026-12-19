@@ -13,6 +13,9 @@ import {
     add_node,
     applyOverclock,
     assignMissingIds,
+    close_context_menu,
+    delete_node,
+    duplicate_node,
     nextFreeId,
     overclockLabelElement,
     repaintEfficiencyArcs,
@@ -21,6 +24,7 @@ import {
     updateNodeTierExternal,
 } from "./nodeActions";
 import { setStorageConfig } from "./storage";
+import { setInfiniteSource, setInfiniteSourceConfig } from "./infiniteSource";
 import { buildShareCode } from "./codec";
 import constants from "./constants";
 import { fromDocument, takeSnapshot, toCompact } from "./snapshot";
@@ -29,6 +33,7 @@ import { rebuildAdjacency } from "./algorithms";
 import {
     deselectAll,
     selectAllNodes,
+    selectNode,
     startBoxSelection,
     syncSelectionClasses,
 } from "./selection";
@@ -45,9 +50,10 @@ export function createGraphEngine({ tables, initialGraph }) {
         // Reactive UI state read by the Vue components: snapToGrid,
         // showAllBelts, selectedNode / selectedPath / selectedCount
         // (selection.js), contextMenu, canUndo / canRedo (editorControls.js).
-        // `revision` counts model changes made through the engine (every
-        // redraw and the set* methods below): read it in a computed to
-        // re-evaluate when a node changes (nodes themselves aren't reactive).
+        // `revision` counts model changes (every markChanged(), so every
+        // redraw, set* method and mouse edit): read it in a computed / watch
+        // to re-evaluate when a node changes (nodes themselves aren't
+        // reactive).
         state: shallowReactive({ snapToGrid: true, revision: 0 }),
         // Game data tables (database store).
         tables,
@@ -114,6 +120,9 @@ export function createGraphEngine({ tables, initialGraph }) {
 
     engine.deselectAll = () => deselectAll(engine);
     engine.selectAll = () => selectAllNodes(engine);
+    // Plain-click selection of one node (toggles off if it is the only one).
+    engine.selectNode = (node) => selectNode(engine, node);
+    engine.closeContextMenu = () => close_context_menu(engine);
 
     // Events (engine.on(name, listener) returns an unsubscribe function):
     //  - "change"    (snapshot): the graph was edited. Debounced: anything
@@ -143,7 +152,10 @@ export function createGraphEngine({ tables, initialGraph }) {
         emit("change", engine.snapshot());
     };
 
+    // Call after any edit of the graph model: bumps state.revision now and
+    // schedules the debounced "change" event.
     engine.markChanged = () => {
+        engine.state.revision += 1;
         clearTimeout(changeTimer);
         changeTimer = setTimeout(emitChange, CHANGE_DELAY_MS);
     };
@@ -336,12 +348,7 @@ export function createGraphEngine({ tables, initialGraph }) {
         engine.updateGraphHelper();
     };
 
-    const bumpRevision = () => {
-        engine.state.revision += 1;
-    };
-
     engine.updateGraphHelper = () => {
-        bumpRevision();
         updateGraph(engine);
         syncSelectionClasses(engine);
         engine.markChanged();
@@ -416,8 +423,28 @@ export function createGraphEngine({ tables, initialGraph }) {
     // Set a machine's overclock (percent) and refresh its label.
     engine.setOverclock = (node, overclock) => {
         applyOverclock(node, overclock, overclockLabelElement(engine, node));
-        bumpRevision();
         engine.markChanged();
+    };
+
+    // Remove a node and its links.
+    engine.deleteNode = (node) => {
+        delete_node(engine, node);
+        engine.updateGraphHelper();
+    };
+
+    // Copy a node next to the original; returns the copy.
+    engine.duplicateNode = (node) => duplicate_node(engine, node);
+
+    // Turn a Container's infinite-source mode on / off (infiniteSource.js).
+    engine.setInfiniteSource = (node, enabled) => {
+        setInfiniteSource(node, enabled, engine.tables().item);
+        engine.updateGraphHelper();
+    };
+
+    // Change an infinite source's { itemIds, quantity, time }.
+    engine.setInfiniteSourceConfig = (node, patch) => {
+        setInfiniteSourceConfig(node, patch, engine.tables().item);
+        engine.updateGraphHelper();
     };
 
     // Show every link's throughput rows, or only those of links with a

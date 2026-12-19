@@ -1,17 +1,16 @@
 <script setup>
 import { ref } from 'vue';
 import { rebuildQueryParams } from '../graph/util';
+import { useEngine } from '../composables/useEngine';
 
-const props = defineProps({
-    engine: { type: Object, required: true },
-});
+const engine = useEngine();
 
 const open = ref(false);
 const shareUrl = ref('');
 const copied = ref(false);
 
 function openDialog() {
-    const code = props.engine.buildShareCode();
+    const code = engine.buildShareCode();
     const port = window.location.port ? ':' + window.location.port : '';
     shareUrl.value = window.location.protocol + '//' + window.location.hostname + port
         + window.location.pathname + '#' + code + rebuildQueryParams();
