@@ -214,31 +214,33 @@ export function createGraphEngine({ tables, initialGraph }) {
 
         // Shift-drag (or Shift+Ctrl-drag to add) on empty canvas: box select.
         // The zoom filter below ignores modified mousedowns so it won't pan.
-        inputSvg.on("mousedown.boxselect", () => {
-            const ev = d3.event;
+        inputSvg.on("mousedown.boxselect", (ev) => {
             if (!ev.shiftKey || ev.button !== 0) return;
             if (ev.target.closest && ev.target.closest(".node-data-class")) {
                 return;
             }
             ev.preventDefault();
-            startBoxSelection(engine);
+            startBoxSelection(engine, ev);
         });
 
         d3.select(window)
-            .on("keydown", () => svgKeyDown(engine))
+            .on("keydown", (event) => svgKeyDown(engine, event))
             .on("keyup", () => svgKeyUp(engine));
 
         engine.zoom_handler = d3
             .zoom()
-            .on("zoom", () => zoom_actions(graphObjects))
+            .on("zoom", (event) => zoom_actions(graphObjects, event))
             // d3's default filter drops every ctrl-modified event, which left
             // Ctrl+wheel to the browser's page zoom. Accept wheel events with
             // any modifier; keep modified mousedowns for selection/linking.
-            .filter(() => {
-                const ev = d3.event;
+            .filter((ev) => {
                 if (ev.type === "wheel") return true;
                 return !ev.ctrlKey && !ev.metaKey && !ev.shiftKey && !ev.button;
             })
+            // d3 v6+ zooms 10x faster on Ctrl+wheel (meant for trackpad
+            // pinch); keep the d3 v5 speed, Ctrl+wheel is the main zoom here.
+            .wheelDelta((ev) =>
+                -ev.deltaY * (ev.deltaMode === 1 ? 0.05 : ev.deltaMode ? 1 : 0.002))
             .scaleExtent(constants.zoomExtent);
         engine.zoom_handler(inputSvg);
         inputSvg.on("dblclick.zoom", null);

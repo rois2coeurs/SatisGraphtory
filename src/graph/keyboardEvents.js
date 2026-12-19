@@ -3,7 +3,6 @@ import { delete_node } from "./nodeActions";
 import { removePath } from "./edgeActions";
 import { getSelectedNodes } from "./selection";
 
-import * as d3 from "d3";
 
 // Shortcuts must not fire while the user types in a field or works in a
 // dialog/menu overlay.
@@ -71,8 +70,7 @@ export const svgKeyUp = (engine) => {
     engine.interaction.pressedKey = null;
 };
 
-export const svgKeyDown = (engine) => {
-    const event = d3.event;
+export const svgKeyDown = (engine, event) => {
     if (shortcutsBlocked()) return;
 
     if (event.ctrlKey || event.metaKey) {

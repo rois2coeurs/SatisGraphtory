@@ -136,8 +136,8 @@ export const downgrade_node_tier = (node) => {
     return true;
 };
 
-export const node_clicked = (engine, d) => {
-    const ev = d3.event;
+export const node_clicked = (engine, d, event) => {
+    const ev = event;
     if (ev && (ev.ctrlKey || ev.metaKey || ev.shiftKey)) {
         toggleNodeSelection(engine, d);
     } else {
@@ -145,12 +145,12 @@ export const node_clicked = (engine, d) => {
     }
 };
 
-export const open_context_menu = (engine, node) => {
+export const open_context_menu = (engine, node, event) => {
     engine.setState({
         contextMenu: {
             node,
-            x: d3.event.clientX,
-            y: d3.event.clientY,
+            x: event.clientX,
+            y: event.clientY,
         },
     });
 };
@@ -170,8 +170,8 @@ export const node_mouse_out = (engine, element) => {
     d3.select(element).classed(constants.graphNodeHoverClass, false);
 };
 
-export const node_mouse_down = (engine, d, element) => {
-    if (d3.event.shiftKey) {
+export const node_mouse_down = (engine, d, element, event) => {
+    if (event.shiftKey) {
         engine.interaction.shiftHeld = true;
         engine.interaction.sourceId = d.id;
     } else {
@@ -293,11 +293,11 @@ export const overclockLabelElement = (engine, node) =>
 
 // Mouse wheel on node `d` (its <g> element `element`): +-1 overclock,
 // wrapping within constants.minOverclock..maxOverclock.
-export const adjustOverclock = (d, element) => {
-    d3.event.stopImmediatePropagation();
+export const adjustOverclock = (d, element, event) => {
+    event.stopImmediatePropagation();
     let roughEstimate = -1;
 
-    if (d3.event.deltaY < 0) {
+    if (event.deltaY < 0) {
         roughEstimate = 1;
     }
 
@@ -400,10 +400,10 @@ const renderMissingItems = (engine, element, d, sideName) => {
             element
                 .append("svg:image")
                 .classed(constants.nodeRequirementsSubIconClass, true)
-                .on("mousedown", function (_d) {
-                    d3.event.stopImmediatePropagation();
+                .on("mousedown", function (event) {
+                    event.stopImmediatePropagation();
                 })
-                .on("click", function (d) {
+                .on("click", function (event, d) {
                     const other = engine.graphData.nodes.find(
                         (node) =>
                             node.id !== d.id &&
@@ -416,7 +416,7 @@ const renderMissingItems = (engine, element, d, sideName) => {
                     if (other) {
                         side.connect(engine, thisNode, other);
                     }
-                    d3.event.stopImmediatePropagation();
+                    event.stopImmediatePropagation();
                 })
                 .attr("xlink:href", () => remaining.icon)
                 .attr("x", () => side.iconX(index++))
