@@ -51,6 +51,18 @@ describe('codec compatibility', () => {
         expect(hash).toBe(fixtures.legacy.sha256);
     });
 
+    it('round-trips a document larger than one base64 chunk', () => {
+        let seed = 1;
+        const noise = Array.from({ length: 20000 }, () => {
+            seed = (seed * 48271) % 2147483647;
+            return seed.toString(36);
+        });
+        const doc = { ...documentCases().empty, playerData: { noise } };
+        const encoded = encodeDocument(doc);
+        expect(encoded.length).toBeGreaterThan(0x10000);
+        expect(decodeDocument(encoded)).toEqual(doc);
+    });
+
     it('throws on malformed input', () => {
         expect(() => decodeShareCode('not a share code')).toThrow();
         expect(() => decodeDocument('AAAA')).toThrow();
