@@ -16,3 +16,6 @@ export const LEGACY_HELP_DONT_SHOW_KEY = 'dontShowAgainv2';
 export const ACTIVE_SCHEMATIC_KEY = 'satisgraphtory.activeSchematic'; // id open in this tab
 
 export const schematicDataKey = (id) => SCHEMATIC_DATA_PREFIX + id;
+
+// localStorage, canvas legend card (CanvasLegend.vue)
+export const LEGEND_COLLAPSED_KEY = 'satisgraphtory.legendCollapsed'; // '1' | '0'
