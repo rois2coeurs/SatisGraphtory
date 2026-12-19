@@ -166,7 +166,7 @@ function handleStorageRateChange(value) {
                 Emits the chosen item at a fixed rate; it has no inputs.
             </template>
             <template v-else>
-                Collects one item type; it has no outputs. Click Analyze to refresh the incoming rate.
+                Collects one item type; it has no outputs.
             </template>
             <template v-if="storageIsFluid">
                 Fluid item: connects with pipes (fluid buffer).

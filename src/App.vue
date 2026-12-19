@@ -61,10 +61,6 @@ watch(engine, (value) => {
 
 const ready = computed(() => db.isLoaded && initialGraph.value !== null);
 
-function analyze() {
-    engine.value?.analyze();
-}
-
 function optimize() {
     engine.value?.optimize();
 }
@@ -117,15 +113,6 @@ onUnmounted(() => {
                         mdi-lightning-bolt
                     </v-icon>
                     Optimize
-                </v-btn>
-                <v-btn
-                    variant="text"
-                    @click="analyze"
-                >
-                    <v-icon start>
-                        mdi-cog-outline
-                    </v-icon>
-                    Analyze
                 </v-btn>
                 <ShareButton />
                 <v-btn
