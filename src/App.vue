@@ -12,6 +12,7 @@ import SettingsPanel from './components/SettingsPanel.vue';
 import InfoList from './components/InfoList.vue';
 import HelpCenter from './components/help/HelpCenter.vue';
 import EmptyCanvasHint from './components/help/EmptyCanvasHint.vue';
+import ZoomControls from './components/ZoomControls.vue';
 import ShareButton from './components/ShareButton.vue';
 import SearchDialog from './components/SearchDialog.vue';
 import SchematicMenu from './components/SchematicMenu.vue';
@@ -57,7 +58,9 @@ const engine = computed(() => graphCanvas.value?.engine || null);
 provideEngine(engine);
 
 watch(engine, (value) => {
-    if (value) schematics.attach(value);
+    if (!value) return;
+    schematics.attach(value);
+    value.on('notify', ({ text, color, key }) => schematics.notify(text, color, null, key));
 });
 
 const ready = computed(() => db.isLoaded && initialGraph.value !== null);
@@ -216,6 +219,7 @@ onUnmounted(() => {
                     @search="searchOpen = true"
                 />
                 <SelectorPanel v-if="ready && engine" />
+                <ZoomControls v-if="ready && engine" />
                 <HelpCenter v-if="ready" />
                 <NodeContextMenu v-if="ready && engine" />
             </div>

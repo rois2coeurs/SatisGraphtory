@@ -110,8 +110,10 @@ export function createSchematicsStore(storage = createSchematicStorage(), storeI
         actions: {
             // Shows `text` in the shared snackbar. `action` ({ text, onClick })
             // adds a button, e.g. Undo; clicking it closes the snackbar.
-            notify(text, color = 'info', action = null) {
-                this.message = { text, color, action: action ? markRaw(action) : null, key: Date.now() };
+            // `key`: a message with the key of the one shown replaces its text
+            // without re-opening the toast.
+            notify(text, color = 'info', action = null, key = Date.now()) {
+                this.message = { text, color, action: action ? markRaw(action) : null, key };
             },
 
             refreshList() {

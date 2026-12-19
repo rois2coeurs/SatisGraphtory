@@ -24,7 +24,11 @@ const basics = [
     },
     {
         icon: "mdi-tune-variant",
-        text: "Select a machine to set its tier, overclock or output per minute. The mouse wheel on a machine changes its overclock.",
+        text: "Select a machine to set its tier, overclock or output per minute. Alt+wheel on a machine changes its overclock.",
+    },
+    {
+        icon: "mdi-magnify-plus-outline",
+        text: "The mouse wheel zooms; F fits the whole graph in view.",
     },
     {
         icon: "mdi-folder-outline",

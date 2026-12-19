@@ -52,7 +52,8 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown));
 <style scoped>
 .help-fab {
     position: absolute;
-    bottom: 16px;
+    /* above the zoom controls (ZoomControls.vue) */
+    bottom: 72px;
     right: 16px;
     z-index: 1100;
 }

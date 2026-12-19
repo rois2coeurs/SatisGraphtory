@@ -7,7 +7,7 @@ import { useHelp } from '../../composables/useHelp';
 const { shortcutsOpen } = useHelp();
 
 // Keys get a key badge; mouse gestures ("Click", "Wheel on a node") are text.
-const NAMED_KEYS = new Set(['Ctrl', 'Shift', 'Alt', 'Delete', 'Backspace']);
+const NAMED_KEYS = new Set(['Ctrl', 'Shift', 'Alt', 'Esc', 'Delete', 'Backspace']);
 const isKey = (part) => part.length === 1 || NAMED_KEYS.has(part);
 </script>
 
