@@ -3,100 +3,106 @@ import constants from "./constants";
 
 // All node/path selection logic lives here.
 //
-// Nodes: `t.selection` (a Set of node objects) is the single source of truth;
-// `t.state.selectedNode` mirrors it when exactly one node is selected so the
-// single-node side panels keep working, and `t.state.selectedCount` mirrors
+// Nodes: `engine.selection` (a Set of node objects) is the single source of truth;
+// `engine.state.selectedNode` mirrors it when exactly one node is selected so the
+// single-node side panels keep working, and `engine.state.selectedCount` mirrors
 // its size.
-// Path: `t.state.selectedPath` holds the one selected link (paths and nodes
+// Path: `engine.state.selectedPath` holds the one selected link (paths and nodes
 // are never selected at the same time).
 
-const updateSelectionState = (t) => {
-    const size = t.selection.size;
-    t.setState({
-        selectedNode: size === 1 ? t.selection.values().next().value : null,
+const updateSelectionState = (engine) => {
+    const size = engine.selection.size;
+    engine.setState({
+        selectedNode: size === 1 ? engine.selection.values().next().value : null,
         selectedCount: size,
     });
-    syncSelectionClasses(t);
+    syncSelectionClasses(engine);
 };
 
-export const syncSelectionClasses = (t) => {
-    if (!t.graphNodesGroup) return;
-    t.graphNodesGroup
+export const syncSelectionClasses = (engine) => {
+    if (!engine.graphNodesGroup) return;
+    engine.graphNodesGroup
         .selectAll(".node-data-class")
-        .classed(constants.selectedNodeClass, (d) => t.selection.has(d));
+        .classed(constants.selectedNodeClass, (d) => engine.selection.has(d));
 };
 
-const hidePathHighlights = () => {
-    d3.selectAll("." + constants.lineStylingFullClass).attr("display", "none");
+const hidePathHighlights = (engine) => {
+    if (!engine.graphLinksGroup) return;
+    engine.graphLinksGroup
+        .selectAll("." + constants.lineStylingFullClass)
+        .attr("display", "none");
 };
 
-export const clearPathSelection = (t) => {
-    hidePathHighlights();
-    t.setState({ selectedPath: null });
+export const clearPathSelection = (engine) => {
+    hidePathHighlights(engine);
+    engine.setState({ selectedPath: null });
 };
 
-export const clearNodeSelection = (t) => {
-    d3.selectAll("." + constants.selectedNodeClass)
-        .classed(constants.selectedNodeClass, false)
-        .classed(constants.graphNodeGrabbedClass, false);
-    t.selection.clear();
-    t.setState({ selectedNode: null, selectedCount: 0 });
+export const clearNodeSelection = (engine) => {
+    if (engine.graphNodesGroup) {
+        engine.graphNodesGroup
+            .selectAll("." + constants.selectedNodeClass)
+            .classed(constants.selectedNodeClass, false)
+            .classed(constants.graphNodeGrabbedClass, false);
+    }
+    engine.selection.clear();
+    engine.setState({ selectedNode: null, selectedCount: 0 });
 };
 
-export const deselectAll = (t) => {
-    clearPathSelection(t);
-    clearNodeSelection(t);
+export const deselectAll = (engine) => {
+    clearPathSelection(engine);
+    clearNodeSelection(engine);
 };
 
-export const setSelectedNodes = (t, nodes) => {
-    t.selection.clear();
-    nodes.forEach((node) => t.selection.add(node));
-    updateSelectionState(t);
+export const setSelectedNodes = (engine, nodes) => {
+    engine.selection.clear();
+    nodes.forEach((node) => engine.selection.add(node));
+    updateSelectionState(engine);
 };
 
-export const addSelectedNodes = (t, nodes) => {
-    nodes.forEach((node) => t.selection.add(node));
-    updateSelectionState(t);
+export const addSelectedNodes = (engine, nodes) => {
+    nodes.forEach((node) => engine.selection.add(node));
+    updateSelectionState(engine);
 };
 
-export const selectAllNodes = (t) => {
-    deselectAll(t);
-    setSelectedNodes(t, t.graphData.nodes);
+export const selectAllNodes = (engine) => {
+    deselectAll(engine);
+    setSelectedNodes(engine, engine.graphData.nodes);
 };
 
 // Plain click: select only this node; clicking the only selected node again
 // deselects it.
-export const selectNode = (t, node) => {
-    const wasOnlySelection = t.selection.size === 1 && t.selection.has(node);
-    deselectAll(t);
-    if (!wasOnlySelection) setSelectedNodes(t, [node]);
+export const selectNode = (engine, node) => {
+    const wasOnlySelection = engine.selection.size === 1 && engine.selection.has(node);
+    deselectAll(engine);
+    if (!wasOnlySelection) setSelectedNodes(engine, [node]);
 };
 
-export const toggleNodeSelection = (t, node) => {
-    clearPathSelection(t);
-    if (t.selection.has(node)) {
-        t.selection.delete(node);
+export const toggleNodeSelection = (engine, node) => {
+    clearPathSelection(engine);
+    if (engine.selection.has(node)) {
+        engine.selection.delete(node);
     } else {
-        t.selection.add(node);
+        engine.selection.add(node);
     }
-    updateSelectionState(t);
+    updateSelectionState(engine);
 };
 
-export const unselectNode = (t, node) => {
-    if (!t.selection.has(node)) return;
-    t.selection.delete(node);
-    updateSelectionState(t);
+export const unselectNode = (engine, node) => {
+    if (!engine.selection.has(node)) return;
+    engine.selection.delete(node);
+    updateSelectionState(engine);
 };
 
-export const getSelectedNodes = (t) => [...t.selection];
+export const getSelectedNodes = (engine) => [...engine.selection];
 
 // Click on a path: select it (highlighting its full-styling elements, found
 // under `pathGroupEl`); clicking the selected path again deselects it.
-export const togglePathSelection = (t, path, pathGroupEl) => {
-    const wasSelected = t.state.selectedPath === path;
-    deselectAll(t);
+export const togglePathSelection = (engine, path, pathGroupEl) => {
+    const wasSelected = engine.state.selectedPath === path;
+    deselectAll(engine);
     if (wasSelected) return;
-    t.setState({ selectedPath: path });
+    engine.setState({ selectedPath: path });
     d3.select(pathGroupEl)
         .selectAll("." + constants.lineStylingFullClass)
         .attr("display", "inherit");
@@ -104,14 +110,14 @@ export const togglePathSelection = (t, path, pathGroupEl) => {
 
 // Shift-drag on empty canvas draws a rectangle; nodes whose centre falls
 // inside it get selected (Shift+Ctrl adds to the existing selection).
-export const startBoxSelection = (t) => {
+export const startBoxSelection = (engine) => {
     const additive = d3.event.ctrlKey || d3.event.metaKey;
-    const groupNode = t.svgGroup.node();
+    const groupNode = engine.svgGroup.node();
     const origin = d3.mouse(groupNode);
     const startClient = [d3.event.clientX, d3.event.clientY];
     let moved = false;
 
-    const rect = t.svgGroup
+    const rect = engine.svgGroup
         .append("rect")
         .attr("class", "selection-box")
         .attr("x", origin[0])
@@ -152,21 +158,21 @@ export const startBoxSelection = (t) => {
             if (!moved) return;
 
             const b = bounds();
-            const inside = t.graphData.nodes.filter(
+            const inside = engine.graphData.nodes.filter(
                 (n) => n.x >= b.x0 && n.x <= b.x1 && n.y >= b.y0 && n.y <= b.y1,
             );
-            clearPathSelection(t);
+            clearPathSelection(engine);
             if (additive) {
-                addSelectedNodes(t, inside);
+                addSelectedNodes(engine, inside);
             } else {
-                setSelectedNodes(t, inside);
+                setSelectedNodes(engine, inside);
             }
 
             // swallow the click that follows this mouseup so the canvas
             // click handler doesn't immediately clear the new selection
-            t.suppressCanvasClick = true;
+            engine.suppressCanvasClick = true;
             setTimeout(() => {
-                t.suppressCanvasClick = false;
+                engine.suppressCanvasClick = false;
             }, 0);
         });
 };

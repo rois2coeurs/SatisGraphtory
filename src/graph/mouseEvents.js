@@ -2,19 +2,19 @@ import { addPath } from "./edgeActions";
 import * as d3 from "d3";
 import constants from "./constants";
 
-export const drag_start = function (d, simulation, graphSvg) {
-    if (graphSvg.state && graphSvg.state.shiftHeld) {
+export const drag_start = (engine, d, simulation) => {
+    if (engine.interaction.shiftHeld) {
         //ignore drag...it's probably not important.
-        graphSvg.setState({ mouseDragSource: d });
+        engine.interaction.mouseDragSource = d;
     } else {
         if (!d3.event.active) simulation.alphaTarget(constants.simulationAlpha).restart();
-        graphSvg.setState({ wasFixed: d.fx !== null && d.fy != null });
+        engine.interaction.wasFixed = d.fx !== null && d.fy != null;
 
         // dragging one node of a multi-selection moves the whole group
-        const selection = graphSvg.selection;
-        graphSvg.groupDrag = null;
+        const selection = engine.selection;
+        engine.groupDrag = null;
         if (selection && selection.size > 1 && selection.has(d)) {
-            graphSvg.groupDrag = {
+            engine.groupDrag = {
                 originX: d3.event.x,
                 originY: d3.event.y,
                 items: [...selection]
@@ -30,10 +30,10 @@ export const drag_start = function (d, simulation, graphSvg) {
 };
 
 //make sure you can't drag the circle outside the box
-export const drag_drag = (d, graphSvg) => {
-    if (graphSvg.state && graphSvg.state.shiftHeld) {
+export const drag_drag = (engine, d) => {
+    if (engine.interaction.shiftHeld) {
         //ignore drag...it's probably not important.
-        graphSvg.dragLine
+        engine.dragLine
             .classed("hidden", false)
             .attr(
                 "d",
@@ -42,14 +42,14 @@ export const drag_drag = (d, graphSvg) => {
                     "," +
                     d.y +
                     "L" +
-                    d3.mouse(graphSvg.svgGroup.node())[0] +
+                    d3.mouse(engine.svgGroup.node())[0] +
                     "," +
-                    d3.mouse(graphSvg.svgGroup.node())[1],
+                    d3.mouse(engine.svgGroup.node())[1],
             );
     } else {
         d.fx = d3.event.x;
         d.fy = d3.event.y;
-        const group = graphSvg.groupDrag;
+        const group = engine.groupDrag;
         if (group) {
             const dx = d3.event.x - group.originX;
             const dy = d3.event.y - group.originY;
@@ -58,7 +58,7 @@ export const drag_drag = (d, graphSvg) => {
                 item.node.fy = item.y + dy;
             });
         }
-        graphSvg.setState({ wasMoved: true });
+        engine.interaction.wasMoved = true;
     }
 };
 
@@ -66,39 +66,43 @@ const round_up = function (x, factor) {
     return Math.round(x / factor) * factor;
 };
 
-export const drag_end = (d, graphSvg, _simulation) => {
-    if (graphSvg.state && graphSvg.state.shiftHeld) {
-        if (graphSvg.state.mouseOverNode) {
-            const source = graphSvg.state.mouseDragSource;
-            const target = graphSvg.state.mouseOverNode;
-            addPath(graphSvg, source, target);
+export const drag_end = (engine, d) => {
+    if (engine.interaction.shiftHeld) {
+        if (engine.interaction.mouseOverNode) {
+            const source = engine.interaction.mouseDragSource;
+            const target = engine.interaction.mouseOverNode;
+            addPath(engine, source, target);
         }
-        graphSvg.dragLine.classed("hidden", true).attr("d", "M0,0L0,0");
+        engine.dragLine.classed("hidden", true).attr("d", "M0,0L0,0");
     } else {
-        if (graphSvg.state && graphSvg.state.wasMoved) {
+        if (engine.interaction.wasMoved) {
             const moved = [d];
-            if (graphSvg.groupDrag) {
-                graphSvg.groupDrag.items.forEach((item) => moved.push(item.node));
+            if (engine.groupDrag) {
+                engine.groupDrag.items.forEach((item) => moved.push(item.node));
             }
             moved.forEach((n) => {
-                if (graphSvg.state.snapToGrid && n.fx != null) {
+                if (engine.state.snapToGrid && n.fx != null) {
                     n.fx = round_up(n.fx, constants.gridSize);
                     n.fy = round_up(n.fy, constants.gridSize);
                 }
                 n.x = n.fx;
                 n.y = n.fy;
             });
-            graphSvg.markChanged();
-        } else if (graphSvg.state && !graphSvg.state.wasFixed) {
+            engine.markChanged();
+        } else if (!engine.interaction.wasFixed) {
             d.fx = null;
             d.fy = null;
-            graphSvg.markChanged();
+            engine.markChanged();
         }
     }
-    d3.select("." + constants.graphNodeGrabbedClass).classed(
+    engine.graphNodesGroup.select("." + constants.graphNodeGrabbedClass).classed(
         constants.graphNodeGrabbedClass,
         false,
     );
-    graphSvg.groupDrag = null;
-    graphSvg.setState({ shiftHeld: false, wasMoved: false, wasFixed: false });
+    engine.groupDrag = null;
+    Object.assign(engine.interaction, {
+        shiftHeld: false,
+        wasMoved: false,
+        wasFixed: false,
+    });
 };

@@ -1,7 +1,6 @@
 <script setup>
-import { computed, markRaw, onMounted, onUnmounted, ref, watch } from 'vue';
+import { computed, markRaw, onMounted, onUnmounted, ref, shallowRef, watch } from 'vue';
 import { useDatabaseStore } from './stores/database';
-import { createParentAccessor } from './graph/createParentAccessor';
 import { clearShareHash, loadSharedGraphFromHash } from './graph/util';
 import { useSchematicsStore } from './stores/schematics';
 import MachineList from './components/MachineList.vue';
@@ -25,7 +24,9 @@ const graphCanvas = ref(null);
 const clearDialogOpen = ref(false);
 const searchOpen = ref(false);
 
-const parentAccessor = createParentAccessor(() => db.tables);
+// Graph document the canvas starts with (null until resolved at startup).
+const initialGraph = shallowRef(null);
+const tables = () => db.tables;
 
 onMounted(async () => {
     try {
@@ -38,7 +39,7 @@ onMounted(async () => {
         if (shared) clearShareHash();
         // markRaw: the graph data is mutated by d3-force on every tick; letting
         // Vue deep-proxy it makes every x/y/vx/vy write go through reactivity.
-        parentAccessor.setState({ coreGraphData: data ? markRaw(data) : data });
+        initialGraph.value = data ? markRaw(data) : data;
     } catch (e) {
         error.value = e.message;
         console.error(e);
@@ -49,7 +50,7 @@ watch(graphCanvas, (canvas) => {
     if (canvas) schematics.attach(canvas.engine);
 });
 
-const ready = computed(() => db.isLoaded && parentAccessor.state.coreGraphData !== null);
+const ready = computed(() => db.isLoaded && initialGraph.value !== null);
 
 function handleAddNode(payload) {
     graphCanvas.value?.engine.addNode(payload);
@@ -183,7 +184,8 @@ onUnmounted(() => {
                 <GraphCanvas
                     v-if="ready"
                     ref="graphCanvas"
-                    :parent-accessor="parentAccessor"
+                    :tables="tables"
+                    :initial-graph="initialGraph"
                 />
                 <SelectorPanel
                     v-if="selected"

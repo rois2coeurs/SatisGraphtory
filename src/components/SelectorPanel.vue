@@ -1,8 +1,7 @@
 <script setup>
 /* eslint-disable vue/no-mutating-props */
 import { computed, ref, watch } from 'vue';
-import * as d3 from 'd3';
-import { downgrade_node_tier, updateNodeTierExternal, upgrade_node_tier, adjustOverclock } from '../graph/nodeActions';
+import { downgrade_node_tier, tierLabelElement, updateNodeTierExternal, upgrade_node_tier } from '../graph/nodeActions';
 import { isFluidItem } from '../graph/fluidItems';
 import { isContainer, isLogisticOrContainer } from '../graph/nodeKinds';
 import { rowById } from '../graph/tableIndex';
@@ -13,7 +12,6 @@ import {
     STORAGE_MODE_SINK,
     STORAGE_MODE_SOURCE,
     isStorageNode,
-    setStorageConfig,
 } from '../graph/storage';
 import ItemIcon from './common/ItemIcon.vue';
 
@@ -66,18 +64,13 @@ const debouncedUpdateGraph = debounce(() => props.engine.updateGraphHelper(), 20
 
 function update() {
     const selected = props.selected;
+    // the tier may have been changed in place (upgrade/downgrade below)
+    updateNodeTierExternal(tierLabelElement(props.engine, selected));
     if (selected.machine) {
-        const el = d3.select('#node-level-accessor-' + selected.id);
-        updateNodeTierExternal(el);
-
-        selected.overclock = sliderValue.value;
-        const el2 = d3.select('#node-overclock-accessor-' + selected.id);
-        adjustOverclock.call(null, selected, sliderValue.value, el2);
+        props.engine.setOverclock(selected, sliderValue.value);
     } else {
-        const el = d3.select('#path-parent' + selected.source.id + '-' + selected.target.id);
-        updateNodeTierExternal(el);
+        props.engine.markChanged();
     }
-    props.engine.markChanged();
 }
 
 const debouncedUpdate = debounce(update, 200);
@@ -213,7 +206,7 @@ const storageInflow = computed(() => {
 
 function applyStorage(patch) {
     if (!props.engine || !props.selected.storage) return;
-    setStorageConfig(props.engine, props.selected, patch);
+    props.engine.setStorageConfig(props.selected, patch);
     forceUpdate();
 }
 

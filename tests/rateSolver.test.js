@@ -11,6 +11,7 @@ import { deserializeGraphFromShare } from '../src/graph/shareSerialization.js';
 import { assignMissingIds, nextFreeId } from '../src/graph/nodeActions.js';
 import { analyzeGraph } from '../src/graph/graphActions.js';
 import { recalculateStorageContainers } from '../src/graph/edgeActions.js';
+import { rebuildAdjacency } from '../src/graph/algorithms.js';
 
 let tables;
 
@@ -139,17 +140,11 @@ const compactGraphs = () => ({
 const makeEngine = (nodes, links) => {
     const t = {
         graphData: { nodes, links },
-        props: { parentAccessor: { state: { recipe: tables } } },
+        tables: () => tables,
     };
     t.id = nextFreeId(nodes);
-    assignMissingIds(nodes, t);
-    // same as updateGraph
-    t.nodeIn = {};
-    t.nodeOut = {};
-    links.forEach((l) => {
-        (t.nodeOut[l.source.id] = t.nodeOut[l.source.id] || []).push(l.target);
-        (t.nodeIn[l.target.id] = t.nodeIn[l.target.id] || []).push(l.source);
-    });
+    assignMissingIds(t, nodes);
+    rebuildAdjacency(t);
     return t;
 };
 
@@ -185,10 +180,10 @@ const snapLinks = (t) =>
 const run = (t, optimize) => {
     const out = {};
     try {
-        recalculateStorageContainers.call(t);
-        analyzeGraph.call(t, optimize);
+        recalculateStorageContainers(t);
+        analyzeGraph(t, optimize);
         out.afterAnalyze = { nodes: snapNodes(t), links: snapLinks(t), groups: t.singleToGroupNodeLookup };
-        recalculateStorageContainers.call(t);
+        recalculateStorageContainers(t);
         out.afterUpdate = { nodes: snapNodes(t) };
     } catch (e) {
         out.error = String(e && e.message);

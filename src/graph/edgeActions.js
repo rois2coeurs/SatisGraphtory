@@ -16,16 +16,16 @@ import { compareThroughput, renderThroughputRows } from "./render/throughput";
 import { applyStorageConfig, storageSinkItemId } from "./storage";
 import { isLogisticOrContainer, isMerger, isStorageNode } from "./nodeKinds";
 
-export const recalculateStorageContainers = function () {
-    const nodes = connectedNodes(this.graphData.nodes, this.nodeIn, this.nodeOut);
+export const recalculateStorageContainers = (engine) => {
+    const nodes = connectedNodes(engine.graphData.nodes, engine.nodeIn, engine.nodeOut);
     nodes.forEach(resetDerivedItemFields);
 
-    const condensation = buildCondensation(this.nodeOut, nodes);
+    const condensation = buildCondensation(engine.nodeOut, nodes);
     const superNodeGraphLookupInflated = condensation.groups;
     const derivedGraphOutgoing = condensation.outgoing;
 
     const globalProvideMap = {};
-    const outgoingLinks = linksBySource(this.graphData.links);
+    const outgoingLinks = linksBySource(engine.graphData.links);
 
     const visitGroup = (node) => {
         const thisNodeInflated = superNodeGraphLookupInflated[node];
@@ -206,7 +206,7 @@ export const recalculateStorageContainers = function () {
     }
 };
 
-export const addPath = function (passedThis, source, target) {
+export const addPath = (engine, source, target) => {
     if (source.id === target.id) {
         return;
     }
@@ -234,13 +234,13 @@ export const addPath = function (passedThis, source, target) {
     const targetAllowedIn =
         sinkItemId !== null ? [sinkItemId] : target.allowedIn || [];
 
-    const allPathTypes = passedThis.props.parentAccessor.state.path_type.path_type;
-    const itemsTable = passedThis.props.parentAccessor.state.recipe.item;
+    const allPathTypes = engine.tables().path_type;
+    const itemsTable = engine.tables().item;
 
     let carriesItem = null;
     if ((source.allowedOut || []).length > 1) {
         const claimedItems = new Set(
-            passedThis.graphData.links
+            engine.graphData.links
                 .filter((l) => l.source.id === source.id)
                 .map((l) => l.carriesItem)
                 .filter((item) => item !== null && item !== undefined),
@@ -331,7 +331,7 @@ export const addPath = function (passedThis, source, target) {
     // Matches are collected before removing anything: removePath splices
     // graphData.links, which must not happen while iterating it.
     const replaceReverseEdge = () => {
-        const links = passedThis.graphData.links;
+        const links = engine.graphData.links;
         const reverse = links.filter(
             (d) =>
                 d.source.id === newEdge.target.id &&
@@ -343,7 +343,7 @@ export const addPath = function (passedThis, source, target) {
                     d.target.id === newEdge.target.id) ||
                 newEdge.source.id === newEdge.target.id,
         );
-        reverse.forEach((d) => removePath(d, passedThis));
+        reverse.forEach((d) => removePath(engine, d));
         return existing;
     };
 
@@ -364,8 +364,8 @@ export const addPath = function (passedThis, source, target) {
     }
 
     // check if there are open slots
-    const usedOut = (passedThis.nodeOut[source.id] || []).length;
-    const usedIn = (passedThis.nodeIn[target.id] || []).length;
+    const usedOut = (engine.nodeOut[source.id] || []).length;
+    const usedIn = (engine.nodeIn[target.id] || []).length;
 
     // return early if we can't do anything with this node
     if (
@@ -373,32 +373,33 @@ export const addPath = function (passedThis, source, target) {
         usedIn >= target.instance.input_slots ||
         (!connectsWithoutItems && !hasSharedItems())
     ) {
-        passedThis.updateGraphHelper();
+        engine.updateGraphHelper();
         return;
     }
 
     if (replaceReverseEdge().length === 0) {
-        passedThis.graphData.links.push(newEdge);
+        engine.graphData.links.push(newEdge);
         commitTransportType();
     }
-    passedThis.updateGraphHelper();
+    engine.updateGraphHelper();
 };
 
-export const pathMouseClick = function (d, t) {
+// `element` is the clicked hitbox path.
+export const pathMouseClick = (engine, d, element) => {
     d3.event.stopImmediatePropagation();
-    togglePathSelection(t, d, this.parentElement);
+    togglePathSelection(engine, d, element.parentElement);
 };
 
-export const removePath = function (d, t) {
-    if (t.graphData.links.indexOf(d) === -1) {
+export const removePath = (engine, d) => {
+    if (engine.graphData.links.indexOf(d) === -1) {
         throw new Error("d not found in graph links: " + JSON.stringify(d));
     }
     const outgoing = d.source.id;
     const incoming = d.target.id;
 
-    spliceUtil(t.nodeOut[outgoing], d.target);
-    spliceUtil(t.nodeIn[incoming], d.source);
-    spliceUtil(t.graphData.links, d);
+    spliceUtil(engine.nodeOut[outgoing], d.target);
+    spliceUtil(engine.nodeIn[incoming], d.source);
+    spliceUtil(engine.graphData.links, d);
 
 
     [d.source, d.target].forEach((node) => {
@@ -406,8 +407,8 @@ export const removePath = function (d, t) {
             return;
         }
         const stillConnected =
-            (t.nodeIn[node.id] || []).length > 0 ||
-            (t.nodeOut[node.id] || []).length > 0;
+            (engine.nodeIn[node.id] || []).length > 0 ||
+            (engine.nodeOut[node.id] || []).length > 0;
         if (stillConnected) return;
 
         delete node.transportType;
@@ -422,8 +423,8 @@ export const removePath = function (d, t) {
             // a storage keeps its configured item (and transport type)
             applyStorageConfig(
                 node,
-                t.props.parentAccessor.state.recipe.item,
-                t,
+                engine.tables().item,
+                engine,
             );
         }
     });
@@ -438,7 +439,7 @@ const pathMidpoint = (el) => {
 
 // Places the tier label and the throughput rows of each link at the
 // middle of its path; d.point caches the midpoint for the "y" pass.
-export const calculateLabelPositions = function (link_label) {
+export const calculateLabelPositions = (link_label) => {
     // y offset of a throughput row: its index (tempIndex by data-key) * 20
     const rowY = (el, d, offset) =>
         d.point.y + d.tempIndex[d3.select(el).attr("data-key")] * 20 + offset;
@@ -483,7 +484,7 @@ const linkThroughputStatus = (item, d) =>
 
 // Enter: tier label and throughput group of newly added links, then
 // redraws the throughput rows of every link.
-export const insertEdgeLabel = function (elem) {
+export const insertEdgeLabel = (engine, elem) => {
     // Perhaps not needed!
     const link_label = elem.append("g").attr("class", "textLabel");
 
@@ -491,12 +492,12 @@ export const insertEdgeLabel = function (elem) {
 
     elem.append("g").attr("class", "resourceThroughput");
 
-    updateLinkThroughputRows(this);
+    updateLinkThroughputRows(engine);
 };
 
 // Update: the throughput rows of every link of the graph.
-const updateLinkThroughputRows = (t) => {
-    const linksGroup = t.graphLinksGroup;
+const updateLinkThroughputRows = (engine) => {
+    const linksGroup = engine.graphLinksGroup;
     linksGroup.selectAll("." + constants.lineLimitedThroughputText).remove();
     linksGroup.selectAll("." + constants.lineLimitedThroughputClass).remove();
 

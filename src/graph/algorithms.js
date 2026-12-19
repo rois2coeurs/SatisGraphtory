@@ -74,6 +74,32 @@ export const stronglyConnectedComponents = (graph) => {
 // strongly connected component ("group") at a time, in topological order of
 // the condensed graph, so loops are handled as a single unit.
 
+// Adjacency of `links`: nodeOut[id] / nodeIn[id] list the downstream /
+// upstream neighbour nodes of node `id`, one entry per link, in link order.
+// Only nodes with links appear.
+export const buildAdjacency = (links) => {
+    const nodeIn = {};
+    const nodeOut = {};
+    links.forEach((link) => {
+        const outgoing = link.source.id;
+        const incoming = link.target.id;
+        nodeOut[outgoing] = nodeOut[outgoing] || [];
+        nodeIn[incoming] = nodeIn[incoming] || [];
+        nodeOut[outgoing].push(link.target);
+        nodeIn[incoming].push(link.source);
+    });
+    return { nodeIn, nodeOut };
+};
+
+// Recomputes engine.nodeIn / engine.nodeOut from engine.graphData.links.
+// removePath keeps them up to date incrementally; anything that replaces
+// or adds links calls this (updateGraph does, before rendering).
+export const rebuildAdjacency = (engine) => {
+    const { nodeIn, nodeOut } = buildAdjacency(engine.graphData.links);
+    engine.nodeIn = nodeIn;
+    engine.nodeOut = nodeOut;
+};
+
 // Nodes that have at least one link (keys of nodeIn / nodeOut), resolved to
 // node objects. Ids are compared as strings, first matching node wins.
 export const connectedNodes = (nodes, nodeIn, nodeOut) => {

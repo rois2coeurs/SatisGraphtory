@@ -11,15 +11,21 @@ import {
 import { appendMarkerAttributes } from "./markerActions";
 import {
     add_node,
+    applyOverclock,
     assignMissingIds,
-    editEfficiencyArc,
     nextFreeId,
+    overclockLabelElement,
+    repaintEfficiencyArcs,
+    tierLabelElement,
     updateAllOverclockCalculations,
+    updateNodeTierExternal,
 } from "./nodeActions";
+import { setStorageConfig } from "./storage";
 import { buildShareCode } from "./codec";
 import constants from "./constants";
 import { fromDocument, takeSnapshot, toCompact } from "./snapshot";
 import { installEditorControls } from "./editorControls";
+import { rebuildAdjacency } from "./algorithms";
 import {
     deselectAll,
     selectAllNodes,
@@ -29,105 +35,181 @@ import {
 
 const CHANGE_DELAY_MS = 250;
 
-export function createGraphEngine(parentAccessor) {
-    const t = {
-        state: shallowReactive({ snapToGrid: true }),
-        props: { parentAccessor },
+// `tables()` returns the game data tables (item, recipe, path_type, ...);
+// `initialGraph` is the document (see snapshot.js fromDocument) loaded by
+// mount().
+export function createGraphEngine({ tables, initialGraph }) {
+    // Every field of the engine is declared here; other modules read and
+    // write them but never add new ones.
+    const engine = {
+        // Reactive UI state read by the Vue components: snapToGrid,
+        // showAllBelts, selectedNode / selectedPath / selectedCount
+        // (selection.js), contextMenu, canUndo / canRedo (editorControls.js).
+        // `revision` counts model changes made through the engine (every
+        // redraw and the set* methods below): read it in a computed to
+        // re-evaluate when a node changes (nodes themselves aren't reactive).
+        state: shallowReactive({ snapToGrid: true, revision: 0 }),
+        // Game data tables (database store).
+        tables,
+
+        // --- model ---
+        // { nodes, links } being edited (links hold node objects).
+        graphData: null,
+        // Next free node id.
+        id: 0,
+        // Adjacency: node id -> neighbour nodes (upstream / downstream).
+        nodeIn: {},
+        nodeOut: {},
+        // node id -> strongly connected group, from the last analysis.
+        singleToGroupNodeLookup: null,
+        // Selected node objects (selection.js).
+        selection: new Set(),
+        // Copied subgraph (JSON of a compact graph) and how many times it
+        // was pasted (editorControls.js).
+        clipboard: null,
+        pasteCount: 0,
+        // Error of the last mount() when the initial graph couldn't be
+        // loaded (the engine then starts empty), else null.
+        loadError: null,
+
+        // --- rendering ---
+        // The <svg> element the graph is drawn in (given to mount()).
+        svgElement: null,
+        // d3 selections / objects, set by createGraph.
+        inputSvg: null,
+        svgGroup: null,
+        graphNodesGroup: null,
+        graphLinksGroup: null,
+        dragLine: null,
+        zoom_handler: null,
+        simulation: null,
+
+        // --- transient interaction state (not reactive) ---
+        // Mouse/keyboard state of the current gesture (nodeActions.js,
+        // mouseEvents.js, keyboardEvents.js).
+        interaction: {
+            // Shift was down on mousedown over a node: dragging draws a link.
+            shiftHeld: false,
+            // Id of the node the link drag started from.
+            sourceId: null,
+            // Node the link drag started from / node under the mouse.
+            mouseDragSource: null,
+            mouseOverNode: null,
+            // The dragged node was pinned before the drag / has moved.
+            wasFixed: false,
+            wasMoved: false,
+            // keyCode of the key held down (ignore key repeat).
+            pressedKey: null,
+        },
+        // A node is being dragged (keeps the simulation warm).
+        isDraggingNode: false,
+        // Nodes moved along with the dragged node of a multi-selection
+        // (mouseEvents.js), or null.
+        groupDrag: null,
+        // Swallow the canvas click that ends a box selection (selection.js).
+        suppressCanvasClick: false,
     };
 
-    t.setState = (patch) => Object.assign(t.state, patch);
-    t.selection = new Set();
+    engine.setState = (patch) => Object.assign(engine.state, patch);
 
-    t.deselectAll = () => deselectAll(t);
-    t.selectAll = () => selectAllNodes(t);
+    engine.deselectAll = () => deselectAll(engine);
+    engine.selectAll = () => selectAllNodes(engine);
 
-    // One debounced "graph changed" notification, consumed by undo history
-    // and autosave. Anything that edits the graph calls markChanged();
-    // listeners get one snapshot ({ compact, key }) once edits pause.
-    const changeListeners = new Set();
+    // Events (engine.on(name, listener) returns an unsubscribe function):
+    //  - "change"    (snapshot): the graph was edited. Debounced: anything
+    //                that edits the graph calls markChanged(); listeners get
+    //                one snapshot ({ compact, key }) once edits pause.
+    //                Consumed by undo history and autosave.
+    //  - "loadError" (error): mount() couldn't load the initial graph and
+    //                started empty (also kept in engine.loadError for
+    //                listeners attached after mount).
+    const listeners = { change: new Set(), loadError: new Set() };
+
+    engine.on = (event, listener) => {
+        listeners[event].add(listener);
+        return () => listeners[event].delete(listener);
+    };
+
+    const emit = (event, payload) => {
+        listeners[event].forEach((listener) => listener(payload));
+    };
+
     let changeTimer = null;
 
     const emitChange = () => {
         clearTimeout(changeTimer);
         changeTimer = null;
-        if (!t.graphData) return;
-        const snapshot = t.snapshot();
-        changeListeners.forEach((listener) => listener(snapshot));
+        if (!engine.graphData) return;
+        emit("change", engine.snapshot());
     };
 
-    t.markChanged = () => {
+    engine.markChanged = () => {
         clearTimeout(changeTimer);
         changeTimer = setTimeout(emitChange, CHANGE_DELAY_MS);
     };
 
     // Deliver a pending notification now (e.g. before undo).
-    t.flushChanges = () => {
+    engine.flushChanges = () => {
         if (changeTimer) emitChange();
     };
 
-    // Returns a function that removes the listener.
-    t.onGraphChange = (listener) => {
-        changeListeners.add(listener);
-        return () => changeListeners.delete(listener);
+    installEditorControls(engine);
+
+    engine.addNode = (nodeData) => {
+        add_node(engine, nodeData);
     };
 
-    installEditorControls(t);
-
-    t.addNode = (nodeData) => {
-        add_node(nodeData, t);
-    };
-
-    t.resetCamera = () => {
-        t.inputSvg
+    engine.resetCamera = () => {
+        engine.inputSvg
             .transition()
             .duration(constants.resetCameraDurationMs)
-            .call(t.zoom_handler.transform, d3.zoomIdentity);
-        t.updateGraphHelper();
+            .call(engine.zoom_handler.transform, d3.zoomIdentity);
+        engine.updateGraphHelper();
     };
 
-    t.jiggle = () => {
-        t.graphData.nodes.forEach((node) => {
+    engine.jiggle = () => {
+        engine.graphData.nodes.forEach((node) => {
             node.x = 0;
             node.y = 0;
         });
-        t.updateGraphHelper();
+        engine.updateGraphHelper();
     };
 
-    t.fixNodes = () => {
-        t.graphData.nodes.forEach((node) => {
+    engine.fixNodes = () => {
+        engine.graphData.nodes.forEach((node) => {
             node.fx = node.x;
             node.fy = node.y;
         });
-        t.updateGraphHelper();
+        engine.updateGraphHelper();
     };
 
-    t.unfixNodes = () => {
-        t.graphData.nodes.forEach((node) => {
+    engine.unfixNodes = () => {
+        engine.graphData.nodes.forEach((node) => {
             node.fx = null;
             node.fy = null;
             node.vx = 0;
             node.vy = 0;
         });
-        t.updateGraphHelper();
+        engine.updateGraphHelper();
     };
 
-    t.createGraph = (inputSvg, nodes = [], links = []) => {
-        t.graphData = { nodes, links };
+    engine.createGraph = (inputSvg, nodes = [], links = []) => {
+        engine.graphData = { nodes, links };
 
-        t.id = nextFreeId(nodes);
-        assignMissingIds(nodes, t);
-        t.inputSvg = inputSvg;
+        engine.id = nextFreeId(nodes);
+        assignMissingIds(engine, nodes);
+        engine.inputSvg = inputSvg;
 
-        t.svgGroup = inputSvg
+        engine.svgGroup = inputSvg
             .append("g")
             .attr("class", "objects")
             .attr("id", "svgGroup");
 
-        const graphObjects = t.svgGroup;
+        const graphObjects = engine.svgGroup;
 
         inputSvg.on("click", function () {
-            if (t.suppressCanvasClick) return;
-            deselectAll(t);
+            if (engine.suppressCanvasClick) return;
+            deselectAll(engine);
         });
 
         // Shift-drag (or Shift+Ctrl-drag to add) on empty canvas: box select.
@@ -139,18 +221,14 @@ export function createGraphEngine(parentAccessor) {
                 return;
             }
             ev.preventDefault();
-            startBoxSelection(t);
+            startBoxSelection(engine);
         });
 
         d3.select(window)
-            .on("keydown", function (d) {
-                svgKeyDown.call(this, d, t);
-            })
-            .on("keyup", function (d) {
-                svgKeyUp.call(this, d, t);
-            });
+            .on("keydown", () => svgKeyDown(engine))
+            .on("keyup", () => svgKeyUp(engine));
 
-        t.zoom_handler = d3
+        engine.zoom_handler = d3
             .zoom()
             .on("zoom", () => zoom_actions(graphObjects))
             // d3's default filter drops every ctrl-modified event, which left
@@ -162,7 +240,7 @@ export function createGraphEngine(parentAccessor) {
                 return !ev.ctrlKey && !ev.metaKey && !ev.shiftKey && !ev.button;
             })
             .scaleExtent(constants.zoomExtent);
-        t.zoom_handler(inputSvg);
+        engine.zoom_handler(inputSvg);
         inputSvg.on("dblclick.zoom", null);
 
         const defs = graphObjects.append("defs");
@@ -232,7 +310,7 @@ export function createGraphEngine(parentAccessor) {
         feMerge.append("feMergeNode").attr("in", "offsetBlur");
         feMerge.append("feMergeNode").attr("in", "SourceGraphic");
 
-        t.dragLine = graphObjects
+        engine.dragLine = graphObjects
             .append("g")
             .append("svg:path")
             .attr("class", "link dragline line-object hidden")
@@ -248,88 +326,129 @@ export function createGraphEngine(parentAccessor) {
             .append("g")
             .attr("class", "nodes-g-group");
 
-        const simulation = initSimulation();
+        const simulation = initSimulation(engine);
 
-        t.graphNodesGroup = graphNodesGroup;
-        t.graphLinksGroup = graphLinksGroup;
-        t.simulation = simulation;
-        t.updateGraphHelper();
+        engine.graphNodesGroup = graphNodesGroup;
+        engine.graphLinksGroup = graphLinksGroup;
+        engine.simulation = simulation;
+        engine.updateGraphHelper();
     };
 
-    t.updateGraphHelper = () => {
-        updateGraph.call(t, t.simulation, t.graphNodesGroup, t.graphLinksGroup);
-        syncSelectionClasses(t);
-        t.markChanged();
+    const bumpRevision = () => {
+        engine.state.revision += 1;
     };
 
-    t.clearGraphDataRaw = () => {
-        const parent = d3.select(d3.select("#mainRender").node().parentElement);
-        d3.select("#mainRender").selectAll("*").remove();
-        d3.select("#mainRender").remove();
-
-        return parent.append("svg").attr("id", "mainRender");
+    engine.updateGraphHelper = () => {
+        bumpRevision();
+        updateGraph(engine);
+        syncSelectionClasses(engine);
+        engine.markChanged();
     };
 
-    t.clearGraphData = () => {
-        deselectAll(t);
-        const svg = t.clearGraphDataRaw();
-        t.createGraph(svg);
+    // Empties the svg element (createGraph then redraws into it and
+    // re-registers its listeners and zoom).
+    engine.clearGraphDataRaw = () => {
+        const svg = d3.select(engine.svgElement);
+        svg.interrupt();
+        svg.selectAll("*").remove();
+        return svg;
     };
 
-    t.loadGraphData = (data) => {
+    engine.clearGraphData = () => {
+        deselectAll(engine);
+        const svg = engine.clearGraphDataRaw();
+        engine.createGraph(svg);
+    };
+
+    engine.loadGraphData = (data) => {
         // Decode before touching the SVG so a bad payload leaves the current
         // graph intact.
         const { nodes, links } = fromDocument(
             data,
-            t.props.parentAccessor.state.recipe,
+            engine.tables(),
         );
-        const svg = t.clearGraphDataRaw();
-        t.createGraph(svg, nodes, links);
+        const svg = engine.clearGraphDataRaw();
+        engine.createGraph(svg, nodes, links);
     };
 
     // { compact, key } of the current graph (see snapshot.js).
-    t.snapshot = () => takeSnapshot(t.graphData);
+    engine.snapshot = () => takeSnapshot(engine.graphData);
 
     // Replace the whole graph (e.g. when switching schematics).
-    t.replaceGraphData = (data) => {
-        deselectAll(t);
-        t.loadGraphData(data);
-        t.analyze();
+    engine.replaceGraphData = (data) => {
+        deselectAll(engine);
+        engine.loadGraphData(data);
+        engine.analyze();
         // Undo must not cross schematics: history belongs to the old graph.
-        t.resetHistory();
+        engine.resetHistory();
     };
 
     // Share code for the current graph (the part of a share link after '#').
-    t.buildShareCode = () => buildShareCode(toCompact(t.graphData));
+    engine.buildShareCode = () => buildShareCode(toCompact(engine.graphData));
 
-    // analyzeGraph only computes; repaint the arcs from its results.
-    const repaintEfficiencyArcs = () =>
-        editEfficiencyArc("efficiency", 59, 322);
-
-    t.analyze = () => {
-        analyzeGraph.call(t);
-        repaintEfficiencyArcs();
-        t.updateGraphHelper();
+    engine.analyze = () => {
+        rebuildAdjacency(engine);
+        analyzeGraph(engine);
+        // analyzeGraph only computes; repaint the arcs from its results.
+        repaintEfficiencyArcs(engine);
+        engine.updateGraphHelper();
     };
 
-    t.optimize = () => {
-        analyzeGraph.call(t, true);
-        repaintEfficiencyArcs();
-        updateAllOverclockCalculations();
-        t.updateGraphHelper();
+    engine.optimize = () => {
+        rebuildAdjacency(engine);
+        analyzeGraph(engine, true);
+        repaintEfficiencyArcs(engine);
+        updateAllOverclockCalculations(engine);
+        engine.updateGraphHelper();
     };
 
-    t.mount = () => {
+    // --- model edits from the UI; each one redraws what it changed ---
+
+    // Switch a node or link to `instance` (one of its upgradeTypes).
+    engine.setNodeTier = (nodeOrLink, instance) => {
+        nodeOrLink.instance = instance;
+        updateNodeTierExternal(tierLabelElement(engine, nodeOrLink));
+        engine.updateGraphHelper();
+    };
+
+    // Set a machine's overclock (percent) and refresh its label.
+    engine.setOverclock = (node, overclock) => {
+        applyOverclock(node, overclock, overclockLabelElement(engine, node));
+        bumpRevision();
+        engine.markChanged();
+    };
+
+    // Show every link's throughput rows, or only those of links with a
+    // problem.
+    engine.setShowAllBelts = (value) => {
+        engine.setState({ showAllBelts: value });
+        engine.graphLinksGroup
+            .selectAll(".link-has-no-problems")
+            .classed("hiddenGraphElement", !value);
+        engine.graphLinksGroup
+            .selectAll(".link-has-problems")
+            .classed("hiddenGraphElement", false);
+    };
+
+    // Change a storage node's mode / item / rate (see storage.js).
+    engine.setStorageConfig = (node, patch) => {
+        setStorageConfig(engine, node, patch);
+    };
+
+    // Draws the initial graph into `svgElement`.
+    engine.mount = (svgElement) => {
+        engine.svgElement = svgElement;
         try {
-            t.loadGraphData(t.props.parentAccessor.state.coreGraphData);
+            engine.loadGraphData(initialGraph);
         } catch (e) {
             console.error("Failed to load graph, starting empty", e);
-            t.loadError = e;
-            t.createGraph(t.clearGraphDataRaw());
+            engine.loadError = e;
+            emit("loadError", e);
+            engine.createGraph(engine.clearGraphDataRaw());
         }
-        t.analyze();
-        t.resetHistory();
+        engine.analyze();
+        engine.resetHistory();
     };
 
-    return t;
+    return engine;
 }

@@ -1,15 +1,12 @@
 <script setup>
 import { computed } from 'vue';
-import * as d3 from 'd3';
 import {
+    adjacentTier,
     can_downgrade_tier,
     can_upgrade_tier,
     close_context_menu,
     delete_node,
-    downgrade_node_tier,
     duplicate_node,
-    updateNodeTierExternal,
-    upgrade_node_tier,
 } from '../graph/nodeActions';
 import { selectNode } from '../graph/selection';
 import {
@@ -17,7 +14,6 @@ import {
     STORAGE_MODE_SOURCE,
     isStorageNode,
     isStorageSource,
-    setStorageConfig,
 } from '../graph/storage';
 
 const props = defineProps({
@@ -46,32 +42,30 @@ function inspect() {
 }
 
 function duplicate() {
-    duplicate_node(node.value, props.engine);
+    duplicate_node(props.engine, node.value);
     close_context_menu(props.engine);
 }
 
-function refreshAfterTierChange(changedNode) {
-    updateNodeTierExternal(d3.select('#node-level-accessor-' + changedNode.id));
-    if (props.engine.state.selectedNode === changedNode) {
-        // force the (non-deep-reactive) SelectorPanel to re-read the mutated node
-        props.engine.setState({ selectedNode: null });
-        props.engine.setState({ selectedNode: changedNode });
+// step: +1 upgrade, -1 downgrade
+function changeTier(step) {
+    const changedNode = node.value;
+    const instance = adjacentTier(changedNode, step);
+    if (instance) {
+        props.engine.setNodeTier(changedNode, instance);
+        if (props.engine.state.selectedNode === changedNode) {
+            // force the (non-deep-reactive) SelectorPanel to re-read the mutated node
+            reselect(changedNode);
+        }
     }
-    props.engine.updateGraphHelper();
+    close_context_menu(props.engine);
 }
 
 function upgrade() {
-    if (upgrade_node_tier(node.value)) {
-        refreshAfterTierChange(node.value);
-    }
-    close_context_menu(props.engine);
+    changeTier(1);
 }
 
 function downgrade() {
-    if (downgrade_node_tier(node.value)) {
-        refreshAfterTierChange(node.value);
-    }
-    close_context_menu(props.engine);
+    changeTier(-1);
 }
 
 function reselect(changedNode) {
@@ -91,7 +85,7 @@ function storageSettings() {
 
 function toggleStorageMode() {
     const changedNode = node.value;
-    setStorageConfig(props.engine, changedNode, {
+    props.engine.setStorageConfig(changedNode, {
         mode: isSource.value ? STORAGE_MODE_SINK : STORAGE_MODE_SOURCE,
     });
     if (props.engine.state.selectedNode === changedNode) {
@@ -101,7 +95,7 @@ function toggleStorageMode() {
 }
 
 function remove() {
-    delete_node(node.value, props.engine);
+    delete_node(props.engine, node.value);
     props.engine.updateGraphHelper();
     close_context_menu(props.engine);
 }

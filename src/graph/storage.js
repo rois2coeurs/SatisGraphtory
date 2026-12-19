@@ -45,15 +45,15 @@ export const normalizeStorageConfig = (config = {}) => {
     };
 };
 
-const isConnected = (node, t) =>
-    !!t &&
-    ((t.nodeIn && (t.nodeIn[node.id] || []).length > 0) ||
-        (t.nodeOut && (t.nodeOut[node.id] || []).length > 0));
+const isConnected = (node, engine) =>
+    !!engine &&
+    ((engine.nodeIn && (engine.nodeIn[node.id] || []).length > 0) ||
+        (engine.nodeOut && (engine.nodeOut[node.id] || []).length > 0));
 
 // Derive the graph-engine fields of a storage node from node.storage.
-// `t` (the graph engine) is optional; when given, a connected node keeps the
+// `engine` (the graph engine) is optional; when given, a connected node keeps the
 // transport type its links committed it to.
-export function applyStorageConfig(node, itemsTable, t = null) {
+export function applyStorageConfig(node, itemsTable, engine = null) {
     node.storage = normalizeStorageConfig(node.storage);
     const { mode, itemId, rate } = node.storage;
     const item =
@@ -75,7 +75,7 @@ export function applyStorageConfig(node, itemsTable, t = null) {
         delete node.timePerInfinite;
         delete node.allowedInClobbered;
         node.allowedOut = [];
-        if (!isConnected(node, t)) {
+        if (!isConnected(node, engine)) {
             node.allowedIn = [];
             node.containedItems = item ? [item] : [];
         }
@@ -83,7 +83,7 @@ export function applyStorageConfig(node, itemsTable, t = null) {
 
     if (item) {
         node.transportType = transportTypeForItem(item);
-    } else if (!isConnected(node, t)) {
+    } else if (!isConnected(node, engine)) {
         delete node.transportType;
     }
 
@@ -91,14 +91,14 @@ export function applyStorageConfig(node, itemsTable, t = null) {
 }
 
 // Links of `node` that can't survive the given storage config.
-function incompatibleLinks(node, config, itemsTable, t) {
+function incompatibleLinks(node, config, itemsTable, engine) {
     const item =
         config.itemId == null
             ? null
             : rowById(itemsTable, config.itemId);
     const transport = item ? transportTypeForItem(item) : null;
 
-    return t.graphData.links.filter((link) => {
+    return engine.graphData.links.filter((link) => {
         const incoming = link.target.id === node.id;
         const outgoing = link.source.id === node.id;
         if (!incoming && !outgoing) return false;
@@ -131,15 +131,15 @@ function incompatibleLinks(node, config, itemsTable, t) {
 
 // Change a storage node's mode / item / rate from the UI: drops links that
 // no longer make sense, re-derives the node, and redraws the graph.
-export function setStorageConfig(t, node, patch) {
-    const itemsTable = t.props.parentAccessor.state.recipe.item;
+export function setStorageConfig(engine, node, patch) {
+    const itemsTable = engine.tables().item;
     const next = normalizeStorageConfig({ ...node.storage, ...patch });
 
-    incompatibleLinks(node, next, itemsTable, t).forEach((link) =>
-        removePath(link, t),
+    incompatibleLinks(node, next, itemsTable, engine).forEach((link) =>
+        removePath(engine, link),
     );
 
     node.storage = next;
-    applyStorageConfig(node, itemsTable, t);
-    t.updateGraphHelper();
+    applyStorageConfig(node, itemsTable, engine);
+    engine.updateGraphHelper();
 }

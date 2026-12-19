@@ -18,10 +18,10 @@ const hasId = (node) => Number.isFinite(node.id);
 export const nextFreeId = (nodes) =>
     nodes.reduce((next, node) => (hasId(node) ? Math.max(next, node.id + 1) : next), 0);
 
-// Gives every node lacking a numeric id a fresh one, starting at t.id.
-export const assignMissingIds = (nodes, t) => {
+// Gives every node lacking a numeric id a fresh one, starting at engine.id.
+export const assignMissingIds = (engine, nodes) => {
     nodes.forEach((node) => {
-        if (!hasId(node)) node.id = t.id++;
+        if (!hasId(node)) node.id = engine.id++;
     });
 };
 
@@ -31,12 +31,12 @@ export const effectiveOutputSlots = (node) =>
         ? 0
         : Math.max(node.instance.output_slots, (node.allowedOut || []).length);
 
-export const add_node = (d, t) => {
-    const zoomData = parseSvg(d3.select("#svgGroup").attr("transform"));
+export const add_node = (engine, d) => {
+    const zoomData = parseSvg(engine.svgGroup.attr("transform"));
 
     var viewCenter = [];
 
-    const bodyEl = document.getElementById("svgParent");
+    const bodyEl = engine.svgElement.parentElement;
     const width = bodyEl.clientWidth;
     const height = bodyEl.clientHeight;
 
@@ -46,7 +46,7 @@ export const add_node = (d, t) => {
         0.5 * (height / zoomData.scaleY) -
         zoomData.translateY / zoomData.scaleY;
 
-    if (!hasId(d)) d.id = t.id++;
+    if (!hasId(d)) d.id = engine.id++;
     d.x = d.x || 0;
     d.y = d.y || 0;
 
@@ -54,26 +54,26 @@ export const add_node = (d, t) => {
     d.fy = viewCenter[1];
 
     d.overclock = d.overclock || 100;
-    t.graphData.nodes.push(d);
-    t.updateGraphHelper();
+    engine.graphData.nodes.push(d);
+    engine.updateGraphHelper();
 };
 
-export const delete_node = function (node, t) {
-    unselectNode(t, node);
+export const delete_node = (engine, node) => {
+    unselectNode(engine, node);
 
-    const toSplice = t.graphData.links.filter(function (l) {
+    const toSplice = engine.graphData.links.filter(function (l) {
         return l.source.id === node.id || l.target.id === node.id;
     });
 
     toSplice.map(function (l) {
-        removePath(l, t);
+        removePath(engine, l);
     });
-    spliceUtil(t.graphData.nodes, node);
+    spliceUtil(engine.graphData.nodes, node);
 };
 
-export const duplicate_node = (original, t) => {
+export const duplicate_node = (engine, original) => {
     const clone = {
-        id: t.id++,
+        id: engine.id++,
         x: (original.x || 0) + constants.duplicateOffset,
         y: (original.y || 0) + constants.duplicateOffset,
         fx: (original.fx ?? original.x ?? 0) + constants.duplicateOffset,
@@ -104,9 +104,18 @@ export const duplicate_node = (original, t) => {
         }
     }
 
-    t.graphData.nodes.push(clone);
-    t.updateGraphHelper();
+    engine.graphData.nodes.push(clone);
+    engine.updateGraphHelper();
     return clone;
+};
+
+// The tier `step` places (+1 up, -1 down) from the current one of a node
+// or link, or null when there is none.
+export const adjacentTier = (node, step) => {
+    if (!node.upgradeTypes) return null;
+    const index = node.upgradeTypes.indexOf(node.instance) + step;
+    if (index < 0 || index >= node.upgradeTypes.length) return null;
+    return node.upgradeTypes[index];
 };
 
 export const can_upgrade_tier = (node) =>
@@ -130,17 +139,17 @@ export const downgrade_node_tier = (node) => {
     return true;
 };
 
-export const node_clicked = function (d, t) {
+export const node_clicked = (engine, d) => {
     const ev = d3.event;
     if (ev && (ev.ctrlKey || ev.metaKey || ev.shiftKey)) {
-        toggleNodeSelection(t, d);
+        toggleNodeSelection(engine, d);
     } else {
-        selectNode(t, d);
+        selectNode(engine, d);
     }
 };
 
-export const open_context_menu = function (node, t) {
-    t.setState({
+export const open_context_menu = (engine, node) => {
+    engine.setState({
         contextMenu: {
             node,
             x: d3.event.clientX,
@@ -149,34 +158,33 @@ export const open_context_menu = function (node, t) {
     });
 };
 
-export const close_context_menu = function (t) {
-    t.setState({ contextMenu: null });
+export const close_context_menu = (engine) => {
+    engine.setState({ contextMenu: null });
 };
 
-export const node_mouse_over = function (d, graphSvg) {
-    graphSvg.setState({ mouseOverNode: d3.select(this).datum() });
-    d3.select(this).classed(constants.graphNodeHoverClass, true);
+// `element` is the node's <g> element.
+export const node_mouse_over = (engine, d, element) => {
+    engine.interaction.mouseOverNode = d;
+    d3.select(element).classed(constants.graphNodeHoverClass, true);
 };
 
-export const node_mouse_out = function (d, graphSvg) {
-    graphSvg.setState({ mouseOverNode: null });
-    d3.select(this).classed(constants.graphNodeHoverClass, false);
+export const node_mouse_out = (engine, element) => {
+    engine.interaction.mouseOverNode = null;
+    d3.select(element).classed(constants.graphNodeHoverClass, false);
 };
 
-export const node_mouse_down = function (d, graphSvg) {
+export const node_mouse_down = (engine, d, element) => {
     if (d3.event.shiftKey) {
-        graphSvg.setState({
-            shiftHeld: true,
-            sourceId: d3.select(this).datum().id,
-        });
+        engine.interaction.shiftHeld = true;
+        engine.interaction.sourceId = d.id;
     } else {
-        d3.select(this).classed(constants.graphNodeGrabbedClass, true);
+        d3.select(element).classed(constants.graphNodeGrabbedClass, true);
     }
 };
 
-export const node_mouse_up = function (d, graphSvg) {
+export const node_mouse_up = (engine) => {
     // Only triggered if it's not a drag
-    graphSvg.setState({ shiftHeld: false });
+    engine.interaction.shiftHeld = false;
 };
 
 const overClockCalculation = (d, percentage_metric, offset, endOffsetRaw) => {
@@ -192,12 +200,11 @@ const overClockCalculation = (d, percentage_metric, offset, endOffsetRaw) => {
     return arc({ startAngle: start, endAngle: end });
 };
 
-export const addEfficiencyArc = (
-    parent,
-    percentage_metric,
-    offset,
-    endOffset,
-) => {
+// Efficiency arc around machine nodes: d.efficiency (0..1) drawn from
+// `offset` degrees over `endOffset` degrees.
+const EFFICIENCY_ARC = { metric: "efficiency", offset: 59, endOffset: 322 };
+
+export const addEfficiencyArc = (engine, parent) => {
     parent
         .append("path")
         .filter(function (d) {
@@ -207,7 +214,7 @@ export const addEfficiencyArc = (
         .attr("fill", "none")
         .attr("stroke-width", 8);
 
-    editEfficiencyArc(percentage_metric, offset, endOffset);
+    repaintEfficiencyArcs(engine);
 };
 
 // Red (0%) -> yellow (50%) -> green (100%) hex colour of a percentage.
@@ -226,8 +233,11 @@ const perc2color = (perc) => {
     return "#" + ("000000" + h.toString(16)).slice(-6);
 };
 
-export const editEfficiencyArc = (percentage_metric, offset, endOffset) => {
-    d3.selectAll("." + constants.overclockedArcClass)
+// Redraws the efficiency arcs of every node from the last analysis.
+export const repaintEfficiencyArcs = (engine) => {
+    const { metric: percentage_metric, offset, endOffset } = EFFICIENCY_ARC;
+    engine.graphNodesGroup
+        .selectAll("." + constants.overclockedArcClass)
         .attr("d", function (d) {
             return overClockCalculation(
                 d,
@@ -265,41 +275,52 @@ export const addNodeImage = (parent) => {
         .attr("width", 100);
 };
 
-export const updateAllOverclockCalculations = () => {
-    updateOverclock(d3.selectAll("." + constants.overclockedTextClass));
+// Refreshes the overclock label of every node.
+export const updateAllOverclockCalculations = (engine) => {
+    updateOverclock(
+        engine.graphNodesGroup.selectAll("." + constants.overclockedTextClass),
+    );
 };
 
-// Mouse wheel on a node (overclockOverride null): +-1 overclock, wrapping
-// within constants.minOverclock..maxOverclock. Otherwise sets the given
-// overclock and refreshes selectedElem's label.
-export const adjustOverclock = function (
-    d,
-    overclockOverride = null,
-    selectedElem = null,
-) {
-    if (overclockOverride === null) {
-        d3.event.stopImmediatePropagation();
-        let roughEstimate = -1;
+// The tier label group of a node, or the label group of a link.
+export const tierLabelElement = (engine, nodeOrLink) =>
+    nodeOrLink.source
+        ? engine.graphLinksGroup.select(
+            "#path-parent" + nodeOrLink.source.id + "-" + nodeOrLink.target.id,
+        )
+        : engine.graphNodesGroup.select("#node-level-accessor-" + nodeOrLink.id);
 
-        if (d3.event.deltaY < 0) {
-            roughEstimate = 1;
-        }
+// The overclock label of a node.
+export const overclockLabelElement = (engine, node) =>
+    engine.graphNodesGroup.select("#node-overclock-accessor-" + node.id);
 
-        d.overclock = d.overclock + roughEstimate;
-        // wrap around within minOverclock..maxOverclock
-        const overclockSteps = constants.maxOverclock - constants.minOverclock + 1;
-        if (d.overclock < constants.minOverclock) {
-            d.overclock = overclockSteps + d.overclock;
-        } else if (d.overclock > constants.maxOverclock) {
-            d.overclock = d.overclock - overclockSteps;
-        }
-        updateOverclock(
-            d3.select(this).select("." + constants.overclockedTextClass),
-        );
-    } else {
-        d.overclock = overclockOverride;
-        updateOverclock(selectedElem);
+// Mouse wheel on node `d` (its <g> element `element`): +-1 overclock,
+// wrapping within constants.minOverclock..maxOverclock.
+export const adjustOverclock = (d, element) => {
+    d3.event.stopImmediatePropagation();
+    let roughEstimate = -1;
+
+    if (d3.event.deltaY < 0) {
+        roughEstimate = 1;
     }
+
+    d.overclock = d.overclock + roughEstimate;
+    // wrap around within minOverclock..maxOverclock
+    const overclockSteps = constants.maxOverclock - constants.minOverclock + 1;
+    if (d.overclock < constants.minOverclock) {
+        d.overclock = overclockSteps + d.overclock;
+    } else if (d.overclock > constants.maxOverclock) {
+        d.overclock = d.overclock - overclockSteps;
+    }
+    updateOverclock(
+        d3.select(element).select("." + constants.overclockedTextClass),
+    );
+};
+
+// Sets the overclock of `d` and refreshes its label `textElement`.
+export const applyOverclock = (d, overclock, textElement) => {
+    d.overclock = overclock;
+    updateOverclock(textElement);
 };
 
 export const updateOverclock = function (textElement) {
@@ -332,7 +353,7 @@ const MISSING_ITEM_SIDES = {
         arrow: { x: -56 - 25, y: 3 },
         iconX: (index) => -58 - 28 - 28 - 28 * index,
         iconY: 3,
-        connect: (t, node, other) => addPath(t, other, node),
+        connect: (engine, node, other) => addPath(engine, other, node),
     },
     out: {
         neighbours: "nodeOut",
@@ -342,17 +363,17 @@ const MISSING_ITEM_SIDES = {
         arrow: { x: 58, y: -28 },
         iconX: (index) => 85 + 28 * index,
         iconY: -28,
-        connect: (t, node, other) => addPath(t, node, other),
+        connect: (engine, node, other) => addPath(engine, node, other),
     },
 };
 
 // Arrow + one icon per distinct missing item on one side of a node: items
 // the node accepts (in) / produces (out) that no connected node provides /
 // takes. Clicking an icon links the node to the first node that can.
-const renderMissingItems = (t, element, d, sideName) => {
+const renderMissingItems = (engine, element, d, sideName) => {
     const side = MISSING_ITEM_SIDES[sideName];
     const remainingIds = d[side.own].slice();
-    (t[side.neighbours][d.id] || [])
+    (engine[side.neighbours][d.id] || [])
         .map((node) => node[side.theirs])
         .flat(1)
         .forEach((id) => {
@@ -369,7 +390,7 @@ const renderMissingItems = (t, element, d, sideName) => {
         .attr("height", 25)
         .attr("width", 25);
 
-    const itemAccessor = t.props.parentAccessor.state.recipe.item;
+    const itemAccessor = engine.tables().item;
     const shownIcons = new Set();
     let index = 0;
     remainingIds
@@ -386,17 +407,17 @@ const renderMissingItems = (t, element, d, sideName) => {
                     d3.event.stopImmediatePropagation();
                 })
                 .on("click", function (d) {
-                    const other = t.graphData.nodes.find(
+                    const other = engine.graphData.nodes.find(
                         (node) =>
                             node.id !== d.id &&
                             node[side.freeSlots] > 0 &&
                             node[side.theirs].includes(remaining.id),
                     );
-                    const thisNode = t.graphData.nodes.find(
+                    const thisNode = engine.graphData.nodes.find(
                         (node) => node.id === d.id,
                     );
                     if (other) {
-                        side.connect(t, thisNode, other);
+                        side.connect(engine, thisNode, other);
                     }
                     d3.event.stopImmediatePropagation();
                 })
@@ -408,15 +429,14 @@ const renderMissingItems = (t, element, d, sideName) => {
         });
 };
 
-export const updateComponents = function (elementsToUpdate) {
-    const t = this;
+export const updateComponents = (engine, elementsToUpdate) => {
     elementsToUpdate.each(function (d) {
         const element = d3.select(this);
         element
             .selectAll("." + constants.nodeRequirementsSubIconClass)
             .remove();
-        renderMissingItems(t, element, d, "in");
-        renderMissingItems(t, element, d, "out");
+        renderMissingItems(engine, element, d, "in");
+        renderMissingItems(engine, element, d, "out");
     });
 };
 
@@ -444,7 +464,7 @@ const nodeThroughputStatus = (item) => {
 
 // Enter: label groups and the static recipe icons of newly added nodes,
 // then refreshes the labels of every node (updateNodeLabels).
-export const insertComponents = function (parentElement) {
+export const insertComponents = (engine, parentElement) => {
     parentElement
         .append("g")
         .classed(constants.nodeRequirementsIconClass, true)
@@ -477,14 +497,14 @@ export const insertComponents = function (parentElement) {
         .append("g")
         .classed(constants.nodeLimitingThroughputClass, true);
 
-    updateNodeLabels(this);
+    updateNodeLabels(engine);
 };
 
 // Update: the labels of every node of the graph that depend on its links
 // and the last analysis (contained items of splitters/mergers/containers,
 // items/min, throughput rows, missing-item icons).
-const updateNodeLabels = (t) => {
-    const nodesGroup = t.graphNodesGroup;
+const updateNodeLabels = (engine) => {
+    const nodesGroup = engine.graphNodesGroup;
 
     nodesGroup
         .selectAll("." + constants.nodeRequirementsIconClass)
@@ -552,8 +572,8 @@ const updateNodeLabels = (t) => {
             });
         });
 
-    updateComponents.call(
-        t,
+    updateComponents(
+        engine,
         nodesGroup.selectAll("." + constants.nodeRequirementsIconClass),
     );
 };
