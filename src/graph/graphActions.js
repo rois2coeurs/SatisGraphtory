@@ -1,12 +1,7 @@
 import constants from "./constants";
 import * as d3 from "d3";
 import {
-    addEfficiencyArc,
-    addNodeImage,
     effectiveOutputSlots,
-    insertComponents,
-    insertNodeOverclock,
-    insertNodeTier,
     node_clicked,
     node_mouse_down,
     node_mouse_out,
@@ -27,6 +22,7 @@ import { solveRates } from "./rateSolver";
 import { rebuildAdjacency } from "./algorithms";
 import { useExperimentalFeature } from "./util";
 import { isLogisticOrContainer } from "./nodeKinds";
+import { buildNodes, renderNodeLabels } from "./render/nodeView";
 
 // Recomputes the rates of the whole graph (see rateSolver.js). The caller
 // repaints (efficiency arcs, labels) afterwards.
@@ -193,20 +189,11 @@ export const updateGraph = (engine) => {
 
     graphNodesData.exit().remove();
 
-    graphNodesEnter
-        .append("circle")
-        .classed(constants.graphNodeClass, true)
-        .attr("cursor", "pointer")
-        .attr("r", () => 50);
-
-    addEfficiencyArc(engine, graphNodesEnter);
-    addNodeImage(graphNodesEnter);
-    insertNodeOverclock(graphNodesEnter);
-    insertNodeTier(graphNodesEnter);
-    insertComponents(engine, graphNodesEnter);
+    buildNodes(engine, graphNodesEnter);
 
     // merge
     graphNodesData = graphNodesEnter.merge(graphNodesData);
+    renderNodeLabels(engine);
 
     // tint splitters/mergers/containers that have committed to carrying
     // fluid, so it's visually obvious they're pipe-only

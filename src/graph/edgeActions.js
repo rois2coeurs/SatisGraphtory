@@ -9,7 +9,9 @@ import {
     resetDerivedItemFields,
 } from "./algorithms";
 import { spliceUtil } from "./util";
-import { effectiveOutputSlots, updateNodeTierExternal } from "./nodeActions";
+import { effectiveOutputSlots } from "./nodeActions";
+import { tierLabel } from "./render/nodeView";
+import { appendOutlinedText } from "./render/outlinedText";
 import { isFluidItemId, transportTypeForItem } from "./fluidItems";
 import { rowById } from "./tableIndex";
 import { renderThroughputRows } from "./render/throughput";
@@ -532,13 +534,25 @@ const linkThroughputStatus = (item) => {
     return { color: statusColor(status), problem: status !== "ok" };
 };
 
+// Tier label ("Mk.1") of the links of `el`, replacing the previous one.
+export const renderLinkTier = (el) => {
+    el.selectAll("." + constants.nodeVersionTextClass).remove();
+    appendOutlinedText(el, {
+        className: constants.nodeVersionTextClass,
+        anchor: "middle",
+        fill: "white",
+        attrs: { x: 0, y: 0, "font-size": 20 },
+        text: (d) => tierLabel(d.instance),
+    });
+};
+
 // Enter: tier label and throughput group of newly added links, then
 // redraws the throughput rows of every link.
 export const insertEdgeLabel = (engine, elem) => {
     // Perhaps not needed!
     const link_label = elem.append("g").attr("class", "textLabel");
 
-    updateNodeTierExternal(link_label, 0, 0);
+    renderLinkTier(link_label);
 
     elem.append("g").attr("class", "resourceThroughput");
 

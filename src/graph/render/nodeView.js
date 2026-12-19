@@ -1,0 +1,397 @@
+// How a node is drawn: a card holding the machine icon on a round plate
+// ringed by its efficiency arc, a caption "Mk.1 · 134%", the main output
+// /min and one "actual/max" row per input item.
+//
+//   buildNodes(engine, enter)      static structure of newly added nodes
+//   renderNodeLabel(engine, g, d)  everything that depends on the node's
+//                                  tier, overclock, links and rates, for one
+//                                  node (g: d3 selection of its <g>)
+//   renderNodeLabels(engine)       renderNodeLabel for every node
+//
+// The card's size is kept in d._box (graph units, relative to the node's
+// centre) for the belt geometry (linkView.js) and the link-target outline.
+import * as d3 from "d3";
+import constants from "../constants";
+import { isLogisticOrContainer } from "../nodeKinds";
+import { rowById } from "../tableIndex";
+import { spliceUtil } from "../util";
+import { open_missing_item_menu } from "../nodeActions";
+import { formatThroughput } from "./throughput";
+import { efficiencyStatus, nodeItemStatus, statusGlyph } from "./status";
+import { appendText, estimateWidth, formatRate } from "./text";
+
+// Geometry, in graph units.
+export const NODE = {
+    halfWidth: 62,
+    top: -54,
+    plateRadius: 40,
+    arcRadius: 45,
+    iconSize: 60,
+    captionY: 61,
+    captionSize: 13,
+    rateY: 81,
+    rateSize: 17,
+    rateIconSize: 20,
+    rowStartY: 103,
+    rowStep: 19,
+    rowSize: 14,
+    rowIconSize: 16,
+    bottomPadding: 10,
+    cornerRadius: 12,
+};
+
+// Box of a node whose labels were not drawn yet.
+export const DEFAULT_NODE_BOX = {
+    x0: -NODE.halfWidth,
+    x1: NODE.halfWidth,
+    y0: NODE.top,
+    y1: -NODE.top,
+};
+
+export const nodeBox = (d) => d._box || DEFAULT_NODE_BOX;
+
+// Tier label of a machine or belt instance: "Mk.1", "Mk.2"... or "" for
+// instances without Mk tiers (splitters, mergers, containers).
+export const tierLabel = (instance) => {
+    const version = instance && instance.machine_version;
+    return version && /^Mk/.test(version.name || "") ? version.name : "";
+};
+
+const isProducer = (d) => !isLogisticOrContainer(d) && !!(d.data && d.data.recipe);
+
+// --- static structure -------------------------------------------------
+
+const arcPath = d3.arc().innerRadius(NODE.arcRadius).outerRadius(NODE.arcRadius);
+
+const machineIcon = (d) => {
+    if (d.instance && d.instance.icon) return d.instance.icon;
+    if (d.machine && d.machine.icon) return d.machine.icon;
+    return constants.fallbackMachineIcon;
+};
+
+// Appends the parts of newly added nodes (`enter`: d3 enter selection of
+// node <g>s) that don't change while the node exists.
+export const buildNodes = (engine, enter) => {
+    enter.append("rect").attr("class", "node-card").attr("rx", NODE.cornerRadius);
+    // hover / selection outline (CSS shows it), same box as the card
+    enter.append("rect").attr("class", "node-outline").attr("rx", NODE.cornerRadius + 3);
+
+    enter
+        .append("circle")
+        .classed(constants.graphNodeClass, true)
+        .attr("r", NODE.plateRadius);
+
+    const machines = enter.filter((d) => !isLogisticOrContainer(d));
+    machines.append("circle").attr("class", "efficiency-track").attr("r", NODE.arcRadius);
+    machines.append("path").attr("class", constants.overclockedArcClass);
+
+    enter
+        .append("svg:image")
+        .attr("class", (d) => (d.machine && d.machine.icon ? "machine-icon" : "dev-icon"))
+        .attr("xlink:href", machineIcon)
+        .attr("x", -NODE.iconSize / 2)
+        .attr("y", -NODE.iconSize / 2)
+        .attr("width", NODE.iconSize)
+        .attr("height", NODE.iconSize);
+
+    // byproduct badges, bottom-right of the plate
+    machines.filter(isProducer).each(function (d) {
+        const group = d3.select(this).append("g").attr("class", "byproduct-badges");
+        (d.data.recipe.byproducts || []).forEach((byproduct, index) => {
+            const cx = 28 - 24 * index;
+            const cy = 28;
+            group
+                .append("circle")
+                .attr("class", "badge-backdrop")
+                .attr("cx", cx)
+                .attr("cy", cy)
+                .attr("r", 12);
+            group
+                .append("svg:image")
+                .classed(constants.nodeProducesClass, true)
+                .classed(constants.nodeByproductIconClass, true)
+                .attr("xlink:href", byproduct.item.icon)
+                .attr("x", cx - 10)
+                .attr("y", cy - 10)
+                .attr("width", 20)
+                .attr("height", 20)
+                .append("title")
+                .text("Byproduct: " + byproduct.item.name);
+        });
+    });
+
+    enter
+        .append("g")
+        .attr("class", "node-label")
+        .attr("id", (d) => "node-level-accessor-" + d.id);
+    enter.append("g").classed(constants.nodeRequirementsIconClass, true);
+};
+
+// --- efficiency arc -----------------------------------------------------
+
+// Ring around a machine: its efficiency (0..1) as a clockwise arc from the
+// top, coloured by status; the empty track shows the rest.
+const renderEfficiencyArc = (g, d) => {
+    const efficiency = Math.max(0, Math.min(1, d.efficiency || 0));
+    const status = efficiencyStatus(d.efficiency);
+    g.select("." + constants.overclockedArcClass)
+        .attr("d", arcPath({ startAngle: 0, endAngle: efficiency * 2 * Math.PI }))
+        .attr("class", constants.overclockedArcClass + " status-" + status);
+};
+
+// --- labels ---------------------------------------------------------------
+
+// "Mk.1 · 134%" (machines), "Mk.1" (tiered logistics) or "".
+const captionParts = (d) => {
+    const tier = tierLabel(d.instance);
+    const overclock = isLogisticOrContainer(d) ? null : Math.round(d.overclock ?? 100) + "%";
+    return { tier, overclock };
+};
+
+const renderCaption = (label, d) => {
+    const { tier, overclock } = captionParts(d);
+    if (!tier && !overclock) return false;
+    const text = appendText(label, {
+        cls: "node-caption",
+        y: NODE.captionY,
+        size: NODE.captionSize,
+        anchor: "middle",
+    });
+    if (tier) text.append("tspan").attr("class", "node-tier").text(tier);
+    if (tier && overclock) text.append("tspan").text(" · ");
+    if (overclock) {
+        text.append("tspan")
+            .classed(constants.overclockedTextClass, true)
+            .attr("id", "node-overclock-accessor-" + d.id)
+            .text(overclock);
+    }
+    return true;
+};
+
+// Main output of a machine: { icon, perMinute } or null.
+const mainOutput = (d) => {
+    if (isLogisticOrContainer(d)) return null;
+    const item = d.data && d.data.recipe ? d.data.recipe.item : null;
+    const itemId = item ? item.id : Object.keys(d.itemsPerMinute || {})[0];
+    if (itemId === undefined) return null;
+    const icon = item ? item.icon : (d.itemIconLookup || {})[itemId];
+    return { icon, perMinute: (d.itemsPerMinute || {})[itemId] || 0 };
+};
+
+const renderRate = (label, d) => {
+    const output = mainOutput(d);
+    if (!output) return false;
+    const text = formatRate(output.perMinute) + "/min";
+    const iconGap = 4;
+    const width = NODE.rateIconSize + iconGap + estimateWidth(text, NODE.rateSize);
+    const x = -width / 2;
+    if (output.icon) {
+        label
+            .append("svg:image")
+            .attr("class", "node-rate-icon")
+            .attr("xlink:href", output.icon)
+            .attr("x", x)
+            .attr("y", NODE.rateY - NODE.rateIconSize / 2)
+            .attr("width", NODE.rateIconSize)
+            .attr("height", NODE.rateIconSize);
+    }
+    appendText(label, {
+        cls: "node-rate",
+        x: x + NODE.rateIconSize + iconGap,
+        y: NODE.rateY,
+        size: NODE.rateSize,
+        text,
+    });
+    return true;
+};
+
+// Rows of a node: [{ key, icon, text, status }]. Machines list their inputs
+// as "actual/max" (received / needed); splitters, mergers and containers
+// list what passes through as "/min". Miners have none (their rate line
+// says it all).
+const rowsOf = (d) => {
+    if (!d.itemIconLookup) return [];
+    if (!isLogisticOrContainer(d) && !isProducer(d)) return [];
+    const producer = isProducer(d);
+    return Object.keys(d.itemThroughPut || {}).map((key) => {
+        const item = d.itemThroughPut[key] || { actual: 0, max: 0 };
+        const status = producer ? nodeItemStatus(item) : "ok";
+        const glyph = status === "ok" ? "" : statusGlyph(status) + " ";
+        return {
+            key,
+            icon: d.itemIconLookup[key],
+            text: glyph + (producer ? formatThroughput(item) : formatRate(item.actual) + "/min"),
+            status,
+        };
+    });
+};
+
+// Appends the rows from `y` on; returns the y of the last row (or null).
+const renderRows = (label, rows, y) => {
+    if (!rows.length) return null;
+    const iconGap = 4;
+    const width = Math.max(
+        ...rows.map((row) => NODE.rowIconSize + iconGap + estimateWidth(row.text, NODE.rowSize)),
+    );
+    const x = -Math.min(width, 2 * NODE.halfWidth - 8) / 2;
+    rows.forEach((row, index) => {
+        const rowY = y + index * NODE.rowStep;
+        label
+            .append("svg:image")
+            .classed(constants.nodeLimitingThroughputText, true)
+            .attr("xlink:href", row.icon)
+            .attr("x", x)
+            .attr("y", rowY - NODE.rowIconSize / 2)
+            .attr("width", NODE.rowIconSize)
+            .attr("height", NODE.rowIconSize);
+        appendText(label, {
+            cls: constants.nodeLimitingThroughputText + " node-row status-" + row.status,
+            x: x + NODE.rowIconSize + iconGap,
+            y: rowY,
+            size: NODE.rowSize,
+            text: row.text,
+        });
+    });
+    return y + (rows.length - 1) * NODE.rowStep;
+};
+
+// --- missing items -------------------------------------------------------
+
+// Per side: which adjacency to read, the node's own item list and the
+// matching list of the nodes on that side (`theirs`), where the arrow and
+// the icons go (outside the card, top corners), and the tooltip of an icon.
+const MISSING_ITEM_SIZE = 22;
+const MISSING_ITEM_Y = NODE.top + 2;
+const MISSING_ITEM_SIDES = {
+    in: {
+        neighbours: "nodeIn",
+        own: "allowedIn",
+        theirs: "allowedOut",
+        arrowX: -NODE.halfWidth - 4 - MISSING_ITEM_SIZE,
+        iconX: (index) => -NODE.halfWidth - 4 - MISSING_ITEM_SIZE * (index + 2) - 2 * index,
+        tooltip: (name) => `Needs ${name}: click to connect`,
+    },
+    out: {
+        neighbours: "nodeOut",
+        own: "allowedOut",
+        theirs: "allowedIn",
+        arrowX: NODE.halfWidth + 4,
+        iconX: (index) => NODE.halfWidth + 4 + MISSING_ITEM_SIZE * (index + 1) + 2 * index,
+        tooltip: (name) => `Produces ${name}: click to connect`,
+    },
+};
+
+// Arrow + one icon per distinct missing item on one side of a node: items
+// the node accepts (in) / produces (out) that no connected node provides /
+// takes. Clicking an icon opens the missing-item menu (MissingItemMenu.vue)
+// listing the nodes it can be linked to.
+const renderMissingItems = (engine, element, d, sideName) => {
+    const side = MISSING_ITEM_SIDES[sideName];
+    const remainingIds = (d[side.own] || []).slice();
+    (engine[side.neighbours][d.id] || [])
+        .map((node) => node[side.theirs])
+        .flat(1)
+        .forEach((id) => {
+            spliceUtil(remainingIds, id);
+        });
+    if (remainingIds.length === 0) return;
+
+    element
+        .append("svg:image")
+        .attr("xlink:href", constants.missingItemsArrowIcon)
+        .classed(constants.nodeRequirementsSubIconClass, true)
+        .classed("missing-item-arrow", true)
+        .attr("x", side.arrowX)
+        .attr("y", MISSING_ITEM_Y)
+        .attr("height", MISSING_ITEM_SIZE)
+        .attr("width", MISSING_ITEM_SIZE);
+
+    const itemAccessor = engine.tables().item;
+    const shownIcons = new Set();
+    let index = 0;
+    remainingIds
+        .map((item) => rowById(itemAccessor, item))
+        .forEach((remaining) => {
+            if (!remaining || shownIcons.has(remaining.icon)) return;
+            shownIcons.add(remaining.icon);
+            element
+                .append("svg:image")
+                .classed(constants.nodeRequirementsSubIconClass, true)
+                .classed("missing-item-icon", true)
+                .style("cursor", "pointer")
+                .on("mousedown", function (event) {
+                    event.stopImmediatePropagation();
+                })
+                .on("click", function (event, d) {
+                    event.stopImmediatePropagation();
+                    open_missing_item_menu(engine, d, remaining.id, sideName, event);
+                })
+                .attr("xlink:href", remaining.icon)
+                .attr("x", side.iconX(index++))
+                .attr("y", MISSING_ITEM_Y)
+                .attr("height", MISSING_ITEM_SIZE)
+                .attr("width", MISSING_ITEM_SIZE)
+                .append("title")
+                .text(side.tooltip(remaining.name));
+        });
+};
+
+// --- per node ------------------------------------------------------------
+
+// Redraws everything of one node that depends on its tier, overclock,
+// links and rates. `g` is the d3 selection of the node's <g>.
+export const renderNodeLabel = (engine, g, d) => {
+    if (!isLogisticOrContainer(d)) renderEfficiencyArc(g, d);
+
+    const label = g.select(".node-label");
+    label.selectAll("*").remove();
+
+    let bottom = NODE.plateRadius + 6;
+    let y = NODE.captionY;
+    if (renderCaption(label, d)) {
+        bottom = NODE.captionY + NODE.captionSize / 2;
+        y = NODE.rateY;
+    }
+    if (renderRate(label, d)) {
+        bottom = NODE.rateY + NODE.rateSize / 2;
+        y = NODE.rowStartY;
+    } else if (y === NODE.rateY) {
+        y = NODE.rateY + 1;
+    }
+    const lastRow = renderRows(label, rowsOf(d), y);
+    if (lastRow !== null) bottom = lastRow + NODE.rowSize / 2;
+
+    d._box = {
+        x0: -NODE.halfWidth,
+        x1: NODE.halfWidth,
+        y0: NODE.top,
+        y1: bottom + NODE.bottomPadding,
+    };
+    const { x0, y0, x1, y1 } = d._box;
+    g.select(".node-card")
+        .attr("x", x0)
+        .attr("y", y0)
+        .attr("width", x1 - x0)
+        .attr("height", y1 - y0);
+    g.select(".node-outline")
+        .attr("x", x0 - 4)
+        .attr("y", y0 - 4)
+        .attr("width", x1 - x0 + 8)
+        .attr("height", y1 - y0 + 8);
+
+    const missing = g.select("." + constants.nodeRequirementsIconClass);
+    missing.selectAll("*").remove();
+    renderMissingItems(engine, missing, d, "in");
+    renderMissingItems(engine, missing, d, "out");
+};
+
+// renderNodeLabel for every node of the graph.
+export const renderNodeLabels = (engine) => {
+    engine.graphNodesGroup.selectAll(".node-data-class").each(function (d) {
+        renderNodeLabel(engine, d3.select(this), d);
+    });
+};
+
+// The <g> of node `d`.
+export const nodeElement = (engine, d) =>
+    engine.graphNodesGroup.selectAll(".node-data-class").filter((n) => n === d);

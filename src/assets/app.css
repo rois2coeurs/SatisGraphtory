@@ -36,10 +36,6 @@ body {
     stroke-width: 15px;
     cursor: pointer;
 }
-.overclockFont {
-    font-family: serif;
-    shape-rendering: crispEdges;
-}
 .overclockedArcClass {
     shape-rendering: geometricPrecision;
 }

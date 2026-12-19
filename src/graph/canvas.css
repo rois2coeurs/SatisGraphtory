@@ -1,0 +1,114 @@
+/* Canvas visual system (U08): nodes, belts and their labels. Day colours
+   here; night overrides below (.dark is set on #svgParent by App.vue).
+   The status palette comes from constants.status as --status-* variables
+   set on .graph-canvas (GraphCanvas.vue). */
+
+.graph-canvas {
+    --sg-text: #1f1f1f;
+    --sg-muted: #5c5c5c;
+    --sg-halo: #e3e3e3;
+    --sg-card: rgba(255, 255, 255, 0.9);
+    --sg-card-stroke: rgba(0, 0, 0, 0.12);
+    --sg-plate: #f1f1f1;
+    --sg-plate-stroke: rgba(0, 0, 0, 0.1);
+    --sg-track: rgba(0, 0, 0, 0.09);
+    --sg-belt: #607078;
+    --sg-pipe: #1e88c8;
+    --sg-accent: #009e73;
+    --sg-invalid: #d55e00;
+    --status-ok-text: var(--status-ok-day);
+    --status-under-text: var(--status-under-day);
+    --status-over-text: var(--status-over-day);
+    --status-idle-text: var(--status-idle-day);
+}
+.dark .graph-canvas {
+    --sg-text: #f0f0f0;
+    --sg-muted: #b8b8b8;
+    --sg-halo: #333333;
+    --sg-card: rgba(58, 58, 58, 0.94);
+    --sg-card-stroke: rgba(255, 255, 255, 0.14);
+    --sg-plate: #4a4a4a;
+    --sg-plate-stroke: rgba(255, 255, 255, 0.1);
+    --sg-track: rgba(255, 255, 255, 0.12);
+    --sg-belt: #a9b6bc;
+    --sg-pipe: #5ab8f0;
+    --sg-accent: #3fd2a8;
+    --sg-invalid: #ff8a3d;
+    --status-ok-text: var(--status-ok-night);
+    --status-under-text: var(--status-under-night);
+    --status-over-text: var(--status-over-night);
+    --status-idle-text: var(--status-idle-night);
+}
+
+/* --- text --- */
+.graph-canvas .canvas-text {
+    font-family: var(--ui-font, Roboto, system-ui, sans-serif);
+    font-variant-numeric: tabular-nums;
+    fill: var(--sg-text);
+    paint-order: stroke;
+    stroke: var(--sg-halo);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+}
+.graph-canvas .node-caption {
+    fill: var(--sg-muted);
+    stroke: none;
+}
+.graph-canvas .node-rate {
+    font-weight: 600;
+    stroke: none;
+}
+.graph-canvas .node-row {
+    stroke: none;
+}
+.graph-canvas .canvas-text.status-under {
+    fill: var(--status-under-text);
+    font-weight: 600;
+}
+.graph-canvas .canvas-text.status-over {
+    fill: var(--status-over-text);
+    font-weight: 600;
+}
+
+/* --- nodes --- */
+.graph-canvas .node-card {
+    fill: var(--sg-card);
+    stroke: var(--sg-card-stroke);
+    stroke-width: 1px;
+    vector-effect: non-scaling-stroke;
+}
+.graph-canvas .graphMachineNode {
+    fill: var(--sg-plate);
+    stroke: var(--sg-plate-stroke);
+    stroke-width: 1px;
+    vector-effect: non-scaling-stroke;
+}
+.graph-canvas .graphMachineNode.fluid-logistic-node {
+    fill: color-mix(in srgb, var(--sg-pipe) 35%, var(--sg-plate));
+}
+.graph-canvas .efficiency-track {
+    fill: none;
+    stroke: var(--sg-track);
+    stroke-width: 5;
+}
+.graph-canvas .overclockedArcClass {
+    fill: none;
+    stroke-width: 5;
+    stroke-linecap: round;
+}
+.graph-canvas .overclockedArcClass.status-ok { stroke: var(--status-ok); }
+.graph-canvas .overclockedArcClass.status-under { stroke: var(--status-under); }
+.graph-canvas .overclockedArcClass.status-over { stroke: var(--status-over); }
+.graph-canvas .overclockedArcClass.status-idle { stroke: none; }
+.graph-canvas .badge-backdrop {
+    fill: var(--sg-card);
+    stroke: var(--sg-card-stroke);
+    stroke-width: 1px;
+    vector-effect: non-scaling-stroke;
+}
+.graph-canvas .node-outline {
+    fill: none;
+    stroke: none;
+    pointer-events: none;
+    vector-effect: non-scaling-stroke;
+}

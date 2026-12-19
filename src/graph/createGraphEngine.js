@@ -18,13 +18,11 @@ import {
     duplicate_node,
     nextFreeId,
     overclockLabelElement,
-    repaintEfficiencyArcs,
-    tierLabelElement,
     updateAllOverclockCalculations,
-    updateNodeTierExternal,
 } from "./nodeActions";
+import { nodeElement, renderNodeLabel } from "./render/nodeView";
 import { setStorageConfig } from "./storage";
-import { addPath, linkCandidates, removePath } from "./edgeActions";
+import { addPath, linkCandidates, removePath, renderLinkTier } from "./edgeActions";
 import { setInfiniteSource, setInfiniteSourceConfig } from "./infiniteSource";
 import { buildShareCode } from "./codec";
 import constants from "./constants";
@@ -199,9 +197,7 @@ export function createGraphEngine({ tables, initialGraph }) {
         if (!engine.graphData || !engine.graphNodesGroup) return;
         rebuildAdjacency(engine);
         analyzeGraph(engine);
-        // analyzeGraph only computes; repaint the arcs and labels from its
-        // results.
-        repaintEfficiencyArcs(engine);
+        // analyzeGraph only computes; redraw the labels from its results.
         updateGraph(engine);
         syncSelectionClasses(engine);
         engine.state.revision += 1;
@@ -608,7 +604,13 @@ export function createGraphEngine({ tables, initialGraph }) {
     // Switch a node or link to `instance` (one of its upgradeTypes).
     engine.setNodeTier = (nodeOrLink, instance) => {
         nodeOrLink.instance = instance;
-        updateNodeTierExternal(tierLabelElement(engine, nodeOrLink));
+        if (nodeOrLink.source) {
+            renderLinkTier(engine.graphLinksGroup.select(
+                "#path-parent" + nodeOrLink.source.id + "-" + nodeOrLink.target.id,
+            ));
+        } else {
+            renderNodeLabel(engine, nodeElement(engine, nodeOrLink), nodeOrLink);
+        }
         engine.updateGraphHelper();
     };
 
