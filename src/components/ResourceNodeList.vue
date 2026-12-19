@@ -4,8 +4,6 @@ import { useDatabaseStore } from '../stores/database';
 import ItemIcon from './common/ItemIcon.vue';
 import { useAddNode } from '../composables/useAddNode';
 
-const emit = defineEmits(['add-node']);
-
 const db = useDatabaseStore();
 
 const minerSprings = computed(() => {
@@ -16,7 +14,7 @@ const minerSprings = computed(() => {
 const logisticNodes = computed(() => db.logisticMachineNodes);
 const storageNode = computed(() => db.storageMachineNode);
 
-const { addMiner, addLogistic, addStorage } = useAddNode(emit);
+const { addMiner, addLogistic, addStorage } = useAddNode();
 </script>
 
 <template>

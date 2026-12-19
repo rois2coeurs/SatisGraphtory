@@ -1,4 +1,5 @@
 import { useDatabaseStore } from '../stores/database';
+import { useEngine } from './useEngine';
 import {
     buildLogisticNodePayload,
     buildMinerNodePayload,
@@ -6,14 +7,14 @@ import {
     buildStorageNodePayload,
 } from '../graph/nodePayloads';
 
-// Builds node payloads from the database and emits them as `add-node`
-// (handled by App.vue). `onAdded` runs after each emit (e.g. close a dialog).
-// Components using this must declare the 'add-node' emit.
-export function useAddNode(emit, { onAdded } = {}) {
+// Builds node payloads from the database and adds them to the graph engine.
+// `onAdded` runs after each add (e.g. close a dialog).
+export function useAddNode({ onAdded } = {}) {
     const db = useDatabaseStore();
+    const engine = useEngine();
 
     function add(payload) {
-        emit('add-node', payload);
+        engine.addNode(payload);
         onAdded?.();
     }
 

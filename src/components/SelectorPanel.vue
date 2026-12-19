@@ -14,13 +14,17 @@ import {
     isStorageNode,
 } from '../graph/storage';
 import ItemIcon from './common/ItemIcon.vue';
+import { useEngine } from '../composables/useEngine';
+import { useDatabaseStore } from '../stores/database';
 
-const props = defineProps({
-    selected: { type: Object, required: true },
-    items: { type: Array, required: true },
-    overclock: { type: Number, required: true },
-    engine: { type: Object, required: true },
-});
+const engine = useEngine();
+const db = useDatabaseStore();
+
+// The selected node, else the selected path (link), else null.
+const selectedNode = computed(() => engine.state.selectedNode || null);
+const selected = computed(() => selectedNode.value || engine.state.selectedPath || null);
+const items = computed(() => db.tables.item);
+const props = { get selected() { return selected.value; }, get items() { return items.value; }, engine };
 
 const bump = ref(0);
 const forceUpdate = () => { bump.value += 1; };
@@ -39,7 +43,8 @@ const storageMode = ref(STORAGE_MODE_SINK);
 const storageItem = ref(null);
 const storageRate = ref(DEFAULT_STORAGE_RATE);
 
-watch(() => props.selected, (selected) => {
+watch(selected, (selected) => {
+    if (!selected) return;
     if (selected.storage) {
         storageMode.value = selected.storage.mode;
         storageItem.value = selected.storage.itemId;
@@ -104,7 +109,7 @@ function onOverclockChange() {
 const shouldShowOverclock = computed(() => {
     bump.value;
     const selected = props.selected;
-    return props.overclock !== -1 && selected.machine && !isLogisticOrContainer(selected);
+    return !!selectedNode.value && selected.machine && !isLogisticOrContainer(selected);
 });
 
 const recipeInfo = computed(() => {
@@ -288,7 +293,7 @@ function handleTimeChange(value) {
 
 <template>
     <v-card
-        v-if="shouldShowAnything"
+        v-if="selected && shouldShowAnything"
         class="selector-panel"
         elevation="8"
     >
