@@ -33,20 +33,24 @@ function changeTier(step) {
             class="d-flex align-center"
         >
             <v-btn
+                v-tooltip:bottom="'Lower tier'"
                 icon
                 size="small"
                 color="secondary"
                 variant="text"
+                aria-label="Lower tier"
                 @click="changeTier(-1)"
             >
                 <v-icon>mdi-chevron-down</v-icon>
             </v-btn>
             <span class="font-weight-medium">{{ instanceName }}</span>
             <v-btn
+                v-tooltip:bottom="'Higher tier'"
                 icon
                 size="small"
                 color="primary"
                 variant="text"
+                aria-label="Higher tier"
                 @click="changeTier(1)"
             >
                 <v-icon>mdi-chevron-up</v-icon>

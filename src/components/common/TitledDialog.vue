@@ -8,6 +8,8 @@ defineProps({
     icon: { type: String, default: undefined },
     color: { type: String, default: 'primary' },
     maxWidth: { type: [Number, String], default: undefined },
+    // keep the toolbar (and v-card-actions) in place while v-card-text scrolls
+    scrollable: { type: Boolean, default: false },
 });
 </script>
 
@@ -15,6 +17,7 @@ defineProps({
     <v-dialog
         v-model="open"
         :max-width="maxWidth"
+        :scrollable="scrollable"
     >
         <v-card>
             <v-toolbar
@@ -29,8 +32,10 @@ defineProps({
                 </v-icon>
                 <v-toolbar-title>{{ title }}</v-toolbar-title>
                 <v-btn
+                    v-tooltip:bottom="'Close'"
                     icon
                     variant="text"
+                    aria-label="Close"
                     @click="open = false"
                 >
                     <v-icon>mdi-close</v-icon>

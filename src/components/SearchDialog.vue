@@ -1,5 +1,6 @@
 <script setup>
 import { computed, nextTick, ref, watch } from 'vue';
+import { useDisplay } from 'vuetify';
 import { useDatabaseStore } from '../stores/database';
 import RecipeSummary from './RecipeSummary.vue';
 import ItemIcon from './common/ItemIcon.vue';
@@ -11,6 +12,8 @@ const props = defineProps({
 const emit = defineEmits(['update:modelValue']);
 
 const db = useDatabaseStore();
+// Phones show purities as I / N / P (with a tooltip) to leave room for names.
+const { smAndUp } = useDisplay();
 const query = ref('');
 const highlighted = ref(0);
 const inputRef = ref(null);
@@ -94,9 +97,11 @@ function onKeydown(event) {
             >
                 <template #append-inner>
                     <v-btn
+                        v-tooltip:bottom="'Close (Esc)'"
                         icon
                         size="small"
                         variant="text"
+                        aria-label="Close search"
                         @click="close"
                     >
                         <v-icon>mdi-close</v-icon>
@@ -169,11 +174,13 @@ function onKeydown(event) {
                             <v-btn
                                 v-for="purity in entry.data.purities"
                                 :key="purity.id"
+                                v-tooltip:bottom="smAndUp ? undefined : `${purity.name} node`"
                                 size="x-small"
                                 variant="tonal"
+                                :aria-label="`Add ${entry.name} miner on a ${purity.name} node`"
                                 @click.stop="activate(entry, purity.name)"
                             >
-                                {{ purity.name.charAt(0) }}
+                                {{ smAndUp ? purity.name : purity.name.charAt(0) }}
                             </v-btn>
                         </div>
                     </template>
