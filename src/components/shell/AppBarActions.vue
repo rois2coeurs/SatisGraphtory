@@ -201,5 +201,8 @@ function confirmClear() {
 }
 .search-key {
     margin-left: 0;
+    /* the bar is orange in both themes: keep the badge dark-on-light */
+    background: rgba(0, 0, 0, 0.08);
+    border-color: rgba(0, 0, 0, 0.3);
 }
 </style>

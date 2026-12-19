@@ -84,10 +84,8 @@ svg#mainRender {
     font-variant-numeric: tabular-nums;
     height: 100%;
     width: 100%;
-    background-color: #e0e0e0;
-}
-.dark svg#mainRender {
-    background-color: #555555;
+    /* theme colour `canvas` (main.js): light grey by day, dark grey by night */
+    background-color: rgb(var(--v-theme-canvas));
 }
 .hiddenGraphElement {
     display: none;
