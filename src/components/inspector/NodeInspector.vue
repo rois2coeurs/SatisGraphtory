@@ -124,18 +124,3 @@ function remove() {
     </div>
 </template>
 
-<style scoped>
-.inspector-body {
-    flex: 1 1 auto;
-    padding: 8px 16px 16px;
-}
-.inspector-actions {
-    position: sticky;
-    bottom: 0;
-    display: flex;
-    gap: 8px;
-    padding: 12px 16px;
-    border-top: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-    background: rgb(var(--v-theme-surface));
-}
-</style>
