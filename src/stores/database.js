@@ -1,32 +1,7 @@
 import { defineStore } from 'pinia';
 import globalData from '../data/globalData';
-import { isFluidItem } from '../graph/fluidItems';
 import { isContainerClass, isLogisticClass } from '../graph/nodeKinds';
 import { indexById } from '../graph/tableIndex';
-
-// Fluid item quantities in globalData.js's recipe table are stored 1000x
-// too large relative to solid items (a raw-data artifact carried over from
-// the source dataset). Spring/extraction quantities are already correct
-// and are not touched here.
-const FLUID_RECIPE_SCALE = 1000;
-
-function normalizeFluidRecipeQuantities(tables) {
-    tables.recipe.forEach(recipe => {
-        if (isFluidItem(recipe.item)) {
-            recipe.quantity /= FLUID_RECIPE_SCALE;
-        }
-        (recipe.inputs || []).forEach(input => {
-            if (isFluidItem(input.item)) {
-                input.quantity /= FLUID_RECIPE_SCALE;
-            }
-        });
-        (recipe.byproducts || []).forEach(byproduct => {
-            if (isFluidItem(byproduct.item)) {
-                byproduct.quantity /= FLUID_RECIPE_SCALE;
-            }
-        });
-    });
-}
 
 function resolveDatabase(raw) {
     const tables = {};
@@ -201,7 +176,6 @@ export const useDatabaseStore = defineStore('database', {
         load() {
             if (this.tables) return;
             this.tables = resolveDatabase(globalData);
-            normalizeFluidRecipeQuantities(this.tables);
         },
     },
 });

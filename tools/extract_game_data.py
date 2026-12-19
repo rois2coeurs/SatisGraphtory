@@ -11,11 +11,11 @@ models: raw resources + craftable items ("item" table), the production machines
 that appear as recipe hosts ("machine_class" table), and the recipes actually
 produced in those machines ("recipe" table, including any byproducts a recipe
 co-produces alongside its main item). Machine-made ammo/equipment (rebar,
-rifle ammo, nobelisks, Portable Miner) is included like any other item. It
-intentionally does NOT attempt: fluids as a first-class type,
-vehicles/trains/hypertubes, Workshop/hand-only equipment, building
-construction costs, or schematic/milestone unlock trees (see CLAUDE.md's
-recovered-source notes).
+rifle ammo, nobelisks, Portable Miner) is included like any other item.
+Items carry their "form" (solid / liquid / gas) and fluid recipe quantities
+are written in m3 (Docs.json stores them in litres, x1000). It intentionally
+does NOT attempt: vehicles/trains/hypertubes, Workshop/hand-only equipment,
+building construction costs, or schematic/milestone unlock trees.
 """
 
 import json
@@ -172,6 +172,13 @@ def find_class(byclass, needle):
     raise KeyError(needle)
 
 
+# Docs.json mForm values -> item "form" in globalData.js.
+ITEM_FORMS = {"RF_SOLID": "solid", "RF_LIQUID": "liquid", "RF_GAS": "gas"}
+
+# Docs.json stores fluid amounts in litres; the app works in m3.
+FLUID_AMOUNT_SCALE = 1000
+
+
 def build_item_registry(byclass):
     """ClassName -> {name, form} for everything a recipe could reference."""
     registry = {}
@@ -181,7 +188,10 @@ def build_item_registry(byclass):
             cn = e.get("ClassName")
             name = e.get("mDisplayName")
             if cn and name:
-                registry[cn] = name
+                registry[cn] = {
+                    "name": name,
+                    "form": ITEM_FORMS.get(e.get(form_key), "solid"),
+                }
 
     add(find_class(byclass, "FGResourceDescriptor'"))
     add(find_class(byclass, "FGItemDescriptor'"))
@@ -211,18 +221,26 @@ def parse_pairs(field_value):
 def main():
     byclass = load_docs(SRC_JSON)
     items_by_class = build_item_registry(byclass)
+
+    def amount(item_class, qty):
+        """Recipe amount of `item_class` in app units (fluids: litres -> m3)."""
+        if items_by_class[item_class]["form"] == "solid":
+            return qty
+        scaled = qty / FLUID_AMOUNT_SCALE
+        return int(scaled) if scaled == int(scaled) else scaled
     icon_path = load_icon_resolver()
 
     # --- item table ---
     item_rows = []
     class_to_item_id = {}
-    for cn, name in sorted(items_by_class.items(), key=lambda kv: kv[1]):
+    for cn, entry in sorted(items_by_class.items(), key=lambda kv: kv[1]["name"]):
         item_id = len(item_rows)
         class_to_item_id[cn] = item_id
         item_rows.append(
             {
-                "name": name,
+                "name": entry["name"],
                 "icon": icon_path(cn),
+                "form": entry["form"],
                 "hidden": False,
                 "key": cn,
                 "id": item_id,
@@ -288,7 +306,9 @@ def main():
                 ok = False
                 skipped.append((r.get("ClassName"), "unknown byproduct " + by_class))
                 break
-            byproducts.append({"item_id": class_to_item_id[by_class], "quantity": by_qty})
+            byproducts.append(
+                {"item_id": class_to_item_id[by_class], "quantity": amount(by_class, by_qty)}
+            )
         if not ok:
             continue
 
@@ -299,7 +319,9 @@ def main():
                 ok = False
                 skipped.append((r.get("ClassName"), "unknown ingredient " + ing_class))
                 break
-            inputs.append({"item_id": class_to_item_id[ing_class], "quantity": qty})
+            inputs.append(
+                {"item_id": class_to_item_id[ing_class], "quantity": amount(ing_class, qty)}
+            )
         if not ok:
             continue
 
@@ -314,7 +336,7 @@ def main():
             "machine_class_id": class_to_machine_id[host],
             "item_id": class_to_item_id[product_class],
             "time": duration,
-            "quantity": product_qty,
+            "quantity": amount(product_class, product_qty),
             "hidden": False,
             "key": class_name,
             "id": len(recipe_rows),

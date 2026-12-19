@@ -23,6 +23,7 @@ const globalData = {
         {
             "name": "AI Expansion Server",
             "icon": "icons/Desc_SpaceElevatorPart_12_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_SpaceElevatorPart_12_C",
             "id": 0
@@ -30,6 +31,7 @@ const globalData = {
         {
             "name": "AI Limiter",
             "icon": "icons/Desc_CircuitBoardHighSpeed_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_CircuitBoardHighSpeed_C",
             "id": 1
@@ -37,6 +39,7 @@ const globalData = {
         {
             "name": "Adaptive Control Unit",
             "icon": "icons/Desc_SpaceElevatorPart_5_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_SpaceElevatorPart_5_C",
             "id": 2
@@ -44,6 +47,7 @@ const globalData = {
         {
             "name": "Alclad Aluminum Sheet",
             "icon": "icons/Desc_AluminumPlate_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_AluminumPlate_C",
             "id": 3
@@ -51,6 +55,7 @@ const globalData = {
         {
             "name": "Alien DNA Capsule",
             "icon": "icons/Desc_AlienDNACapsule_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_AlienDNACapsule_C",
             "id": 4
@@ -58,6 +63,7 @@ const globalData = {
         {
             "name": "Alien Power Matrix",
             "icon": "icons/Desc_AlienPowerFuel_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_AlienPowerFuel_C",
             "id": 5
@@ -65,6 +71,7 @@ const globalData = {
         {
             "name": "Alien Protein",
             "icon": "icons/Desc_AlienProtein_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_AlienProtein_C",
             "id": 6
@@ -72,6 +79,7 @@ const globalData = {
         {
             "name": "Alumina Solution",
             "icon": "icons/Desc_AluminaSolution_C.png",
+            "form": "liquid",
             "hidden": false,
             "key": "Desc_AluminaSolution_C",
             "id": 7
@@ -79,6 +87,7 @@ const globalData = {
         {
             "name": "Aluminum Casing",
             "icon": "icons/Desc_AluminumCasing_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_AluminumCasing_C",
             "id": 8
@@ -86,6 +95,7 @@ const globalData = {
         {
             "name": "Aluminum Ingot",
             "icon": "icons/Desc_AluminumIngot_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_AluminumIngot_C",
             "id": 9
@@ -93,6 +103,7 @@ const globalData = {
         {
             "name": "Aluminum Scrap",
             "icon": "icons/Desc_AluminumScrap_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_AluminumScrap_C",
             "id": 10
@@ -100,6 +111,7 @@ const globalData = {
         {
             "name": "Assembly Director System",
             "icon": "icons/Desc_SpaceElevatorPart_7_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_SpaceElevatorPart_7_C",
             "id": 11
@@ -107,6 +119,7 @@ const globalData = {
         {
             "name": "Automated Wiring",
             "icon": "icons/Desc_SpaceElevatorPart_3_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_SpaceElevatorPart_3_C",
             "id": 12
@@ -114,6 +127,7 @@ const globalData = {
         {
             "name": "Ballistic Warp Drive",
             "icon": "icons/Desc_SpaceElevatorPart_11_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_SpaceElevatorPart_11_C",
             "id": 13
@@ -121,6 +135,7 @@ const globalData = {
         {
             "name": "Battery",
             "icon": "icons/Desc_Battery_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_Battery_C",
             "id": 14
@@ -128,6 +143,7 @@ const globalData = {
         {
             "name": "Bauxite",
             "icon": "icons/Desc_OreBauxite_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_OreBauxite_C",
             "id": 15
@@ -135,6 +151,7 @@ const globalData = {
         {
             "name": "Biochemical Sculptor",
             "icon": "icons/Desc_SpaceElevatorPart_10_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_SpaceElevatorPart_10_C",
             "id": 16
@@ -142,6 +159,7 @@ const globalData = {
         {
             "name": "Biomass",
             "icon": "icons/Desc_GenericBiomass_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_GenericBiomass_C",
             "id": 17
@@ -149,6 +167,7 @@ const globalData = {
         {
             "name": "Black Powder",
             "icon": "icons/Desc_Gunpowder_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_Gunpowder_C",
             "id": 18
@@ -156,6 +175,7 @@ const globalData = {
         {
             "name": "Blue Power Slug",
             "icon": "icons/Desc_Crystal_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_Crystal_C",
             "id": 19
@@ -163,6 +183,7 @@ const globalData = {
         {
             "name": "Cable",
             "icon": "icons/Desc_Cable_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_Cable_C",
             "id": 20
@@ -170,6 +191,7 @@ const globalData = {
         {
             "name": "Candy Cane",
             "icon": "icons/Desc_CandyCane_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_CandyCane_C",
             "id": 21
@@ -177,6 +199,7 @@ const globalData = {
         {
             "name": "Caterium Ingot",
             "icon": "icons/Desc_GoldIngot_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_GoldIngot_C",
             "id": 22
@@ -184,6 +207,7 @@ const globalData = {
         {
             "name": "Caterium Ore",
             "icon": "icons/Desc_OreGold_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_OreGold_C",
             "id": 23
@@ -191,6 +215,7 @@ const globalData = {
         {
             "name": "Circuit Board",
             "icon": "icons/Desc_CircuitBoard_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_CircuitBoard_C",
             "id": 24
@@ -198,6 +223,7 @@ const globalData = {
         {
             "name": "Coal",
             "icon": "icons/Desc_Coal_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_Coal_C",
             "id": 25
@@ -205,6 +231,7 @@ const globalData = {
         {
             "name": "Compacted Coal",
             "icon": "icons/Desc_CompactedCoal_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_CompactedCoal_C",
             "id": 26
@@ -212,6 +239,7 @@ const globalData = {
         {
             "name": "Computer",
             "icon": "icons/Desc_Computer_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_Computer_C",
             "id": 27
@@ -219,6 +247,7 @@ const globalData = {
         {
             "name": "Concrete",
             "icon": "icons/Desc_Cement_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_Cement_C",
             "id": 28
@@ -226,6 +255,7 @@ const globalData = {
         {
             "name": "Cooling System",
             "icon": "icons/Desc_CoolingSystem_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_CoolingSystem_C",
             "id": 29
@@ -233,6 +263,7 @@ const globalData = {
         {
             "name": "Copper Ingot",
             "icon": "icons/Desc_CopperIngot_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_CopperIngot_C",
             "id": 30
@@ -240,6 +271,7 @@ const globalData = {
         {
             "name": "Copper Ore",
             "icon": "icons/Desc_OreCopper_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_OreCopper_C",
             "id": 31
@@ -247,6 +279,7 @@ const globalData = {
         {
             "name": "Copper Powder",
             "icon": "icons/Desc_CopperDust_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_CopperDust_C",
             "id": 32
@@ -254,6 +287,7 @@ const globalData = {
         {
             "name": "Copper Sheet",
             "icon": "icons/Desc_CopperSheet_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_CopperSheet_C",
             "id": 33
@@ -261,6 +295,7 @@ const globalData = {
         {
             "name": "Crude Oil",
             "icon": "icons/Desc_LiquidOil_C.png",
+            "form": "liquid",
             "hidden": false,
             "key": "Desc_LiquidOil_C",
             "id": 34
@@ -268,6 +303,7 @@ const globalData = {
         {
             "name": "Crystal Oscillator",
             "icon": "icons/Desc_CrystalOscillator_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_CrystalOscillator_C",
             "id": 35
@@ -275,6 +311,7 @@ const globalData = {
         {
             "name": "Dark Matter Crystal",
             "icon": "icons/Desc_DarkMatter_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_DarkMatter_C",
             "id": 36
@@ -282,6 +319,7 @@ const globalData = {
         {
             "name": "Dark Matter Residue",
             "icon": "icons/Desc_DarkEnergy_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_DarkEnergy_C",
             "id": 37
@@ -289,6 +327,7 @@ const globalData = {
         {
             "name": "Diamonds",
             "icon": "icons/Desc_Diamond_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_Diamond_C",
             "id": 38
@@ -296,6 +335,7 @@ const globalData = {
         {
             "name": "Dissolved Silica",
             "icon": "icons/Desc_DissolvedSilica_C.png",
+            "form": "liquid",
             "hidden": false,
             "key": "Desc_DissolvedSilica_C",
             "id": 39
@@ -303,6 +343,7 @@ const globalData = {
         {
             "name": "Electromagnetic Control Rod",
             "icon": "icons/Desc_ElectromagneticControlRod_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_ElectromagneticControlRod_C",
             "id": 40
@@ -310,6 +351,7 @@ const globalData = {
         {
             "name": "Empty Canister",
             "icon": "icons/Desc_FluidCanister_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_FluidCanister_C",
             "id": 41
@@ -317,6 +359,7 @@ const globalData = {
         {
             "name": "Empty Fluid Tank",
             "icon": "icons/Desc_GasTank_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_GasTank_C",
             "id": 42
@@ -324,6 +367,7 @@ const globalData = {
         {
             "name": "Encased Industrial Beam",
             "icon": "icons/Desc_SteelPlateReinforced_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_SteelPlateReinforced_C",
             "id": 43
@@ -331,6 +375,7 @@ const globalData = {
         {
             "name": "Encased Plutonium Cell",
             "icon": "icons/Desc_PlutoniumCell_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_PlutoniumCell_C",
             "id": 44
@@ -338,6 +383,7 @@ const globalData = {
         {
             "name": "Encased Uranium Cell",
             "icon": "icons/Desc_UraniumCell_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_UraniumCell_C",
             "id": 45
@@ -345,6 +391,7 @@ const globalData = {
         {
             "name": "Excited Photonic Matter",
             "icon": "icons/Desc_QuantumEnergy_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_QuantumEnergy_C",
             "id": 46
@@ -352,6 +399,7 @@ const globalData = {
         {
             "name": "FICSMAS Actual Snow",
             "icon": "icons/Desc_Snow_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_Snow_C",
             "id": 47
@@ -359,6 +407,7 @@ const globalData = {
         {
             "name": "FICSMAS Gift",
             "icon": "icons/Desc_Gift_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_Gift_C",
             "id": 48
@@ -366,6 +415,7 @@ const globalData = {
         {
             "name": "Fabric",
             "icon": "icons/Desc_Fabric_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_Fabric_C",
             "id": 49
@@ -373,6 +423,7 @@ const globalData = {
         {
             "name": "Ficsite Ingot",
             "icon": "icons/Desc_FicsiteIngot_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_FicsiteIngot_C",
             "id": 50
@@ -380,6 +431,7 @@ const globalData = {
         {
             "name": "Ficsite Trigon",
             "icon": "icons/Desc_FicsiteMesh_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_FicsiteMesh_C",
             "id": 51
@@ -387,6 +439,7 @@ const globalData = {
         {
             "name": "Ficsonium",
             "icon": "icons/Desc_Ficsonium_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_Ficsonium_C",
             "id": 52
@@ -394,6 +447,7 @@ const globalData = {
         {
             "name": "Ficsonium Fuel Rod",
             "icon": "icons/Desc_FicsoniumFuelRod_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_FicsoniumFuelRod_C",
             "id": 53
@@ -401,6 +455,7 @@ const globalData = {
         {
             "name": "Fuel",
             "icon": "icons/Desc_LiquidFuel_C.png",
+            "form": "liquid",
             "hidden": false,
             "key": "Desc_LiquidFuel_C",
             "id": 54
@@ -408,6 +463,7 @@ const globalData = {
         {
             "name": "Fused Modular Frame",
             "icon": "icons/Desc_ModularFrameFused_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_ModularFrameFused_C",
             "id": 55
@@ -415,6 +471,7 @@ const globalData = {
         {
             "name": "Gas Filter",
             "icon": "icons/Desc_Filter_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_Filter_C",
             "id": 56
@@ -422,6 +479,7 @@ const globalData = {
         {
             "name": "Hatcher Remains",
             "icon": "icons/Desc_HatcherParts_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_HatcherParts_C",
             "id": 57
@@ -429,6 +487,7 @@ const globalData = {
         {
             "name": "Heat Sink",
             "icon": "icons/Desc_AluminumPlateReinforced_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_AluminumPlateReinforced_C",
             "id": 58
@@ -436,6 +495,7 @@ const globalData = {
         {
             "name": "Heavy Modular Frame",
             "icon": "icons/Desc_ModularFrameHeavy_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_ModularFrameHeavy_C",
             "id": 59
@@ -443,6 +503,7 @@ const globalData = {
         {
             "name": "Heavy Oil Residue",
             "icon": "icons/Desc_HeavyOilResidue_C.png",
+            "form": "liquid",
             "hidden": false,
             "key": "Desc_HeavyOilResidue_C",
             "id": 60
@@ -450,6 +511,7 @@ const globalData = {
         {
             "name": "High-Speed Connector",
             "icon": "icons/Desc_HighSpeedConnector_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_HighSpeedConnector_C",
             "id": 61
@@ -457,6 +519,7 @@ const globalData = {
         {
             "name": "Hog Remains",
             "icon": "icons/Desc_HogParts_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_HogParts_C",
             "id": 62
@@ -464,6 +527,7 @@ const globalData = {
         {
             "name": "Iodine-Infused Filter",
             "icon": "icons/Desc_HazmatFilter_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_HazmatFilter_C",
             "id": 63
@@ -471,6 +535,7 @@ const globalData = {
         {
             "name": "Ionized Fuel",
             "icon": "icons/Desc_IonizedFuel_C.png",
+            "form": "liquid",
             "hidden": false,
             "key": "Desc_IonizedFuel_C",
             "id": 64
@@ -478,6 +543,7 @@ const globalData = {
         {
             "name": "Iron Ingot",
             "icon": "icons/Desc_IronIngot_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_IronIngot_C",
             "id": 65
@@ -485,6 +551,7 @@ const globalData = {
         {
             "name": "Iron Ore",
             "icon": "icons/Desc_OreIron_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_OreIron_C",
             "id": 66
@@ -492,6 +559,7 @@ const globalData = {
         {
             "name": "Iron Plate",
             "icon": "icons/Desc_IronPlate_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_IronPlate_C",
             "id": 67
@@ -499,6 +567,7 @@ const globalData = {
         {
             "name": "Iron Rod",
             "icon": "icons/Desc_IronRod_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_IronRod_C",
             "id": 68
@@ -506,6 +575,7 @@ const globalData = {
         {
             "name": "Leaves",
             "icon": "icons/Desc_Leaves_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_Leaves_C",
             "id": 69
@@ -513,6 +583,7 @@ const globalData = {
         {
             "name": "Limestone",
             "icon": "icons/Desc_Stone_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_Stone_C",
             "id": 70
@@ -520,6 +591,7 @@ const globalData = {
         {
             "name": "Liquid Biofuel",
             "icon": "icons/Desc_LiquidBiofuel_C.png",
+            "form": "liquid",
             "hidden": false,
             "key": "Desc_LiquidBiofuel_C",
             "id": 71
@@ -527,6 +599,7 @@ const globalData = {
         {
             "name": "Magnetic Field Generator",
             "icon": "icons/Desc_SpaceElevatorPart_6_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_SpaceElevatorPart_6_C",
             "id": 72
@@ -534,6 +607,7 @@ const globalData = {
         {
             "name": "Modular Engine",
             "icon": "icons/Desc_SpaceElevatorPart_4_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_SpaceElevatorPart_4_C",
             "id": 73
@@ -541,6 +615,7 @@ const globalData = {
         {
             "name": "Modular Frame",
             "icon": "icons/Desc_ModularFrame_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_ModularFrame_C",
             "id": 74
@@ -548,6 +623,7 @@ const globalData = {
         {
             "name": "Motor",
             "icon": "icons/Desc_Motor_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_Motor_C",
             "id": 75
@@ -555,6 +631,7 @@ const globalData = {
         {
             "name": "Mycelia",
             "icon": "icons/Desc_Mycelia_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_Mycelia_C",
             "id": 76
@@ -562,6 +639,7 @@ const globalData = {
         {
             "name": "Neural-Quantum Processor",
             "icon": "icons/Desc_TemporalProcessor_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_TemporalProcessor_C",
             "id": 77
@@ -569,6 +647,7 @@ const globalData = {
         {
             "name": "Nitric Acid",
             "icon": "icons/Desc_NitricAcid_C.png",
+            "form": "liquid",
             "hidden": false,
             "key": "Desc_NitricAcid_C",
             "id": 78
@@ -576,6 +655,7 @@ const globalData = {
         {
             "name": "Nitrogen Gas",
             "icon": "icons/Desc_NitrogenGas_C.png",
+            "form": "gas",
             "hidden": false,
             "key": "Desc_NitrogenGas_C",
             "id": 79
@@ -583,6 +663,7 @@ const globalData = {
         {
             "name": "Non-Fissile Uranium",
             "icon": "icons/Desc_NonFissibleUranium_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_NonFissibleUranium_C",
             "id": 80
@@ -590,6 +671,7 @@ const globalData = {
         {
             "name": "Nuclear Pasta",
             "icon": "icons/Desc_SpaceElevatorPart_9_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_SpaceElevatorPart_9_C",
             "id": 81
@@ -597,6 +679,7 @@ const globalData = {
         {
             "name": "Packaged Alumina Solution",
             "icon": "icons/Desc_PackagedAlumina_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_PackagedAlumina_C",
             "id": 82
@@ -604,6 +687,7 @@ const globalData = {
         {
             "name": "Packaged Fuel",
             "icon": "icons/Desc_Fuel_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_Fuel_C",
             "id": 83
@@ -611,6 +695,7 @@ const globalData = {
         {
             "name": "Packaged Heavy Oil Residue",
             "icon": "icons/Desc_PackagedOilResidue_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_PackagedOilResidue_C",
             "id": 84
@@ -618,6 +703,7 @@ const globalData = {
         {
             "name": "Packaged Ionized Fuel",
             "icon": "icons/Desc_PackagedIonizedFuel_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_PackagedIonizedFuel_C",
             "id": 85
@@ -625,6 +711,7 @@ const globalData = {
         {
             "name": "Packaged Liquid Biofuel",
             "icon": "icons/Desc_PackagedBiofuel_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_PackagedBiofuel_C",
             "id": 86
@@ -632,6 +719,7 @@ const globalData = {
         {
             "name": "Packaged Nitric Acid",
             "icon": "icons/Desc_PackagedNitricAcid_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_PackagedNitricAcid_C",
             "id": 87
@@ -639,6 +727,7 @@ const globalData = {
         {
             "name": "Packaged Nitrogen Gas",
             "icon": "icons/Desc_PackagedNitrogenGas_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_PackagedNitrogenGas_C",
             "id": 88
@@ -646,6 +735,7 @@ const globalData = {
         {
             "name": "Packaged Oil",
             "icon": "icons/Desc_PackagedOil_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_PackagedOil_C",
             "id": 89
@@ -653,6 +743,7 @@ const globalData = {
         {
             "name": "Packaged Rocket Fuel",
             "icon": "icons/Desc_PackagedRocketFuel_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_PackagedRocketFuel_C",
             "id": 90
@@ -660,6 +751,7 @@ const globalData = {
         {
             "name": "Packaged Sulfuric Acid",
             "icon": "icons/Desc_PackagedSulfuricAcid_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_PackagedSulfuricAcid_C",
             "id": 91
@@ -667,6 +759,7 @@ const globalData = {
         {
             "name": "Packaged Turbofuel",
             "icon": "icons/Desc_TurboFuel_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_TurboFuel_C",
             "id": 92
@@ -674,6 +767,7 @@ const globalData = {
         {
             "name": "Packaged Water",
             "icon": "icons/Desc_PackagedWater_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_PackagedWater_C",
             "id": 93
@@ -681,6 +775,7 @@ const globalData = {
         {
             "name": "Petroleum Coke",
             "icon": "icons/Desc_PetroleumCoke_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_PetroleumCoke_C",
             "id": 94
@@ -688,6 +783,7 @@ const globalData = {
         {
             "name": "Plastic",
             "icon": "icons/Desc_Plastic_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_Plastic_C",
             "id": 95
@@ -695,6 +791,7 @@ const globalData = {
         {
             "name": "Plutonium Fuel Rod",
             "icon": "icons/Desc_PlutoniumFuelRod_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_PlutoniumFuelRod_C",
             "id": 96
@@ -702,6 +799,7 @@ const globalData = {
         {
             "name": "Plutonium Pellet",
             "icon": "icons/Desc_PlutoniumPellet_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_PlutoniumPellet_C",
             "id": 97
@@ -709,6 +807,7 @@ const globalData = {
         {
             "name": "Plutonium Waste",
             "icon": "icons/Desc_PlutoniumWaste_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_PlutoniumWaste_C",
             "id": 98
@@ -716,6 +815,7 @@ const globalData = {
         {
             "name": "Polymer Resin",
             "icon": "icons/Desc_PolymerResin_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_PolymerResin_C",
             "id": 99
@@ -723,6 +823,7 @@ const globalData = {
         {
             "name": "Power Shard",
             "icon": "icons/Desc_CrystalShard_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_CrystalShard_C",
             "id": 100
@@ -730,6 +831,7 @@ const globalData = {
         {
             "name": "Pressure Conversion Cube",
             "icon": "icons/Desc_PressureConversionCube_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_PressureConversionCube_C",
             "id": 101
@@ -737,6 +839,7 @@ const globalData = {
         {
             "name": "Purple Power Slug",
             "icon": "icons/Desc_Crystal_mk3_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_Crystal_mk3_C",
             "id": 102
@@ -744,6 +847,7 @@ const globalData = {
         {
             "name": "Quartz Crystal",
             "icon": "icons/Desc_QuartzCrystal_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_QuartzCrystal_C",
             "id": 103
@@ -751,6 +855,7 @@ const globalData = {
         {
             "name": "Quickwire",
             "icon": "icons/Desc_HighSpeedWire_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_HighSpeedWire_C",
             "id": 104
@@ -758,6 +863,7 @@ const globalData = {
         {
             "name": "Radio Control Unit",
             "icon": "icons/Desc_ModularFrameLightweight_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_ModularFrameLightweight_C",
             "id": 105
@@ -765,6 +871,7 @@ const globalData = {
         {
             "name": "Raw Quartz",
             "icon": "icons/Desc_RawQuartz_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_RawQuartz_C",
             "id": 106
@@ -772,6 +879,7 @@ const globalData = {
         {
             "name": "Reanimated SAM",
             "icon": "icons/Desc_SAMIngot_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_SAMIngot_C",
             "id": 107
@@ -779,6 +887,7 @@ const globalData = {
         {
             "name": "Reinforced Iron Plate",
             "icon": "icons/Desc_IronPlateReinforced_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_IronPlateReinforced_C",
             "id": 108
@@ -786,6 +895,7 @@ const globalData = {
         {
             "name": "Rocket Fuel",
             "icon": "icons/Desc_RocketFuel_C.png",
+            "form": "liquid",
             "hidden": false,
             "key": "Desc_RocketFuel_C",
             "id": 109
@@ -793,6 +903,7 @@ const globalData = {
         {
             "name": "Rotor",
             "icon": "icons/Desc_Rotor_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_Rotor_C",
             "id": 110
@@ -800,6 +911,7 @@ const globalData = {
         {
             "name": "Rubber",
             "icon": "icons/Desc_Rubber_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_Rubber_C",
             "id": 111
@@ -807,6 +919,7 @@ const globalData = {
         {
             "name": "SAM",
             "icon": "icons/Desc_SAM_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_SAM_C",
             "id": 112
@@ -814,6 +927,7 @@ const globalData = {
         {
             "name": "SAM Fluctuator",
             "icon": "icons/Desc_SAMFluctuator_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_SAMFluctuator_C",
             "id": 113
@@ -821,6 +935,7 @@ const globalData = {
         {
             "name": "Screws",
             "icon": "icons/Desc_IronScrew_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_IronScrew_C",
             "id": 114
@@ -828,6 +943,7 @@ const globalData = {
         {
             "name": "Silica",
             "icon": "icons/Desc_Silica_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_Silica_C",
             "id": 115
@@ -835,6 +951,7 @@ const globalData = {
         {
             "name": "Singularity Cell",
             "icon": "icons/Desc_SingularityCell_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_SingularityCell_C",
             "id": 116
@@ -842,6 +959,7 @@ const globalData = {
         {
             "name": "Smart Plating",
             "icon": "icons/Desc_SpaceElevatorPart_1_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_SpaceElevatorPart_1_C",
             "id": 117
@@ -849,6 +967,7 @@ const globalData = {
         {
             "name": "Smokeless Powder",
             "icon": "icons/Desc_GunpowderMK2_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_GunpowderMK2_C",
             "id": 118
@@ -856,6 +975,7 @@ const globalData = {
         {
             "name": "Solid Biofuel",
             "icon": "icons/Desc_Biofuel_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_Biofuel_C",
             "id": 119
@@ -863,6 +983,7 @@ const globalData = {
         {
             "name": "Spitter Remains",
             "icon": "icons/Desc_SpitterParts_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_SpitterParts_C",
             "id": 120
@@ -870,6 +991,7 @@ const globalData = {
         {
             "name": "Stator",
             "icon": "icons/Desc_Stator_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_Stator_C",
             "id": 121
@@ -877,6 +999,7 @@ const globalData = {
         {
             "name": "Steel Beam",
             "icon": "icons/Desc_SteelPlate_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_SteelPlate_C",
             "id": 122
@@ -884,6 +1007,7 @@ const globalData = {
         {
             "name": "Steel Ingot",
             "icon": "icons/Desc_SteelIngot_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_SteelIngot_C",
             "id": 123
@@ -891,6 +1015,7 @@ const globalData = {
         {
             "name": "Steel Pipe",
             "icon": "icons/Desc_SteelPipe_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_SteelPipe_C",
             "id": 124
@@ -898,6 +1023,7 @@ const globalData = {
         {
             "name": "Stinger Remains",
             "icon": "icons/Desc_StingerParts_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_StingerParts_C",
             "id": 125
@@ -905,6 +1031,7 @@ const globalData = {
         {
             "name": "Sulfur",
             "icon": "icons/Desc_Sulfur_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_Sulfur_C",
             "id": 126
@@ -912,6 +1039,7 @@ const globalData = {
         {
             "name": "Sulfuric Acid",
             "icon": "icons/Desc_SulfuricAcid_C.png",
+            "form": "liquid",
             "hidden": false,
             "key": "Desc_SulfuricAcid_C",
             "id": 127
@@ -919,6 +1047,7 @@ const globalData = {
         {
             "name": "Supercomputer",
             "icon": "icons/Desc_ComputerSuper_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_ComputerSuper_C",
             "id": 128
@@ -926,6 +1055,7 @@ const globalData = {
         {
             "name": "Superposition Oscillator",
             "icon": "icons/Desc_QuantumOscillator_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_QuantumOscillator_C",
             "id": 129
@@ -933,6 +1063,7 @@ const globalData = {
         {
             "name": "Thermal Propulsion Rocket",
             "icon": "icons/Desc_SpaceElevatorPart_8_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_SpaceElevatorPart_8_C",
             "id": 130
@@ -940,6 +1071,7 @@ const globalData = {
         {
             "name": "Time Crystal",
             "icon": "icons/Desc_TimeCrystal_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_TimeCrystal_C",
             "id": 131
@@ -947,6 +1079,7 @@ const globalData = {
         {
             "name": "Turbo Motor",
             "icon": "icons/Desc_MotorLightweight_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_MotorLightweight_C",
             "id": 132
@@ -954,6 +1087,7 @@ const globalData = {
         {
             "name": "Turbofuel",
             "icon": "icons/Desc_LiquidTurboFuel_C.png",
+            "form": "liquid",
             "hidden": false,
             "key": "Desc_LiquidTurboFuel_C",
             "id": 133
@@ -961,6 +1095,7 @@ const globalData = {
         {
             "name": "Uranium",
             "icon": "icons/Desc_OreUranium_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_OreUranium_C",
             "id": 134
@@ -968,6 +1103,7 @@ const globalData = {
         {
             "name": "Uranium Fuel Rod",
             "icon": "icons/Desc_NuclearFuelRod_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_NuclearFuelRod_C",
             "id": 135
@@ -975,6 +1111,7 @@ const globalData = {
         {
             "name": "Uranium Waste",
             "icon": "icons/Desc_NuclearWaste_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_NuclearWaste_C",
             "id": 136
@@ -982,6 +1119,7 @@ const globalData = {
         {
             "name": "Versatile Framework",
             "icon": "icons/Desc_SpaceElevatorPart_2_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_SpaceElevatorPart_2_C",
             "id": 137
@@ -989,6 +1127,7 @@ const globalData = {
         {
             "name": "Water",
             "icon": "icons/Desc_Water_C.png",
+            "form": "liquid",
             "hidden": false,
             "key": "Desc_Water_C",
             "id": 138
@@ -996,6 +1135,7 @@ const globalData = {
         {
             "name": "Wire",
             "icon": "icons/Desc_Wire_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_Wire_C",
             "id": 139
@@ -1003,6 +1143,7 @@ const globalData = {
         {
             "name": "Wood",
             "icon": "icons/Desc_Wood_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_Wood_C",
             "id": 140
@@ -1010,6 +1151,7 @@ const globalData = {
         {
             "name": "Yellow Power Slug",
             "icon": "icons/Desc_Crystal_mk2_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_Crystal_mk2_C",
             "id": 141
@@ -1017,6 +1159,7 @@ const globalData = {
         {
             "name": "Iron Rebar",
             "icon": "icons/Desc_SpikedRebar_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_SpikedRebar_C",
             "id": 142
@@ -1024,6 +1167,7 @@ const globalData = {
         {
             "name": "Stun Rebar",
             "icon": "icons/Desc_Rebar_Stunshot_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_Rebar_Stunshot_C",
             "id": 143
@@ -1031,6 +1175,7 @@ const globalData = {
         {
             "name": "Shatter Rebar",
             "icon": "icons/Desc_Rebar_Spreadshot_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_Rebar_Spreadshot_C",
             "id": 144
@@ -1038,6 +1183,7 @@ const globalData = {
         {
             "name": "Explosive Rebar",
             "icon": "icons/Desc_Rebar_Explosive_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_Rebar_Explosive_C",
             "id": 145
@@ -1045,6 +1191,7 @@ const globalData = {
         {
             "name": "Rifle Ammo",
             "icon": "icons/Desc_CartridgeStandard_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_CartridgeStandard_C",
             "id": 146
@@ -1052,6 +1199,7 @@ const globalData = {
         {
             "name": "Homing Rifle Ammo",
             "icon": "icons/Desc_CartridgeSmartProjectile_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_CartridgeSmartProjectile_C",
             "id": 147
@@ -1059,6 +1207,7 @@ const globalData = {
         {
             "name": "Turbo Rifle Ammo",
             "icon": "icons/Desc_CartridgeChaos_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_CartridgeChaos_C",
             "id": 148
@@ -1066,6 +1215,7 @@ const globalData = {
         {
             "name": "Nobelisk",
             "icon": "icons/Desc_NobeliskExplosive_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_NobeliskExplosive_C",
             "id": 149
@@ -1073,6 +1223,7 @@ const globalData = {
         {
             "name": "Gas Nobelisk",
             "icon": "icons/Desc_NobeliskGas_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_NobeliskGas_C",
             "id": 150
@@ -1080,6 +1231,7 @@ const globalData = {
         {
             "name": "Pulse Nobelisk",
             "icon": "icons/Desc_NobeliskShockwave_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_NobeliskShockwave_C",
             "id": 151
@@ -1087,6 +1239,7 @@ const globalData = {
         {
             "name": "Cluster Nobelisk",
             "icon": "icons/Desc_NobeliskCluster_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_NobeliskCluster_C",
             "id": 152
@@ -1094,6 +1247,7 @@ const globalData = {
         {
             "name": "Nuke Nobelisk",
             "icon": "icons/Desc_NobeliskNuke_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "Desc_NobeliskNuke_C",
             "id": 153
@@ -1101,6 +1255,7 @@ const globalData = {
         {
             "name": "Portable Miner",
             "icon": "icons/BP_ItemDescriptorPortableMiner_C.png",
+            "form": "solid",
             "hidden": false,
             "key": "BP_ItemDescriptorPortableMiner_C",
             "id": 154
@@ -1526,13 +1681,13 @@ const globalData = {
             "inputs": [
                 {
                     "item_id": 60,
-                    "quantity": 6000
+                    "quantity": 6
                 }
             ],
             "machine_class_id": 5,
             "item_id": 54,
             "time": 6.0,
-            "quantity": 4000,
+            "quantity": 4,
             "hidden": false,
             "key": "Recipe_ResidualFuel_C",
             "id": 16
@@ -1542,7 +1697,7 @@ const globalData = {
             "inputs": [
                 {
                     "item_id": 34,
-                    "quantity": 3000
+                    "quantity": 3
                 }
             ],
             "machine_class_id": 5,
@@ -1555,7 +1710,7 @@ const globalData = {
             "byproducts": [
                 {
                     "item_id": 60,
-                    "quantity": 1000
+                    "quantity": 1
                 }
             ]
         },
@@ -1584,7 +1739,7 @@ const globalData = {
             "inputs": [
                 {
                     "item_id": 34,
-                    "quantity": 3000
+                    "quantity": 3
                 }
             ],
             "machine_class_id": 5,
@@ -1597,7 +1752,7 @@ const globalData = {
             "byproducts": [
                 {
                     "item_id": 60,
-                    "quantity": 2000
+                    "quantity": 2
                 }
             ]
         },
@@ -1610,7 +1765,7 @@ const globalData = {
                 },
                 {
                     "item_id": 138,
-                    "quantity": 4000
+                    "quantity": 4
                 }
             ],
             "machine_class_id": 5,
@@ -1626,13 +1781,13 @@ const globalData = {
             "inputs": [
                 {
                     "item_id": 34,
-                    "quantity": 6000
+                    "quantity": 6
                 }
             ],
             "machine_class_id": 5,
             "item_id": 54,
             "time": 6.0,
-            "quantity": 4000,
+            "quantity": 4,
             "hidden": false,
             "key": "Recipe_LiquidFuel_C",
             "id": 21,
@@ -1652,7 +1807,7 @@ const globalData = {
                 },
                 {
                     "item_id": 138,
-                    "quantity": 2000
+                    "quantity": 2
                 }
             ],
             "machine_class_id": 5,
@@ -1668,7 +1823,7 @@ const globalData = {
             "inputs": [
                 {
                     "item_id": 60,
-                    "quantity": 4000
+                    "quantity": 4
                 }
             ],
             "machine_class_id": 5,
@@ -1820,11 +1975,11 @@ const globalData = {
             "inputs": [
                 {
                     "item_id": 79,
-                    "quantity": 12000
+                    "quantity": 12
                 },
                 {
                     "item_id": 138,
-                    "quantity": 3000
+                    "quantity": 3
                 },
                 {
                     "item_id": 67,
@@ -1834,7 +1989,7 @@ const globalData = {
             "machine_class_id": 6,
             "item_id": 78,
             "time": 6.0,
-            "quantity": 3000,
+            "quantity": 3,
             "hidden": false,
             "key": "Recipe_NitricAcid_C",
             "id": 31
@@ -1940,11 +2095,11 @@ const globalData = {
                 },
                 {
                     "item_id": 78,
-                    "quantity": 6000
+                    "quantity": 6
                 },
                 {
                     "item_id": 127,
-                    "quantity": 6000
+                    "quantity": 6
                 }
             ],
             "machine_class_id": 6,
@@ -1957,7 +2112,7 @@ const globalData = {
             "byproducts": [
                 {
                     "item_id": 138,
-                    "quantity": 6000
+                    "quantity": 6
                 }
             ]
         },
@@ -2002,7 +2157,7 @@ const globalData = {
             "inputs": [
                 {
                     "item_id": 78,
-                    "quantity": 1000
+                    "quantity": 1
                 },
                 {
                     "item_id": 42,
@@ -2028,7 +2183,7 @@ const globalData = {
             "machine_class_id": 7,
             "item_id": 78,
             "time": 3.0,
-            "quantity": 1000,
+            "quantity": 1,
             "hidden": false,
             "key": "Recipe_UnpackageNitricAcid_C",
             "id": 40,
@@ -2300,7 +2455,7 @@ const globalData = {
                 },
                 {
                     "item_id": 138,
-                    "quantity": 20000
+                    "quantity": 20
                 }
             ],
             "machine_class_id": 6,
@@ -2346,7 +2501,7 @@ const globalData = {
             "machine_class_id": 10,
             "item_id": 79,
             "time": 6.0,
-            "quantity": 12000,
+            "quantity": 12,
             "hidden": false,
             "key": "Recipe_Nitrogen_Bauxite_C",
             "id": 56
@@ -2426,7 +2581,7 @@ const globalData = {
             "machine_class_id": 10,
             "item_id": 79,
             "time": 6.0,
-            "quantity": 12000,
+            "quantity": 12,
             "hidden": false,
             "key": "Recipe_Nitrogen_Caterium_C",
             "id": 60
@@ -2739,7 +2894,7 @@ const globalData = {
             "inputs": [
                 {
                     "item_id": 109,
-                    "quantity": 2000
+                    "quantity": 2
                 },
                 {
                     "item_id": 42,
@@ -2765,7 +2920,7 @@ const globalData = {
             "machine_class_id": 7,
             "item_id": 109,
             "time": 1.0,
-            "quantity": 2000,
+            "quantity": 2,
             "hidden": false,
             "key": "Recipe_UnpackageRocketFuel_C",
             "id": 75,
@@ -2781,17 +2936,17 @@ const globalData = {
             "inputs": [
                 {
                     "item_id": 133,
-                    "quantity": 6000
+                    "quantity": 6
                 },
                 {
                     "item_id": 78,
-                    "quantity": 1000
+                    "quantity": 1
                 }
             ],
             "machine_class_id": 6,
             "item_id": 109,
             "time": 6.0,
-            "quantity": 10000,
+            "quantity": 10,
             "hidden": false,
             "key": "Recipe_RocketFuel_C",
             "id": 76,
@@ -2807,7 +2962,7 @@ const globalData = {
             "inputs": [
                 {
                     "item_id": 109,
-                    "quantity": 16000
+                    "quantity": 16
                 },
                 {
                     "item_id": 100,
@@ -2817,7 +2972,7 @@ const globalData = {
             "machine_class_id": 5,
             "item_id": 64,
             "time": 24.0,
-            "quantity": 16000,
+            "quantity": 16,
             "hidden": false,
             "key": "Recipe_IonizedFuel_C",
             "id": 77,
@@ -2833,7 +2988,7 @@ const globalData = {
             "inputs": [
                 {
                     "item_id": 64,
-                    "quantity": 4000
+                    "quantity": 4
                 },
                 {
                     "item_id": 42,
@@ -2859,7 +3014,7 @@ const globalData = {
             "machine_class_id": 7,
             "item_id": 64,
             "time": 3.0,
-            "quantity": 4000,
+            "quantity": 4,
             "hidden": false,
             "key": "Recipe_UnpackageIonizedFuel_C",
             "id": 79,
@@ -2903,11 +3058,11 @@ const globalData = {
                 },
                 {
                     "item_id": 138,
-                    "quantity": 5000
+                    "quantity": 5
                 },
                 {
                     "item_id": 79,
-                    "quantity": 25000
+                    "quantity": 25
                 }
             ],
             "machine_class_id": 6,
@@ -2931,7 +3086,7 @@ const globalData = {
                 },
                 {
                     "item_id": 79,
-                    "quantity": 25000
+                    "quantity": 25
                 }
             ],
             "machine_class_id": 6,
@@ -2963,7 +3118,7 @@ const globalData = {
             "inputs": [
                 {
                     "item_id": 79,
-                    "quantity": 4000
+                    "quantity": 4
                 },
                 {
                     "item_id": 42,
@@ -2989,7 +3144,7 @@ const globalData = {
             "machine_class_id": 7,
             "item_id": 79,
             "time": 1.0,
-            "quantity": 4000,
+            "quantity": 4,
             "hidden": false,
             "key": "Recipe_UnpackageNitrogen_C",
             "id": 85,
@@ -3053,7 +3208,7 @@ const globalData = {
                 },
                 {
                     "item_id": 127,
-                    "quantity": 8000
+                    "quantity": 8
                 }
             ],
             "machine_class_id": 6,
@@ -3066,7 +3221,7 @@ const globalData = {
             "byproducts": [
                 {
                     "item_id": 127,
-                    "quantity": 2000
+                    "quantity": 2
                 }
             ]
         },
@@ -3243,13 +3398,13 @@ const globalData = {
                 },
                 {
                     "item_id": 138,
-                    "quantity": 18000
+                    "quantity": 18
                 }
             ],
             "machine_class_id": 5,
             "item_id": 7,
             "time": 6.0,
-            "quantity": 12000,
+            "quantity": 12,
             "hidden": false,
             "key": "Recipe_AluminaSolution_C",
             "id": 96,
@@ -3265,7 +3420,7 @@ const globalData = {
             "inputs": [
                 {
                     "item_id": 7,
-                    "quantity": 4000
+                    "quantity": 4
                 },
                 {
                     "item_id": 25,
@@ -3282,7 +3437,7 @@ const globalData = {
             "byproducts": [
                 {
                     "item_id": 138,
-                    "quantity": 2000
+                    "quantity": 2
                 }
             ]
         },
@@ -3291,7 +3446,7 @@ const globalData = {
             "inputs": [
                 {
                     "item_id": 7,
-                    "quantity": 2000
+                    "quantity": 2
                 },
                 {
                     "item_id": 41,
@@ -3317,7 +3472,7 @@ const globalData = {
             "machine_class_id": 7,
             "item_id": 7,
             "time": 1.0,
-            "quantity": 2000,
+            "quantity": 2,
             "hidden": false,
             "key": "Recipe_UnpackageAlumina_C",
             "id": 99,
@@ -3373,7 +3528,7 @@ const globalData = {
             "inputs": [
                 {
                     "item_id": 54,
-                    "quantity": 2000
+                    "quantity": 2
                 },
                 {
                     "item_id": 41,
@@ -3393,7 +3548,7 @@ const globalData = {
             "inputs": [
                 {
                     "item_id": 54,
-                    "quantity": 6000
+                    "quantity": 6
                 },
                 {
                     "item_id": 26,
@@ -3403,7 +3558,7 @@ const globalData = {
             "machine_class_id": 5,
             "item_id": 133,
             "time": 16.0,
-            "quantity": 5000,
+            "quantity": 5,
             "hidden": false,
             "key": "Recipe_Alternate_Turbofuel_C",
             "id": 103,
@@ -3414,7 +3569,7 @@ const globalData = {
             "inputs": [
                 {
                     "item_id": 133,
-                    "quantity": 2000
+                    "quantity": 2
                 },
                 {
                     "item_id": 41,
@@ -3440,7 +3595,7 @@ const globalData = {
             "machine_class_id": 7,
             "item_id": 54,
             "time": 2.0,
-            "quantity": 2000,
+            "quantity": 2,
             "hidden": false,
             "key": "Recipe_UnpackageFuel_C",
             "id": 105,
@@ -3462,7 +3617,7 @@ const globalData = {
             "machine_class_id": 7,
             "item_id": 133,
             "time": 6.0,
-            "quantity": 2000,
+            "quantity": 2,
             "hidden": false,
             "key": "Recipe_UnpackageTurboFuel_C",
             "id": 106,
@@ -3482,13 +3637,13 @@ const globalData = {
                 },
                 {
                     "item_id": 138,
-                    "quantity": 3000
+                    "quantity": 3
                 }
             ],
             "machine_class_id": 5,
             "item_id": 71,
             "time": 4.0,
-            "quantity": 4000,
+            "quantity": 4,
             "hidden": false,
             "key": "Recipe_LiquidBiofuel_C",
             "id": 107
@@ -3498,7 +3653,7 @@ const globalData = {
             "inputs": [
                 {
                     "item_id": 71,
-                    "quantity": 2000
+                    "quantity": 2
                 },
                 {
                     "item_id": 41,
@@ -3524,7 +3679,7 @@ const globalData = {
             "machine_class_id": 7,
             "item_id": 71,
             "time": 2.0,
-            "quantity": 2000,
+            "quantity": 2,
             "hidden": false,
             "key": "Recipe_UnpackageBioFuel_C",
             "id": 109,
@@ -3540,7 +3695,7 @@ const globalData = {
             "inputs": [
                 {
                     "item_id": 34,
-                    "quantity": 2000
+                    "quantity": 2
                 },
                 {
                     "item_id": 41,
@@ -3566,7 +3721,7 @@ const globalData = {
             "machine_class_id": 7,
             "item_id": 34,
             "time": 2.0,
-            "quantity": 2000,
+            "quantity": 2,
             "hidden": false,
             "key": "Recipe_UnpackageOil_C",
             "id": 111,
@@ -3582,7 +3737,7 @@ const globalData = {
             "inputs": [
                 {
                     "item_id": 60,
-                    "quantity": 2000
+                    "quantity": 2
                 },
                 {
                     "item_id": 41,
@@ -3608,7 +3763,7 @@ const globalData = {
             "machine_class_id": 7,
             "item_id": 60,
             "time": 6.0,
-            "quantity": 2000,
+            "quantity": 2,
             "hidden": false,
             "key": "Recipe_UnpackageOilResidue_C",
             "id": 113,
@@ -3624,7 +3779,7 @@ const globalData = {
             "inputs": [
                 {
                     "item_id": 138,
-                    "quantity": 2000
+                    "quantity": 2
                 },
                 {
                     "item_id": 41,
@@ -3650,7 +3805,7 @@ const globalData = {
             "machine_class_id": 7,
             "item_id": 138,
             "time": 1.0,
-            "quantity": 2000,
+            "quantity": 2,
             "hidden": false,
             "key": "Recipe_UnpackageWater_C",
             "id": 115,
@@ -3829,7 +3984,7 @@ const globalData = {
                 },
                 {
                     "item_id": 60,
-                    "quantity": 1000
+                    "quantity": 1
                 }
             ],
             "machine_class_id": 5,
@@ -4153,7 +4308,7 @@ const globalData = {
                 },
                 {
                     "item_id": 138,
-                    "quantity": 1000
+                    "quantity": 1
                 }
             ],
             "machine_class_id": 5,
@@ -4446,11 +4601,11 @@ const globalData = {
             "inputs": [
                 {
                     "item_id": 127,
-                    "quantity": 2500
+                    "quantity": 2.5
                 },
                 {
                     "item_id": 7,
-                    "quantity": 2000
+                    "quantity": 2
                 },
                 {
                     "item_id": 8,
@@ -4467,7 +4622,7 @@ const globalData = {
             "byproducts": [
                 {
                     "item_id": 138,
-                    "quantity": 1500
+                    "quantity": 1.5
                 }
             ]
         },
@@ -4480,13 +4635,13 @@ const globalData = {
                 },
                 {
                     "item_id": 138,
-                    "quantity": 5000
+                    "quantity": 5
                 }
             ],
             "machine_class_id": 5,
             "item_id": 127,
             "time": 6.0,
-            "quantity": 5000,
+            "quantity": 5,
             "hidden": false,
             "key": "Recipe_SulfuricAcid_C",
             "id": 155
@@ -4516,7 +4671,7 @@ const globalData = {
             "inputs": [
                 {
                     "item_id": 127,
-                    "quantity": 2000
+                    "quantity": 2
                 },
                 {
                     "item_id": 41,
@@ -4542,7 +4697,7 @@ const globalData = {
             "machine_class_id": 7,
             "item_id": 127,
             "time": 1.0,
-            "quantity": 1000,
+            "quantity": 1,
             "hidden": false,
             "key": "Recipe_UnpackageSulfuricAcid_C",
             "id": 158,
@@ -4860,7 +5015,7 @@ const globalData = {
                 },
                 {
                     "item_id": 54,
-                    "quantity": 6000
+                    "quantity": 6
                 }
             ],
             "machine_class_id": 5,
@@ -5308,7 +5463,7 @@ const globalData = {
             "inputs": [
                 {
                     "item_id": 39,
-                    "quantity": 12000
+                    "quantity": 12
                 },
                 {
                     "item_id": 70,
@@ -5316,7 +5471,7 @@ const globalData = {
                 },
                 {
                     "item_id": 138,
-                    "quantity": 10000
+                    "quantity": 10
                 }
             ],
             "machine_class_id": 6,
@@ -5329,7 +5484,7 @@ const globalData = {
             "byproducts": [
                 {
                     "item_id": 138,
-                    "quantity": 8000
+                    "quantity": 8
                 }
             ],
             "player_unlock_id": 39
@@ -5343,7 +5498,7 @@ const globalData = {
                 },
                 {
                     "item_id": 78,
-                    "quantity": 2000
+                    "quantity": 2
                 }
             ],
             "machine_class_id": 5,
@@ -5356,7 +5511,7 @@ const globalData = {
             "byproducts": [
                 {
                     "item_id": 39,
-                    "quantity": 12000
+                    "quantity": 12
                 }
             ],
             "player_unlock_id": 40
@@ -5391,7 +5546,7 @@ const globalData = {
                 },
                 {
                     "item_id": 127,
-                    "quantity": 1000
+                    "quantity": 1
                 }
             ],
             "machine_class_id": 5,
@@ -5454,7 +5609,7 @@ const globalData = {
                 },
                 {
                     "item_id": 127,
-                    "quantity": 5000
+                    "quantity": 5
                 }
             ],
             "machine_class_id": 5,
@@ -5496,7 +5651,7 @@ const globalData = {
                 },
                 {
                     "item_id": 127,
-                    "quantity": 5000
+                    "quantity": 5
                 }
             ],
             "machine_class_id": 5,
@@ -5677,11 +5832,11 @@ const globalData = {
             "inputs": [
                 {
                     "item_id": 54,
-                    "quantity": 2000
+                    "quantity": 2
                 },
                 {
                     "item_id": 60,
-                    "quantity": 4000
+                    "quantity": 4
                 },
                 {
                     "item_id": 126,
@@ -5695,7 +5850,7 @@ const globalData = {
             "machine_class_id": 6,
             "item_id": 133,
             "time": 8.0,
-            "quantity": 6000,
+            "quantity": 6,
             "hidden": false,
             "key": "Recipe_Alternate_TurboBlendFuel_C",
             "id": 210,
@@ -5739,13 +5894,13 @@ const globalData = {
                 },
                 {
                     "item_id": 138,
-                    "quantity": 10000
+                    "quantity": 10
                 }
             ],
             "machine_class_id": 5,
             "item_id": 7,
             "time": 3.0,
-            "quantity": 12000,
+            "quantity": 12,
             "hidden": false,
             "key": "Recipe_Alternate_SloppyAlumina_C",
             "id": 212,
@@ -5835,11 +5990,11 @@ const globalData = {
                 },
                 {
                     "item_id": 127,
-                    "quantity": 5000
+                    "quantity": 5
                 },
                 {
                     "item_id": 138,
-                    "quantity": 6000
+                    "quantity": 6
                 }
             ],
             "machine_class_id": 6,
@@ -5852,7 +6007,7 @@ const globalData = {
             "byproducts": [
                 {
                     "item_id": 138,
-                    "quantity": 5000
+                    "quantity": 5
                 }
             ],
             "player_unlock_id": 62
@@ -5891,11 +6046,11 @@ const globalData = {
                 },
                 {
                     "item_id": 78,
-                    "quantity": 8000
+                    "quantity": 8
                 },
                 {
                     "item_id": 54,
-                    "quantity": 10000
+                    "quantity": 10
                 }
             ],
             "machine_class_id": 6,
@@ -5920,11 +6075,11 @@ const globalData = {
                 },
                 {
                     "item_id": 78,
-                    "quantity": 3000
+                    "quantity": 3
                 },
                 {
                     "item_id": 127,
-                    "quantity": 5000
+                    "quantity": 5
                 }
             ],
             "machine_class_id": 6,
@@ -5937,7 +6092,7 @@ const globalData = {
             "byproducts": [
                 {
                     "item_id": 138,
-                    "quantity": 8000
+                    "quantity": 8
                 }
             ],
             "player_unlock_id": 65
@@ -5968,17 +6123,17 @@ const globalData = {
             "inputs": [
                 {
                     "item_id": 60,
-                    "quantity": 5000
+                    "quantity": 5
                 },
                 {
                     "item_id": 138,
-                    "quantity": 10000
+                    "quantity": 10
                 }
             ],
             "machine_class_id": 6,
             "item_id": 54,
             "time": 6.0,
-            "quantity": 10000,
+            "quantity": 10,
             "hidden": false,
             "key": "Recipe_Alternate_DilutedFuel_C",
             "id": 221,
@@ -5997,7 +6152,7 @@ const globalData = {
                 },
                 {
                     "item_id": 79,
-                    "quantity": 24000
+                    "quantity": 24
                 }
             ],
             "machine_class_id": 6,
@@ -6068,7 +6223,7 @@ const globalData = {
                 },
                 {
                     "item_id": 138,
-                    "quantity": 5000
+                    "quantity": 5
                 }
             ],
             "machine_class_id": 5,
@@ -6085,7 +6240,7 @@ const globalData = {
             "inputs": [
                 {
                     "item_id": 60,
-                    "quantity": 5000
+                    "quantity": 5
                 },
                 {
                     "item_id": 26,
@@ -6095,7 +6250,7 @@ const globalData = {
             "machine_class_id": 5,
             "item_id": 133,
             "time": 8.0,
-            "quantity": 4000,
+            "quantity": 4,
             "hidden": false,
             "key": "Recipe_Alternate_TurboHeavyFuel_C",
             "id": 226,
@@ -6144,7 +6299,7 @@ const globalData = {
                 },
                 {
                     "item_id": 138,
-                    "quantity": 3000
+                    "quantity": 3
                 }
             ],
             "machine_class_id": 5,
@@ -6186,7 +6341,7 @@ const globalData = {
                 },
                 {
                     "item_id": 54,
-                    "quantity": 6000
+                    "quantity": 6
                 }
             ],
             "machine_class_id": 5,
@@ -6207,7 +6362,7 @@ const globalData = {
                 },
                 {
                     "item_id": 138,
-                    "quantity": 5000
+                    "quantity": 5
                 }
             ],
             "machine_class_id": 5,
@@ -6228,7 +6383,7 @@ const globalData = {
                 },
                 {
                     "item_id": 138,
-                    "quantity": 4000
+                    "quantity": 4
                 }
             ],
             "machine_class_id": 5,
@@ -6249,7 +6404,7 @@ const globalData = {
                 },
                 {
                     "item_id": 138,
-                    "quantity": 4000
+                    "quantity": 4
                 }
             ],
             "machine_class_id": 5,
@@ -6270,7 +6425,7 @@ const globalData = {
                 },
                 {
                     "item_id": 138,
-                    "quantity": 2000
+                    "quantity": 2
                 }
             ],
             "machine_class_id": 5,
@@ -6303,7 +6458,7 @@ const globalData = {
             "inputs": [
                 {
                     "item_id": 34,
-                    "quantity": 6000
+                    "quantity": 6
                 }
             ],
             "machine_class_id": 5,
@@ -6316,7 +6471,7 @@ const globalData = {
             "byproducts": [
                 {
                     "item_id": 60,
-                    "quantity": 2000
+                    "quantity": 2
                 }
             ],
             "player_unlock_id": 82
@@ -6376,13 +6531,13 @@ const globalData = {
             "inputs": [
                 {
                     "item_id": 34,
-                    "quantity": 3000
+                    "quantity": 3
                 }
             ],
             "machine_class_id": 5,
             "item_id": 60,
             "time": 6.0,
-            "quantity": 4000,
+            "quantity": 4,
             "hidden": false,
             "key": "Recipe_Alternate_HeavyOilResidue_C",
             "id": 240,
@@ -6495,7 +6650,7 @@ const globalData = {
             "inputs": [
                 {
                     "item_id": 7,
-                    "quantity": 12000
+                    "quantity": 12
                 },
                 {
                     "item_id": 94,
@@ -6512,7 +6667,7 @@ const globalData = {
             "byproducts": [
                 {
                     "item_id": 138,
-                    "quantity": 7000
+                    "quantity": 7
                 }
             ],
             "player_unlock_id": 90
@@ -6522,7 +6677,7 @@ const globalData = {
             "inputs": [
                 {
                     "item_id": 60,
-                    "quantity": 1000
+                    "quantity": 1
                 },
                 {
                     "item_id": 93,
@@ -6652,7 +6807,7 @@ const globalData = {
                 },
                 {
                     "item_id": 60,
-                    "quantity": 2000
+                    "quantity": 2
                 }
             ],
             "machine_class_id": 5,
@@ -6711,11 +6866,11 @@ const globalData = {
             "inputs": [
                 {
                     "item_id": 54,
-                    "quantity": 4000
+                    "quantity": 4
                 },
                 {
                     "item_id": 79,
-                    "quantity": 3000
+                    "quantity": 3
                 },
                 {
                     "item_id": 126,
@@ -6729,7 +6884,7 @@ const globalData = {
             "machine_class_id": 6,
             "item_id": 109,
             "time": 2.4,
-            "quantity": 6000,
+            "quantity": 6,
             "hidden": false,
             "key": "Recipe_Alternate_RocketFuel_Nitro_C",
             "id": 255,
@@ -6756,7 +6911,7 @@ const globalData = {
             "machine_class_id": 10,
             "item_id": 64,
             "time": 3.0,
-            "quantity": 10000,
+            "quantity": 10,
             "hidden": false,
             "key": "Recipe_Alternate_IonizedFuel_Dark_C",
             "id": 256,
@@ -6832,7 +6987,7 @@ const globalData = {
             "inputs": [
                 {
                     "item_id": 34,
-                    "quantity": 10000
+                    "quantity": 10
                 }
             ],
             "machine_class_id": 8,
@@ -7060,7 +7215,7 @@ const globalData = {
                 },
                 {
                     "item_id": 133,
-                    "quantity": 3000
+                    "quantity": 3
                 }
             ],
             "machine_class_id": 6,
