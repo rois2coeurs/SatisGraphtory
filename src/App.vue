@@ -59,17 +59,38 @@ provideEngine(engine);
 watch(engine, (value) => {
     if (!value) return;
     schematics.attach(value);
-    value.on('notify', ({ text, color, key }) => schematics.notify(text, color, key));
+    value.on('notify', ({ text, color, key }) => schematics.notify(text, color, null, key));
 });
 
 const ready = computed(() => db.isLoaded && initialGraph.value !== null);
 
-function analyze() {
-    engine.value?.analyze();
-}
-
+// Optimize, then report what changed with an Undo (the run is one undo
+// history entry).
 function optimize() {
-    engine.value?.optimize();
+    const e = engine.value;
+    if (!e) return;
+    // earlier edits get their own history entry
+    e.flushChanges();
+    const changed = e.optimize();
+    if (!changed) {
+        schematics.notify('Overclocks already match the inputs: nothing changed.');
+        return;
+    }
+    e.flushChanges();
+    const optimizedKey = e.snapshot().key;
+    const machines = changed === 1 ? 'machine' : 'machines';
+    schematics.notify(`Overclock adjusted on ${changed} ${machines}.`, 'info', {
+        text: 'Undo',
+        onClick: () => {
+            e.flushChanges();
+            // only undo the optimization itself, not a later edit
+            if (e.snapshot().key !== optimizedKey) {
+                schematics.notify('The graph changed since: use Undo (Ctrl+Z) step by step.', 'warning');
+                return;
+            }
+            e.undo();
+        },
+    });
 }
 
 function confirmClear() {
@@ -112,24 +133,25 @@ onUnmounted(() => {
                     Search
                     <span class="search-shortcut">Ctrl+K</span>
                 </v-btn>
-                <v-btn
-                    variant="text"
-                    @click="optimize"
+                <v-tooltip
+                    location="bottom"
+                    max-width="300"
                 >
-                    <v-icon start>
-                        mdi-lightning-bolt
-                    </v-icon>
-                    Optimize
-                </v-btn>
-                <v-btn
-                    variant="text"
-                    @click="analyze"
-                >
-                    <v-icon start>
-                        mdi-cog-outline
-                    </v-icon>
-                    Analyze
-                </v-btn>
+                    <template #activator="{ props: tooltip }">
+                        <v-btn
+                            v-bind="tooltip"
+                            variant="text"
+                            @click="optimize"
+                        >
+                            <v-icon start>
+                                mdi-lightning-bolt
+                            </v-icon>
+                            Optimize
+                        </v-btn>
+                    </template>
+                    Set each machine's overclock to what its inputs can feed (up to 250%),
+                    so no machine waits on input. Undoable.
+                </v-tooltip>
                 <ShareButton />
                 <v-btn
                     variant="text"

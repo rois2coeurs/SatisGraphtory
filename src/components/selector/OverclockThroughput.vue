@@ -16,14 +16,16 @@ const engine = useEngine();
 
 const sliderValue = ref(100);
 
+const queueOverclock = useDebouncedPatch((node, { overclock }) => engine.setOverclock(node, overclock));
+
 // Show the node's overclock (when selected, or changed elsewhere, e.g. by
-// Alt+wheel); a field being typed in isn't rewritten with its own value.
+// Alt+wheel); a field being typed in isn't rewritten with its own value,
+// nor by the live analysis while the edit is pending.
 watch(() => [props.node, engine.state.revision], ([node], [previousNode] = []) => {
     const overclock = node.overclock ?? 100;
-    if (node !== previousNode || Number(sliderValue.value) !== overclock) sliderValue.value = overclock;
+    if (node !== previousNode) sliderValue.value = overclock;
+    else if (!queueOverclock.pending(node) && Number(sliderValue.value) !== overclock) sliderValue.value = overclock;
 }, { immediate: true });
-
-const queueOverclock = useDebouncedPatch((node, { overclock }) => engine.setOverclock(node, overclock));
 
 function onOverclockChange() {
     queueOverclock(props.node, { overclock: sliderValue.value });
@@ -65,13 +67,43 @@ function baseRatePerMinute(quantityPerCycle) {
     return (quantityPerCycle / info.time) * 60 * (speed / 100);
 }
 
-const withRates = rows => rows.map(row => ({
-    ...row,
-    rate: round2(baseRatePerMinute(row.quantityPerCycle) * (sliderValue.value / 100)),
-}));
+// The last analysis matches the slider (no edit waiting to land): the
+// rates it found can be shown next to the slider's.
+const analysisCurrent = computed(() => {
+    engine.state.revision;
+    return !queueOverclock.pending(props.node) &&
+        Math.abs((props.node.overclock ?? 100) - Number(sliderValue.value)) < 0.005;
+});
 
-const outputRates = computed(() => (recipeInfo.value ? withRates(recipeInfo.value.outputs) : []));
-const inputRates = computed(() => (recipeInfo.value ? withRates(recipeInfo.value.inputs) : []));
+// Rows with `rate` (at the slider's overclock, what the fields edit) and,
+// when the canvas shows a different rate (inputs short), `actual`: the
+// rate the last analysis found, as drawn on the canvas.
+const withRates = (rows, actualOf) => rows.map(row => {
+    const rate = round2(baseRatePerMinute(row.quantityPerCycle) * (sliderValue.value / 100));
+    const actual = analysisCurrent.value ? actualOf(row, rate) : null;
+    return { ...row, rate, actual: actual != null && round2(actual) !== rate ? round2(actual) : null };
+});
+
+const outputRates = computed(() => {
+    if (!recipeInfo.value) return [];
+    engine.state.revision;
+    const perMinute = props.node.itemsPerMinute;
+    return withRates(recipeInfo.value.outputs, row => (perMinute ? perMinute[row.item.id] : null));
+});
+const inputRates = computed(() => {
+    if (!recipeInfo.value) return [];
+    engine.state.revision;
+    const efficiency = props.node.efficiency;
+    return withRates(recipeInfo.value.inputs, (row, rate) => (efficiency == null ? null : rate * efficiency));
+});
+
+// "Running at 42%" when the last analysis found the machine underfed.
+const efficiencyNote = computed(() => {
+    engine.state.revision;
+    const efficiency = props.node.efficiency;
+    if (!analysisCurrent.value || efficiency == null || efficiency >= 0.9995) return null;
+    return `Inputs are short: running at ${Math.round(efficiency * 100)}% of these rates.`;
+});
 
 function handleRateChange(row, value) {
     if (!recipeInfo.value) return;
@@ -145,7 +177,9 @@ function handleRateChange(row, value) {
                 type="number"
                 suffix="/min"
                 density="compact"
-                hide-details
+                :hide-details="row.actual == null"
+                :hint="row.actual != null ? `actual ${row.actual}` : undefined"
+                persistent-hint
                 class="throughput-field"
                 @update:model-value="value => handleRateChange(row, value)"
             />
@@ -173,12 +207,20 @@ function handleRateChange(row, value) {
                 type="number"
                 suffix="/min"
                 density="compact"
-                hide-details
+                :hide-details="row.actual == null"
+                :hint="row.actual != null ? `actual ${row.actual}` : undefined"
+                persistent-hint
                 class="throughput-field"
                 @update:model-value="value => handleRateChange(row, value)"
             />
         </div>
 
+        <div
+            v-if="efficiencyNote"
+            class="text-caption text-warning mt-1"
+        >
+            {{ efficiencyNote }}
+        </div>
         <div class="text-caption text-medium-emphasis mt-1">
             Overclock and every rate above are linked - changing one recalculates the rest.
         </div>
