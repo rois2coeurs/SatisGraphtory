@@ -30,7 +30,7 @@ const empty = computed(() => {
                 mdi-factory
             </v-icon>
             <p class="text-body-1 mb-4">
-                Pick a machine on the left or press
+                Pick a machine from the palette or press
                 <kbd class="key">Ctrl</kbd>+<kbd class="key">K</kbd>
             </p>
             <v-btn

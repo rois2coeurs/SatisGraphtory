@@ -6,9 +6,10 @@ import ShortcutsSheet from './ShortcutsSheet.vue';
 import { shortcutsBlocked } from '../../graph/keyboardEvents';
 import { useHelp } from '../../composables/useHelp';
 
-// All help UI in one mountable piece: the help button, the first-visit quick
-// start, the Help dialog and the keyboard shortcuts sheet ("?").
-const { showQuickStartOnce, openHelp, openShortcuts } = useHelp();
+// All help UI in one mountable piece: the first-visit quick start, the Help
+// dialog and the keyboard shortcuts sheet ("?"). The app bar's ⋮ menu opens
+// Help and the shortcuts (shell/AppMenu.vue).
+const { showQuickStartOnce, openShortcuts } = useHelp();
 
 function onKeydown(event) {
     if (event.key !== '?' || event.ctrlKey || event.metaKey || event.altKey) return;
@@ -25,36 +26,8 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown));
 </script>
 
 <template>
-    <v-tooltip
-        text="Help"
-        location="start"
-    >
-        <template #activator="{ props: tooltip }">
-            <v-btn
-                id="helpFab"
-                v-bind="tooltip"
-                icon
-                color="secondary"
-                class="help-fab"
-                aria-label="Help"
-                @click="openHelp()"
-            >
-                <v-icon>mdi-help</v-icon>
-            </v-btn>
-        </template>
-    </v-tooltip>
-
     <QuickStartCard />
     <HelpDialog />
     <ShortcutsSheet />
 </template>
 
-<style scoped>
-.help-fab {
-    position: absolute;
-    /* above the zoom controls (ZoomControls.vue) */
-    bottom: 72px;
-    right: 16px;
-    z-index: 1100;
-}
-</style>

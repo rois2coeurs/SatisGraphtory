@@ -1,5 +1,6 @@
 <script setup>
 import { computed, markRaw, onMounted, onUnmounted, ref, shallowRef, watch } from 'vue';
+import { useDisplay } from 'vuetify';
 import { useDatabaseStore } from './stores/database';
 import { clearShareHash, loadSharedGraphFromHash } from './graph/util';
 import { useSchematicsStore } from './stores/schematics';
@@ -9,23 +10,19 @@ import GraphCanvas from './components/GraphCanvas.vue';
 import SelectorPanel from './components/SelectorPanel.vue';
 import NodeContextMenu from './components/NodeContextMenu.vue';
 import MissingItemMenu from './components/MissingItemMenu.vue';
-import SettingsPanel from './components/SettingsPanel.vue';
-import InfoList from './components/InfoList.vue';
 import HelpCenter from './components/help/HelpCenter.vue';
 import EmptyCanvasHint from './components/help/EmptyCanvasHint.vue';
 import ZoomControls from './components/ZoomControls.vue';
-import ShareButton from './components/ShareButton.vue';
 import SearchDialog from './components/SearchDialog.vue';
-import SchematicMenu from './components/SchematicMenu.vue';
-import ConfirmDialog from './components/common/ConfirmDialog.vue';
+import AppBarActions from './components/shell/AppBarActions.vue';
 import { useNightMode } from './composables/useNightMode';
+import { usePalette } from './composables/usePalette';
 import { provideEngine } from './composables/useEngine';
 
 const db = useDatabaseStore();
 const schematics = useSchematicsStore();
 const error = ref(null);
 const graphCanvas = ref(null);
-const clearDialogOpen = ref(false);
 const searchOpen = ref(false);
 // Text the search dialog opens with (e.g. an item from the missing-item menu).
 const searchQuery = ref('');
@@ -35,8 +32,18 @@ function openSearch(query = '') {
     searchOpen.value = true;
 }
 
-// Width of the left drawer (px); also exposed to CSS as --drawer-width.
+// Width of the left palette drawer (px); also exposed to CSS as
+// --drawer-width (0 when the drawer overlays the canvas).
 const DRAWER_WIDTH = 260;
+
+// From md (960px) up the palette is a permanent drawer; below it a temporary
+// overlay opened with ≡ that closes after a node is added (useAddNode).
+const { mdAndUp, lgAndUp } = useDisplay();
+const { paletteOpen, paletteTemporary, togglePalette } = usePalette();
+watch(mdAndUp, (wide) => {
+    paletteTemporary.value = !wide;
+    paletteOpen.value = wide;
+}, { immediate: true });
 
 // Graph document the canvas starts with (null until resolved at startup).
 const initialGraph = shallowRef(null);
@@ -65,49 +72,17 @@ onMounted(async () => {
 const engine = computed(() => graphCanvas.value?.engine || null);
 provideEngine(engine);
 
+// flush 'post': run after GraphCanvas's onMounted has mounted the engine,
+// even when something else (a directive in the app bar) flushes earlier.
 watch(engine, (value) => {
     if (!value) return;
     schematics.attach(value);
     value.on('notify', ({ text, color, key }) => schematics.notify(text, color, null, key));
-});
+}, { flush: 'post' });
 
 const ready = computed(() => db.isLoaded && initialGraph.value !== null);
 
-// Optimize, then report what changed with an Undo (the run is one undo
-// history entry).
-function optimize() {
-    const e = engine.value;
-    if (!e) return;
-    // earlier edits get their own history entry
-    e.flushChanges();
-    const changed = e.optimize();
-    if (!changed) {
-        schematics.notify('Overclocks already match the inputs: nothing changed.');
-        return;
-    }
-    e.flushChanges();
-    const optimizedKey = e.snapshot().key;
-    const machines = changed === 1 ? 'machine' : 'machines';
-    schematics.notify(`Overclock adjusted on ${changed} ${machines}.`, 'info', {
-        text: 'Undo',
-        onClick: () => {
-            e.flushChanges();
-            // only undo the optimization itself, not a later edit
-            if (e.snapshot().key !== optimizedKey) {
-                schematics.notify('The graph changed since: use Undo (Ctrl+Z) step by step.', 'warning');
-                return;
-            }
-            e.undo();
-        },
-    });
-}
-
-function confirmClear() {
-    engine.value?.clearGraphData();
-    clearDialogOpen.value = false;
-}
-
-const { night, toggleNight } = useNightMode();
+const { night } = useNightMode();
 
 function handleGlobalKeydown(event) {
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
@@ -124,68 +99,35 @@ onUnmounted(() => {
 </script>
 
 <template>
-    <v-app :style="{ '--drawer-width': `${DRAWER_WIDTH}px` }">
+    <v-app :style="{ '--drawer-width': mdAndUp ? `${DRAWER_WIDTH}px` : '0px' }">
         <v-app-bar
             color="primary"
             density="comfortable"
         >
-            <v-app-bar-title>Satisgraphtory</v-app-bar-title>
-            <template v-if="ready && engine">
-                <SchematicMenu />
-                <v-btn
-                    variant="text"
-                    @click="openSearch()"
-                >
-                    <v-icon start>
-                        mdi-magnify
-                    </v-icon>
-                    Search
-                    <span class="search-shortcut">Ctrl+K</span>
-                </v-btn>
-                <v-tooltip
-                    location="bottom"
-                    max-width="300"
-                >
-                    <template #activator="{ props: tooltip }">
-                        <v-btn
-                            v-bind="tooltip"
-                            variant="text"
-                            @click="optimize"
-                        >
-                            <v-icon start>
-                                mdi-lightning-bolt
-                            </v-icon>
-                            Optimize
-                        </v-btn>
-                    </template>
-                    Set each machine's overclock to what its inputs can feed (up to 250%),
-                    so no machine waits on input. Undoable.
-                </v-tooltip>
-                <ShareButton />
-                <v-btn
-                    variant="text"
-                    @click="clearDialogOpen = true"
-                >
-                    <v-icon start>
-                        mdi-delete
-                    </v-icon>
-                    Clear
-                </v-btn>
-                <v-btn
-                    variant="text"
-                    @click="toggleNight"
-                >
-                    <v-icon start>
-                        {{ night === 'dark' ? 'mdi-weather-sunny' : 'mdi-weather-night' }}
-                    </v-icon>
-                    {{ night === 'dark' ? 'Day' : 'Night' }}
-                </v-btn>
+            <template #prepend>
+                <v-app-bar-nav-icon
+                    v-if="!mdAndUp"
+                    v-tooltip:bottom="'Palette'"
+                    aria-label="Palette"
+                    @click="togglePalette"
+                />
             </template>
+            <span
+                v-if="lgAndUp"
+                class="app-title text-h6 ml-1 mr-2"
+            >SatisGraphtory</span>
+            <AppBarActions
+                v-if="ready && engine"
+                @search="openSearch()"
+            />
         </v-app-bar>
 
         <v-navigation-drawer
-            permanent
+            v-model="paletteOpen"
+            :permanent="mdAndUp"
+            :temporary="!mdAndUp"
             :width="DRAWER_WIDTH"
+            aria-label="Node palette"
         >
             <div
                 v-if="error"
@@ -197,10 +139,6 @@ onUnmounted(() => {
                 <MachineList />
                 <v-divider />
                 <ResourceNodeList />
-                <v-divider />
-                <SettingsPanel />
-                <v-divider />
-                <InfoList />
             </template>
             <div
                 v-else
@@ -209,6 +147,9 @@ onUnmounted(() => {
                 Loading data&hellip;
             </div>
         </v-navigation-drawer>
+
+        <!-- U06: the inspector goes here, as a right-hand drawer
+             (v-navigation-drawer location="right", 320px; a bottom sheet below md). -->
 
         <v-main class="app-main">
             <div
@@ -237,14 +178,6 @@ onUnmounted(() => {
             </div>
         </v-main>
 
-        <ConfirmDialog
-            v-model="clearDialogOpen"
-            title="Clear Graph?"
-            text="Are you sure you want to clear everything?"
-            confirm-text="Yes, I'm sure!"
-            @confirm="confirmClear"
-        />
-
         <SearchDialog
             v-if="ready && engine"
             v-model="searchOpen"
@@ -270,12 +203,8 @@ onUnmounted(() => {
   position: relative;
 }
 
-.search-shortcut {
-  margin-left: 8px;
-  padding: 0 6px;
-  border-radius: 4px;
-  background: rgba(255, 255, 255, 0.2);
-  font-family: 'Roboto Mono', ui-monospace, monospace;
-  font-size: 0.75em;
+.app-title {
+  white-space: nowrap;
+  font-weight: 500;
 }
 </style>
