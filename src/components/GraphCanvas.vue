@@ -3,6 +3,7 @@ import { onMounted, ref } from "vue";
 import * as d3 from "d3";
 import { createGraphEngine } from "../graph/createGraphEngine";
 import constants from "../graph/constants";
+import CanvasTooltip from "./canvas/CanvasTooltip.vue";
 import "../graph/canvas.css";
 
 const props = defineProps({
@@ -47,6 +48,7 @@ onMounted(() => {
             ref="svgEl"
             class="graph-svg-root"
         />
+        <CanvasTooltip :engine="engine" />
     </div>
 </template>
 

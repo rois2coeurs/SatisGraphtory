@@ -149,15 +149,32 @@ export const close_context_menu = (engine) => {
     engine.setState({ contextMenu: null });
 };
 
+// What the pointer is over, for the canvas tooltip (CanvasTooltip.vue):
+// engine.state.hover = { kind: "node" | "link", target, x, y, left } (x,
+// y: client coordinates of the tooltip's top-left corner; left: the x of
+// its top-right corner when it doesn't fit on the right), or null. Not set while a
+// node or a link is being dragged.
+export const setHover = (engine, hover) => {
+    const current = engine.state.hover;
+    if (!hover && !current) return;
+    if (hover && (engine.interaction.shiftHeld || engine.isDraggingNode)) hover = null;
+    if (hover && current && current.target === hover.target) return;
+    engine.setState({ hover });
+};
+
 // `element` is the node's <g> element.
 export const node_mouse_over = (engine, d, element) => {
     engine.interaction.mouseOverNode = d;
     d3.select(element).classed(constants.graphNodeHoverClass, true);
+    const card = d3.select(element).select(".node-card").node() || element;
+    const rect = card.getBoundingClientRect();
+    setHover(engine, { kind: "node", target: d, x: rect.right + 8, y: rect.top, left: rect.left - 8 });
 };
 
 export const node_mouse_out = (engine, element) => {
     engine.interaction.mouseOverNode = null;
     d3.select(element).classed(constants.graphNodeHoverClass, false);
+    setHover(engine, null);
 };
 
 export const node_mouse_down = (engine, d, element, event) => {

@@ -18,7 +18,7 @@ import { spliceUtil } from "../util";
 import { open_missing_item_menu } from "../nodeActions";
 import { formatThroughput } from "./throughput";
 import { efficiencyStatus, nodeItemStatus, statusGlyph } from "./status";
-import { appendText, estimateWidth, formatRate } from "./text";
+import { appendText, estimateWidth, formatRate, tierLabel } from "./text";
 
 // Geometry, in graph units.
 export const NODE = {
@@ -50,12 +50,7 @@ export const DEFAULT_NODE_BOX = {
 
 export const nodeBox = (d) => d._box || DEFAULT_NODE_BOX;
 
-// Tier label of a machine or belt instance: "Mk.1", "Mk.2"... or "" for
-// instances without Mk tiers (splitters, mergers, containers).
-export const tierLabel = (instance) => {
-    const version = instance && instance.machine_version;
-    return version && /^Mk/.test(version.name || "") ? version.name : "";
-};
+export { tierLabel };
 
 // a recipe machine (not a miner / extractor, not a logistic node)
 const isProducer = (d) =>

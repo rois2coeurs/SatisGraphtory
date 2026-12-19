@@ -10,12 +10,12 @@
 //   positionLinks(engine, links)   per tick: line ends and label position
 import * as d3 from "d3";
 import constants from "../constants";
-import { open_context_menu } from "../nodeActions";
+import { open_context_menu, setHover } from "../nodeActions";
 import { pathMouseClick } from "../edgeActions";
 import { formatThroughput } from "./throughput";
 import { isApproximate, linkItemStatus, statusGlyph } from "./status";
-import { nodeBox, tierLabel } from "./nodeView";
-import { appendText, estimateWidth } from "./text";
+import { nodeBox } from "./nodeView";
+import { appendText, estimateWidth, tierLabel } from "./text";
 
 // Geometry, in graph units.
 const LABEL = {
@@ -70,6 +70,18 @@ export const buildLinks = (engine, enter) => {
             event.preventDefault();
             event.stopImmediatePropagation();
             open_context_menu(engine, d, event, true);
+        })
+        .on("mouseover", function (event, d) {
+            setHover(engine, {
+                kind: "link",
+                target: d,
+                x: event.clientX + 12,
+                y: event.clientY + 12,
+                left: event.clientX - 12,
+            });
+        })
+        .on("mouseout", function () {
+            setHover(engine, null);
         });
 };
 

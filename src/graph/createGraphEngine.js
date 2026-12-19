@@ -14,6 +14,7 @@ import {
     applyOverclock,
     assignMissingIds,
     close_context_menu,
+    setHover,
     delete_node,
     duplicate_node,
     nextFreeId,
@@ -53,7 +54,7 @@ export function createGraphEngine({ tables, initialGraph }) {
     const engine = {
         // Reactive UI state read by the Vue components: snapToGrid,
         // showAllBelts, selectedNode / selectedPath / selectedCount
-        // (selection.js), contextMenu, missingItemMenu (nodeActions.js),
+        // (selection.js), contextMenu, missingItemMenu, hover (nodeActions.js),
         // canUndo / canRedo (editorControls.js).
         // `revision` counts model changes (every markChanged(), so every
         // redraw, set* method and mouse edit) and analyses: read it in a
@@ -364,6 +365,10 @@ export function createGraphEngine({ tables, initialGraph }) {
 
         const graphObjects = engine.svgGroup;
 
+        // the tooltip hides on any press (drags, box selection) and while
+        // the view moves
+        inputSvg.on("mousedown.hover", () => setHover(engine, null), true);
+
         inputSvg.on("click", function () {
             if (engine.suppressCanvasClick) return;
             deselectAll(engine);
@@ -386,7 +391,10 @@ export function createGraphEngine({ tables, initialGraph }) {
 
         engine.zoom_handler = d3
             .zoom()
-            .on("zoom", (event) => zoom_actions(graphObjects, event))
+            .on("zoom", (event) => {
+                zoom_actions(graphObjects, event);
+                setHover(engine, null);
+            })
             // d3's default filter drops every ctrl-modified event, which left
             // Ctrl+wheel to the browser's page zoom. Accept wheel events with
             // any modifier; keep modified mousedowns for selection/linking.
