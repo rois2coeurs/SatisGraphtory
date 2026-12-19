@@ -14,7 +14,7 @@ const dialogOpen = () => !!document.querySelector(".v-dialog.v-overlay--active")
 
 // Shortcuts must not fire while the user types in a field or works in a
 // dialog/menu overlay.
-const shortcutsBlocked = () => {
+export const shortcutsBlocked = () => {
     if (typingInField() || dialogOpen()) return true;
     const el = document.activeElement;
     return !!(el && el.closest && el.closest(".v-overlay, [role='dialog']"));

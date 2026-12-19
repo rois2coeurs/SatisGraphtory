@@ -107,17 +107,19 @@ function confirmDelete() {
                 >
                     <template #append>
                         <v-btn
+                            v-tooltip="'Rename'"
                             icon="mdi-pencil"
                             size="small"
                             variant="text"
-                            title="Rename"
+                            :aria-label="`Rename ${item.name}`"
                             @click.stop="openRename(item)"
                         />
                         <v-btn
+                            v-tooltip="'Delete'"
                             icon="mdi-delete"
                             size="small"
                             variant="text"
-                            title="Delete"
+                            :aria-label="`Delete ${item.name}`"
                             @click.stop="askDelete(item)"
                         />
                     </template>

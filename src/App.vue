@@ -11,7 +11,8 @@ import NodeContextMenu from './components/NodeContextMenu.vue';
 import MissingItemMenu from './components/MissingItemMenu.vue';
 import SettingsPanel from './components/SettingsPanel.vue';
 import InfoList from './components/InfoList.vue';
-import HelpFab from './components/HelpFab.vue';
+import HelpCenter from './components/help/HelpCenter.vue';
+import EmptyCanvasHint from './components/help/EmptyCanvasHint.vue';
 import ZoomControls from './components/ZoomControls.vue';
 import ShareButton from './components/ShareButton.vue';
 import SearchDialog from './components/SearchDialog.vue';
@@ -221,9 +222,13 @@ onUnmounted(() => {
                     :tables="tables"
                     :initial-graph="initialGraph"
                 />
+                <EmptyCanvasHint
+                    v-if="ready && engine"
+                    @search="searchOpen = true"
+                />
                 <SelectorPanel v-if="ready && engine" />
                 <ZoomControls v-if="ready && engine" />
-                <HelpFab v-if="ready" />
+                <HelpCenter v-if="ready" />
                 <NodeContextMenu v-if="ready && engine" />
                 <MissingItemMenu
                     v-if="ready && engine"
