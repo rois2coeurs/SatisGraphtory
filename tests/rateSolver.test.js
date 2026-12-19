@@ -5,7 +5,8 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { createPinia, setActivePinia } from 'pinia';
 import { useDatabaseStore } from '../src/stores/database.js';
-import { loadDefaultGraph } from '../src/graph/util.js';
+import { loadDefaultGraph } from '../src/data/defaultGraph.js';
+import { fromDocument } from '../src/graph/snapshot.js';
 import { deserializeGraphFromShare } from '../src/graph/shareSerialization.js';
 import { assignMissingIds, nextFreeId } from '../src/graph/nodeActions.js';
 import { analyzeGraph } from '../src/graph/graphActions.js';
@@ -210,7 +211,7 @@ const loadCompact = (name) => {
 };
 
 const loadDefault = () => {
-    const { nodes, links } = loadDefaultGraph().graphData;
+    const { nodes, links } = fromDocument(loadDefaultGraph(), tables);
     return makeEngine(nodes, links);
 };
 

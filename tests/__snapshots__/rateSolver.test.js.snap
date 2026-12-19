@@ -520,24 +520,23 @@ exports[`rate calculation (characterization) > default graph, optimize=false 1`]
       "1": 1,
       "11": 5,
       "12": 6,
-      "14": 11,
+      "14": 10,
       "15": 8,
-      "16": 10,
+      "16": 9,
       "17": 7,
       "2": 2,
       "5": 3,
       "6": 4,
-      "7": 9,
-      "8": 13,
-      "9": 12,
+      "8": 12,
+      "9": 11,
     },
     "links": [
       {
         "forceOverwritable": undefined,
         "hasIconLookup": true,
         "itemThroughPut": {
-          "12": {
-            "actual": 0.8333333333333333,
+          "108": {
+            "actual": 0.7666666666666665,
             "max": 60,
           },
         },
@@ -548,8 +547,8 @@ exports[`rate calculation (characterization) > default graph, optimize=false 1`]
         "forceOverwritable": undefined,
         "hasIconLookup": true,
         "itemThroughPut": {
-          "7": {
-            "actual": 37.5,
+          "68": {
+            "actual": 20.1,
             "max": 60,
           },
         },
@@ -560,8 +559,8 @@ exports[`rate calculation (characterization) > default graph, optimize=false 1`]
         "forceOverwritable": undefined,
         "hasIconLookup": true,
         "itemThroughPut": {
-          "6": {
-            "actual": 3.333333333333333,
+          "67": {
+            "actual": 4.6,
             "max": 60,
           },
         },
@@ -572,8 +571,8 @@ exports[`rate calculation (characterization) > default graph, optimize=false 1`]
         "forceOverwritable": undefined,
         "hasIconLookup": true,
         "itemThroughPut": {
-          "8": {
-            "actual": 240,
+          "114": {
+            "actual": 53.6,
             "max": 270,
           },
         },
@@ -584,7 +583,7 @@ exports[`rate calculation (characterization) > default graph, optimize=false 1`]
         "forceOverwritable": undefined,
         "hasIconLookup": true,
         "itemThroughPut": {
-          "1": {
+          "66": {
             "actual": 120,
             "max": 120,
           },
@@ -596,20 +595,8 @@ exports[`rate calculation (characterization) > default graph, optimize=false 1`]
         "forceOverwritable": undefined,
         "hasIconLookup": true,
         "itemThroughPut": {
-          "1": {
-            "actual": 40,
-            "max": 60,
-          },
-        },
-        "link": "9->7",
-        "tempIndex": undefined,
-      },
-      {
-        "forceOverwritable": undefined,
-        "hasIconLookup": true,
-        "itemThroughPut": {
-          "7": {
-            "actual": 40,
+          "68": {
+            "actual": 20.1,
             "max": 60,
           },
         },
@@ -620,8 +607,8 @@ exports[`rate calculation (characterization) > default graph, optimize=false 1`]
         "forceOverwritable": undefined,
         "hasIconLookup": true,
         "itemThroughPut": {
-          "4": {
-            "actual": 40,
+          "65": {
+            "actual": 20.1,
             "max": 60,
           },
         },
@@ -632,8 +619,8 @@ exports[`rate calculation (characterization) > default graph, optimize=false 1`]
         "forceOverwritable": undefined,
         "hasIconLookup": true,
         "itemThroughPut": {
-          "4": {
-            "actual": 40,
+          "65": {
+            "actual": 20.1,
             "max": 60,
           },
         },
@@ -644,8 +631,8 @@ exports[`rate calculation (characterization) > default graph, optimize=false 1`]
         "forceOverwritable": undefined,
         "hasIconLookup": true,
         "itemThroughPut": {
-          "4": {
-            "actual": 40,
+          "65": {
+            "actual": 20.1,
             "max": 60,
           },
         },
@@ -656,8 +643,8 @@ exports[`rate calculation (characterization) > default graph, optimize=false 1`]
         "forceOverwritable": undefined,
         "hasIconLookup": true,
         "itemThroughPut": {
-          "4": {
-            "actual": 40,
+          "65": {
+            "actual": 20.1,
             "max": 60,
           },
         },
@@ -668,8 +655,8 @@ exports[`rate calculation (characterization) > default graph, optimize=false 1`]
         "forceOverwritable": undefined,
         "hasIconLookup": true,
         "itemThroughPut": {
-          "4": {
-            "actual": 40,
+          "65": {
+            "actual": 20.1,
             "max": 60,
           },
         },
@@ -680,8 +667,8 @@ exports[`rate calculation (characterization) > default graph, optimize=false 1`]
         "forceOverwritable": undefined,
         "hasIconLookup": true,
         "itemThroughPut": {
-          "4": {
-            "actual": 40,
+          "65": {
+            "actual": 20.1,
             "max": 60,
           },
         },
@@ -692,8 +679,8 @@ exports[`rate calculation (characterization) > default graph, optimize=false 1`]
         "forceOverwritable": undefined,
         "hasIconLookup": true,
         "itemThroughPut": {
-          "4": {
-            "actual": 120,
+          "65": {
+            "actual": 60.300000000000004,
             "max": 120,
           },
         },
@@ -704,19 +691,19 @@ exports[`rate calculation (characterization) > default graph, optimize=false 1`]
         "forceOverwritable": undefined,
         "hasIconLookup": true,
         "itemThroughPut": {
-          "1": {
+          "66": {
             "actual": 40,
             "max": 60,
           },
         },
-        "link": "7->15",
+        "link": "9->15",
         "tempIndex": undefined,
       },
       {
         "forceOverwritable": undefined,
         "hasIconLookup": true,
         "itemThroughPut": {
-          "1": {
+          "66": {
             "actual": 40,
             "max": 60,
           },
@@ -728,7 +715,7 @@ exports[`rate calculation (characterization) > default graph, optimize=false 1`]
         "forceOverwritable": undefined,
         "hasIconLookup": true,
         "itemThroughPut": {
-          "1": {
+          "66": {
             "actual": 40,
             "max": 60,
           },
@@ -740,40 +727,11 @@ exports[`rate calculation (characterization) > default graph, optimize=false 1`]
     "nodes": {
       "0": {
         "allowedIn": [
-          12,
-          7,
+          108,
+          68,
         ],
         "allowedOut": [
-          13,
-        ],
-        "childProvides": [],
-        "containedItems": [],
-        "efficiency": 0.9920634920634919,
-        "hasIconLookup": true,
-        "hasSources": 0,
-        "internalError": undefined,
-        "itemThroughPut": {
-          "12": {
-            "actual": 0.8333333333333333,
-            "max": 0.8400000000000001,
-          },
-          "7": {
-            "actual": 37.5,
-            "max": 1.6800000000000002,
-          },
-        },
-        "itemsPerMinute": {
-          "13": 0.27777777777777773,
-        },
-        "optimumOverclock": 7,
-        "overclock": 7.000000000000001,
-      },
-      "1": {
-        "allowedIn": [
-          4,
-        ],
-        "allowedOut": [
-          7,
+          74,
         ],
         "childProvides": [],
         "containedItems": [],
@@ -782,38 +740,67 @@ exports[`rate calculation (characterization) > default graph, optimize=false 1`]
         "hasSources": 0,
         "internalError": undefined,
         "itemThroughPut": {
-          "4": {
-            "actual": 40,
-            "max": 37.5,
+          "108": {
+            "actual": 0.7666666666666665,
+            "max": 0.21000000000000002,
+          },
+          "68": {
+            "actual": 20.1,
+            "max": 0.8400000000000001,
           },
         },
         "itemsPerMinute": {
-          "7": 37.5,
+          "74": 0.14,
         },
-        "optimumOverclock": 250,
-        "overclock": 250,
+        "optimumOverclock": 26,
+        "overclock": 7.000000000000001,
       },
-      "11": {
+      "1": {
         "allowedIn": [
-          4,
+          65,
         ],
         "allowedOut": [
-          7,
+          68,
         ],
         "childProvides": [],
         "containedItems": [],
-        "efficiency": 0.9950248756218905,
+        "efficiency": 0.536,
         "hasIconLookup": true,
         "hasSources": 0,
         "internalError": undefined,
         "itemThroughPut": {
-          "4": {
-            "actual": 40,
-            "max": 40.2,
+          "65": {
+            "actual": 20.1,
+            "max": 37.5,
           },
         },
         "itemsPerMinute": {
-          "7": 40,
+          "68": 20.1,
+        },
+        "optimumOverclock": 134,
+        "overclock": 250,
+      },
+      "11": {
+        "allowedIn": [
+          65,
+        ],
+        "allowedOut": [
+          68,
+        ],
+        "childProvides": [],
+        "containedItems": [],
+        "efficiency": 1,
+        "hasIconLookup": true,
+        "hasSources": 0,
+        "internalError": undefined,
+        "itemThroughPut": {
+          "65": {
+            "actual": 20.1,
+            "max": 20.1,
+          },
+        },
+        "itemsPerMinute": {
+          "68": 20.1,
         },
         "optimumOverclock": 134,
         "overclock": 134,
@@ -828,90 +815,90 @@ exports[`rate calculation (characterization) > default graph, optimize=false 1`]
         "hasSources": 0,
         "internalError": undefined,
         "itemThroughPut": {
-          "4": {
-            "actual": 120,
-            "max": 120,
+          "65": {
+            "actual": 60.300000000000004,
+            "max": 60.300000000000004,
           },
         },
         "itemsPerMinute": {
-          "4": 120,
+          "65": 60.300000000000004,
         },
         "optimumOverclock": undefined,
         "overclock": 100,
       },
       "14": {
         "allowedIn": [
-          1,
+          66,
         ],
         "allowedOut": [
-          4,
+          65,
         ],
         "childProvides": [],
         "containedItems": [],
-        "efficiency": 0.9950248756218905,
+        "efficiency": 1,
         "hasIconLookup": true,
         "hasSources": 0,
         "internalError": undefined,
         "itemThroughPut": {
-          "1": {
+          "66": {
             "actual": 40,
-            "max": 40.2,
+            "max": 20.1,
           },
         },
         "itemsPerMinute": {
-          "4": 40,
+          "65": 20.1,
         },
-        "optimumOverclock": 67,
+        "optimumOverclock": 134,
         "overclock": 67,
       },
       "15": {
         "allowedIn": [
-          1,
+          66,
         ],
         "allowedOut": [
-          4,
+          65,
         ],
         "childProvides": [],
         "containedItems": [],
-        "efficiency": 0.9950248756218905,
+        "efficiency": 1,
         "hasIconLookup": true,
         "hasSources": 0,
         "internalError": undefined,
         "itemThroughPut": {
-          "1": {
+          "66": {
             "actual": 40,
-            "max": 40.2,
+            "max": 20.1,
           },
         },
         "itemsPerMinute": {
-          "4": 40,
+          "65": 20.1,
         },
-        "optimumOverclock": 67,
+        "optimumOverclock": 134,
         "overclock": 67,
       },
       "16": {
         "allowedIn": [
-          1,
+          66,
         ],
         "allowedOut": [
-          4,
+          65,
         ],
         "childProvides": [],
         "containedItems": [],
-        "efficiency": 0.9950248756218905,
+        "efficiency": 1,
         "hasIconLookup": true,
         "hasSources": 0,
         "internalError": undefined,
         "itemThroughPut": {
-          "1": {
+          "66": {
             "actual": 40,
-            "max": 40.2,
+            "max": 20.1,
           },
         },
         "itemsPerMinute": {
-          "4": 40,
+          "65": 20.1,
         },
-        "optimumOverclock": 67,
+        "optimumOverclock": 134,
         "overclock": 67,
       },
       "17": {
@@ -924,100 +911,79 @@ exports[`rate calculation (characterization) > default graph, optimize=false 1`]
         "hasSources": 0,
         "internalError": undefined,
         "itemThroughPut": {
-          "4": {
-            "actual": 120,
-            "max": 120,
+          "65": {
+            "actual": 60.300000000000004,
+            "max": 60.300000000000004,
           },
         },
         "itemsPerMinute": {
-          "4": 120,
+          "65": 60.300000000000004,
         },
         "optimumOverclock": undefined,
         "overclock": 100,
       },
       "2": {
         "allowedIn": [
-          6,
-          8,
+          67,
+          114,
         ],
         "allowedOut": [
-          12,
+          108,
         ],
         "childProvides": [],
         "containedItems": [],
-        "efficiency": 0.980392156862745,
+        "efficiency": 0.9019607843137253,
         "hasIconLookup": true,
         "hasSources": 0,
         "internalError": undefined,
         "itemThroughPut": {
-          "6": {
-            "actual": 3.333333333333333,
-            "max": 3.4000000000000004,
+          "114": {
+            "actual": 53.6,
+            "max": 10.200000000000001,
           },
-          "8": {
-            "actual": 240,
-            "max": 20.400000000000002,
+          "67": {
+            "actual": 4.6,
+            "max": 5.1000000000000005,
           },
         },
         "itemsPerMinute": {
-          "12": 0.8333333333333333,
+          "108": 0.7666666666666666,
         },
-        "optimumOverclock": 17,
+        "optimumOverclock": 16,
         "overclock": 17,
       },
       "5": {
         "allowedIn": [
-          4,
+          65,
         ],
         "allowedOut": [
-          6,
+          67,
         ],
         "childProvides": [],
         "containedItems": [],
-        "efficiency": 0.9661835748792269,
+        "efficiency": 1,
         "hasIconLookup": true,
         "hasSources": 0,
         "internalError": undefined,
         "itemThroughPut": {
-          "4": {
-            "actual": 40,
-            "max": 41.400000000000006,
+          "65": {
+            "actual": 20.1,
+            "max": 6.9,
           },
         },
         "itemsPerMinute": {
-          "6": 3.333333333333333,
+          "67": 4.6000000000000005,
         },
-        "optimumOverclock": 23,
+        "optimumOverclock": 67,
         "overclock": 23,
       },
       "6": {
         "allowedIn": [
-          7,
+          68,
         ],
         "allowedOut": [
-          8,
+          114,
         ],
-        "childProvides": [],
-        "containedItems": [],
-        "efficiency": 0.9950248756218905,
-        "hasIconLookup": true,
-        "hasSources": 0,
-        "internalError": undefined,
-        "itemThroughPut": {
-          "7": {
-            "actual": 40,
-            "max": 40.2,
-          },
-        },
-        "itemsPerMinute": {
-          "8": 240,
-        },
-        "optimumOverclock": 134,
-        "overclock": 134,
-      },
-      "7": {
-        "allowedIn": [],
-        "allowedOut": [],
         "childProvides": [],
         "containedItems": [],
         "efficiency": 1,
@@ -1025,21 +991,21 @@ exports[`rate calculation (characterization) > default graph, optimize=false 1`]
         "hasSources": 0,
         "internalError": undefined,
         "itemThroughPut": {
-          "1": {
-            "actual": 40,
-            "max": 40,
+          "68": {
+            "actual": 20.1,
+            "max": 13.4,
           },
         },
         "itemsPerMinute": {
-          "1": 40,
+          "114": 53.6,
         },
-        "optimumOverclock": undefined,
-        "overclock": 100,
+        "optimumOverclock": 202,
+        "overclock": 134,
       },
       "8": {
         "allowedIn": [],
         "allowedOut": [
-          1,
+          66,
         ],
         "childProvides": [],
         "containedItems": [],
@@ -1048,13 +1014,13 @@ exports[`rate calculation (characterization) > default graph, optimize=false 1`]
         "hasSources": 0,
         "internalError": undefined,
         "itemThroughPut": {
-          "1": {
+          "66": {
             "actual": 120,
             "max": 120,
           },
         },
         "itemsPerMinute": {
-          "1": 120,
+          "66": 120,
         },
         "optimumOverclock": 2.5,
         "overclock": 100,
@@ -1069,13 +1035,13 @@ exports[`rate calculation (characterization) > default graph, optimize=false 1`]
         "hasSources": 0,
         "internalError": undefined,
         "itemThroughPut": {
-          "1": {
+          "66": {
             "actual": 120,
             "max": 120,
           },
         },
         "itemsPerMinute": {
-          "1": 120,
+          "66": 120,
         },
         "optimumOverclock": undefined,
         "overclock": 100,
@@ -1086,40 +1052,11 @@ exports[`rate calculation (characterization) > default graph, optimize=false 1`]
     "nodes": {
       "0": {
         "allowedIn": [
-          12,
-          7,
+          108,
+          68,
         ],
         "allowedOut": [
-          13,
-        ],
-        "childProvides": [],
-        "containedItems": [],
-        "efficiency": 0.9920634920634919,
-        "hasIconLookup": true,
-        "hasSources": 0,
-        "internalError": undefined,
-        "itemThroughPut": {
-          "12": {
-            "actual": 0.8333333333333333,
-            "max": 0.8400000000000001,
-          },
-          "7": {
-            "actual": 37.5,
-            "max": 1.6800000000000002,
-          },
-        },
-        "itemsPerMinute": {
-          "13": 0.27777777777777773,
-        },
-        "optimumOverclock": 7,
-        "overclock": 7.000000000000001,
-      },
-      "1": {
-        "allowedIn": [
-          4,
-        ],
-        "allowedOut": [
-          7,
+          74,
         ],
         "childProvides": [],
         "containedItems": [],
@@ -1128,325 +1065,322 @@ exports[`rate calculation (characterization) > default graph, optimize=false 1`]
         "hasSources": 0,
         "internalError": undefined,
         "itemThroughPut": {
-          "4": {
-            "actual": 40,
-            "max": 37.5,
+          "108": {
+            "actual": 0.7666666666666665,
+            "max": 0.21000000000000002,
+          },
+          "68": {
+            "actual": 20.1,
+            "max": 0.8400000000000001,
           },
         },
         "itemsPerMinute": {
-          "7": 37.5,
+          "74": 0.14,
         },
-        "optimumOverclock": 250,
-        "overclock": 250,
+        "optimumOverclock": 26,
+        "overclock": 7.000000000000001,
       },
-      "11": {
+      "1": {
         "allowedIn": [
-          4,
+          65,
         ],
         "allowedOut": [
-          7,
+          68,
         ],
         "childProvides": [],
         "containedItems": [],
-        "efficiency": 0.9950248756218905,
+        "efficiency": 0.536,
         "hasIconLookup": true,
         "hasSources": 0,
         "internalError": undefined,
         "itemThroughPut": {
-          "4": {
-            "actual": 40,
-            "max": 40.2,
+          "65": {
+            "actual": 20.1,
+            "max": 37.5,
           },
         },
         "itemsPerMinute": {
-          "7": 40,
+          "68": 20.1,
+        },
+        "optimumOverclock": 134,
+        "overclock": 250,
+      },
+      "11": {
+        "allowedIn": [
+          65,
+        ],
+        "allowedOut": [
+          68,
+        ],
+        "childProvides": [],
+        "containedItems": [],
+        "efficiency": 1,
+        "hasIconLookup": true,
+        "hasSources": 0,
+        "internalError": undefined,
+        "itemThroughPut": {
+          "65": {
+            "actual": 20.1,
+            "max": 20.1,
+          },
+        },
+        "itemsPerMinute": {
+          "68": 20.1,
         },
         "optimumOverclock": 134,
         "overclock": 134,
       },
       "12": {
         "allowedIn": [
-          4,
-          4,
-          4,
+          65,
+          65,
+          65,
         ],
         "allowedOut": [
-          4,
-          4,
-          4,
+          65,
+          65,
+          65,
         ],
         "childProvides": [
           [
-            4,
-            "10",
+            65,
+            "9",
           ],
           [
-            4,
-            "11",
-          ],
-          [
-            4,
+            65,
             "8",
+          ],
+          [
+            65,
+            "10",
           ],
         ],
         "containedItems": [
-          4,
-          4,
-          4,
+          65,
+          65,
+          65,
         ],
         "efficiency": 1,
         "hasIconLookup": true,
         "hasSources": 0,
         "internalError": undefined,
         "itemThroughPut": {
-          "4": {
-            "actual": 120,
-            "max": 120,
+          "65": {
+            "actual": 60.300000000000004,
+            "max": 60.300000000000004,
           },
         },
         "itemsPerMinute": {
-          "4": 120,
+          "65": 60.300000000000004,
         },
         "optimumOverclock": undefined,
         "overclock": 100,
       },
       "14": {
         "allowedIn": [
-          1,
+          66,
         ],
         "allowedOut": [
-          4,
+          65,
         ],
         "childProvides": [],
         "containedItems": [],
-        "efficiency": 0.9950248756218905,
+        "efficiency": 1,
         "hasIconLookup": true,
         "hasSources": 0,
         "internalError": undefined,
         "itemThroughPut": {
-          "1": {
+          "66": {
             "actual": 40,
-            "max": 40.2,
+            "max": 20.1,
           },
         },
         "itemsPerMinute": {
-          "4": 40,
+          "65": 20.1,
         },
-        "optimumOverclock": 67,
+        "optimumOverclock": 134,
         "overclock": 67,
       },
       "15": {
         "allowedIn": [
-          1,
+          66,
         ],
         "allowedOut": [
-          4,
+          65,
         ],
         "childProvides": [],
         "containedItems": [],
-        "efficiency": 0.9950248756218905,
+        "efficiency": 1,
         "hasIconLookup": true,
         "hasSources": 0,
         "internalError": undefined,
         "itemThroughPut": {
-          "1": {
+          "66": {
             "actual": 40,
-            "max": 40.2,
+            "max": 20.1,
           },
         },
         "itemsPerMinute": {
-          "4": 40,
+          "65": 20.1,
         },
-        "optimumOverclock": 67,
+        "optimumOverclock": 134,
         "overclock": 67,
       },
       "16": {
         "allowedIn": [
-          1,
+          66,
         ],
         "allowedOut": [
-          4,
+          65,
         ],
         "childProvides": [],
         "containedItems": [],
-        "efficiency": 0.9950248756218905,
+        "efficiency": 1,
         "hasIconLookup": true,
         "hasSources": 0,
         "internalError": undefined,
         "itemThroughPut": {
-          "1": {
+          "66": {
             "actual": 40,
-            "max": 40.2,
+            "max": 20.1,
           },
         },
         "itemsPerMinute": {
-          "4": 40,
+          "65": 20.1,
         },
-        "optimumOverclock": 67,
+        "optimumOverclock": 134,
         "overclock": 67,
       },
       "17": {
         "allowedIn": [
-          4,
-          4,
-          4,
+          65,
+          65,
+          65,
         ],
         "allowedOut": [
-          4,
-          4,
-          4,
+          65,
+          65,
+          65,
         ],
         "childProvides": [
           [
-            4,
-            "10",
+            65,
+            "9",
           ],
           [
-            4,
-            "11",
-          ],
-          [
-            4,
+            65,
             "8",
+          ],
+          [
+            65,
+            "10",
           ],
         ],
         "containedItems": [
-          4,
-          4,
-          4,
+          65,
+          65,
+          65,
         ],
         "efficiency": 1,
         "hasIconLookup": true,
         "hasSources": 0,
         "internalError": undefined,
         "itemThroughPut": {
-          "4": {
-            "actual": 120,
-            "max": 120,
+          "65": {
+            "actual": 60.300000000000004,
+            "max": 60.300000000000004,
           },
         },
         "itemsPerMinute": {
-          "4": 120,
+          "65": 60.300000000000004,
         },
         "optimumOverclock": undefined,
         "overclock": 100,
       },
       "2": {
         "allowedIn": [
-          6,
-          8,
+          67,
+          114,
         ],
         "allowedOut": [
-          12,
+          108,
         ],
         "childProvides": [],
         "containedItems": [],
-        "efficiency": 0.980392156862745,
+        "efficiency": 0.9019607843137253,
         "hasIconLookup": true,
         "hasSources": 0,
         "internalError": undefined,
         "itemThroughPut": {
-          "6": {
-            "actual": 3.333333333333333,
-            "max": 3.4000000000000004,
+          "114": {
+            "actual": 53.6,
+            "max": 10.200000000000001,
           },
-          "8": {
-            "actual": 240,
-            "max": 20.400000000000002,
+          "67": {
+            "actual": 4.6,
+            "max": 5.1000000000000005,
           },
         },
         "itemsPerMinute": {
-          "12": 0.8333333333333333,
+          "108": 0.7666666666666666,
         },
-        "optimumOverclock": 17,
+        "optimumOverclock": 16,
         "overclock": 17,
       },
       "5": {
         "allowedIn": [
-          4,
+          65,
         ],
         "allowedOut": [
-          6,
+          67,
         ],
         "childProvides": [],
         "containedItems": [],
-        "efficiency": 0.9661835748792269,
+        "efficiency": 1,
         "hasIconLookup": true,
         "hasSources": 0,
         "internalError": undefined,
         "itemThroughPut": {
-          "4": {
-            "actual": 40,
-            "max": 41.400000000000006,
+          "65": {
+            "actual": 20.1,
+            "max": 6.9,
           },
         },
         "itemsPerMinute": {
-          "6": 3.333333333333333,
+          "67": 4.6000000000000005,
         },
-        "optimumOverclock": 23,
+        "optimumOverclock": 67,
         "overclock": 23,
       },
       "6": {
         "allowedIn": [
-          7,
+          68,
         ],
         "allowedOut": [
-          8,
+          114,
         ],
         "childProvides": [],
         "containedItems": [],
-        "efficiency": 0.9950248756218905,
-        "hasIconLookup": true,
-        "hasSources": 0,
-        "internalError": undefined,
-        "itemThroughPut": {
-          "7": {
-            "actual": 40,
-            "max": 40.2,
-          },
-        },
-        "itemsPerMinute": {
-          "8": 240,
-        },
-        "optimumOverclock": 134,
-        "overclock": 134,
-      },
-      "7": {
-        "allowedIn": [
-          1,
-        ],
-        "allowedOut": [
-          1,
-        ],
-        "childProvides": [
-          [
-            1,
-            "13",
-          ],
-        ],
-        "containedItems": [
-          1,
-        ],
         "efficiency": 1,
         "hasIconLookup": true,
         "hasSources": 0,
         "internalError": undefined,
         "itemThroughPut": {
-          "1": {
-            "actual": 40,
-            "max": 40,
+          "68": {
+            "actual": 20.1,
+            "max": 13.4,
           },
         },
         "itemsPerMinute": {
-          "1": 40,
+          "114": 53.6,
         },
-        "optimumOverclock": undefined,
-        "overclock": 100,
+        "optimumOverclock": 202,
+        "overclock": 134,
       },
       "8": {
         "allowedIn": [],
         "allowedOut": [
-          1,
+          66,
         ],
         "childProvides": [],
         "containedItems": [],
@@ -1455,45 +1389,45 @@ exports[`rate calculation (characterization) > default graph, optimize=false 1`]
         "hasSources": 0,
         "internalError": undefined,
         "itemThroughPut": {
-          "1": {
+          "66": {
             "actual": 120,
             "max": 120,
           },
         },
         "itemsPerMinute": {
-          "1": 120,
+          "66": 120,
         },
         "optimumOverclock": 2.5,
         "overclock": 100,
       },
       "9": {
         "allowedIn": [
-          1,
+          66,
         ],
         "allowedOut": [
-          1,
+          66,
         ],
         "childProvides": [
           [
-            1,
-            "13",
+            66,
+            "12",
           ],
         ],
         "containedItems": [
-          1,
+          66,
         ],
         "efficiency": 1,
         "hasIconLookup": true,
         "hasSources": 0,
         "internalError": undefined,
         "itemThroughPut": {
-          "1": {
+          "66": {
             "actual": 120,
             "max": 120,
           },
         },
         "itemsPerMinute": {
-          "1": 120,
+          "66": 120,
         },
         "optimumOverclock": undefined,
         "overclock": 100,
@@ -1511,24 +1445,23 @@ exports[`rate calculation (characterization) > default graph, optimize=true 1`] 
       "1": 1,
       "11": 5,
       "12": 6,
-      "14": 11,
+      "14": 10,
       "15": 8,
-      "16": 10,
+      "16": 9,
       "17": 7,
       "2": 2,
       "5": 3,
       "6": 4,
-      "7": 9,
-      "8": 13,
-      "9": 12,
+      "8": 12,
+      "9": 11,
     },
     "links": [
       {
         "forceOverwritable": undefined,
         "hasIconLookup": true,
         "itemThroughPut": {
-          "12": {
-            "actual": 0.8333333333333333,
+          "108": {
+            "actual": 4.444444444444443,
             "max": 60,
           },
         },
@@ -1539,7 +1472,7 @@ exports[`rate calculation (characterization) > default graph, optimize=true 1`] 
         "forceOverwritable": undefined,
         "hasIconLookup": true,
         "itemThroughPut": {
-          "7": {
+          "68": {
             "actual": 37.5,
             "max": 60,
           },
@@ -1551,8 +1484,8 @@ exports[`rate calculation (characterization) > default graph, optimize=true 1`] 
         "forceOverwritable": undefined,
         "hasIconLookup": true,
         "itemThroughPut": {
-          "6": {
-            "actual": 3.333333333333333,
+          "67": {
+            "actual": 26.66666666666666,
             "max": 60,
           },
         },
@@ -1563,8 +1496,8 @@ exports[`rate calculation (characterization) > default graph, optimize=true 1`] 
         "forceOverwritable": undefined,
         "hasIconLookup": true,
         "itemThroughPut": {
-          "8": {
-            "actual": 240,
+          "114": {
+            "actual": 99.99999999999999,
             "max": 270,
           },
         },
@@ -1575,7 +1508,7 @@ exports[`rate calculation (characterization) > default graph, optimize=true 1`] 
         "forceOverwritable": undefined,
         "hasIconLookup": true,
         "itemThroughPut": {
-          "1": {
+          "66": {
             "actual": 120,
             "max": 120,
           },
@@ -1587,20 +1520,8 @@ exports[`rate calculation (characterization) > default graph, optimize=true 1`] 
         "forceOverwritable": undefined,
         "hasIconLookup": true,
         "itemThroughPut": {
-          "1": {
-            "actual": 40,
-            "max": 60,
-          },
-        },
-        "link": "9->7",
-        "tempIndex": undefined,
-      },
-      {
-        "forceOverwritable": undefined,
-        "hasIconLookup": true,
-        "itemThroughPut": {
-          "7": {
-            "actual": 40,
+          "68": {
+            "actual": 37.5,
             "max": 60,
           },
         },
@@ -1611,7 +1532,7 @@ exports[`rate calculation (characterization) > default graph, optimize=true 1`] 
         "forceOverwritable": undefined,
         "hasIconLookup": true,
         "itemThroughPut": {
-          "4": {
+          "65": {
             "actual": 40,
             "max": 60,
           },
@@ -1623,7 +1544,7 @@ exports[`rate calculation (characterization) > default graph, optimize=true 1`] 
         "forceOverwritable": undefined,
         "hasIconLookup": true,
         "itemThroughPut": {
-          "4": {
+          "65": {
             "actual": 40,
             "max": 60,
           },
@@ -1635,7 +1556,7 @@ exports[`rate calculation (characterization) > default graph, optimize=true 1`] 
         "forceOverwritable": undefined,
         "hasIconLookup": true,
         "itemThroughPut": {
-          "4": {
+          "65": {
             "actual": 40,
             "max": 60,
           },
@@ -1647,7 +1568,7 @@ exports[`rate calculation (characterization) > default graph, optimize=true 1`] 
         "forceOverwritable": undefined,
         "hasIconLookup": true,
         "itemThroughPut": {
-          "4": {
+          "65": {
             "actual": 40,
             "max": 60,
           },
@@ -1659,7 +1580,7 @@ exports[`rate calculation (characterization) > default graph, optimize=true 1`] 
         "forceOverwritable": undefined,
         "hasIconLookup": true,
         "itemThroughPut": {
-          "4": {
+          "65": {
             "actual": 40,
             "max": 60,
           },
@@ -1671,7 +1592,7 @@ exports[`rate calculation (characterization) > default graph, optimize=true 1`] 
         "forceOverwritable": undefined,
         "hasIconLookup": true,
         "itemThroughPut": {
-          "4": {
+          "65": {
             "actual": 40,
             "max": 60,
           },
@@ -1683,7 +1604,7 @@ exports[`rate calculation (characterization) > default graph, optimize=true 1`] 
         "forceOverwritable": undefined,
         "hasIconLookup": true,
         "itemThroughPut": {
-          "4": {
+          "65": {
             "actual": 120,
             "max": 120,
           },
@@ -1695,19 +1616,19 @@ exports[`rate calculation (characterization) > default graph, optimize=true 1`] 
         "forceOverwritable": undefined,
         "hasIconLookup": true,
         "itemThroughPut": {
-          "1": {
+          "66": {
             "actual": 40,
             "max": 60,
           },
         },
-        "link": "7->15",
+        "link": "9->15",
         "tempIndex": undefined,
       },
       {
         "forceOverwritable": undefined,
         "hasIconLookup": true,
         "itemThroughPut": {
-          "1": {
+          "66": {
             "actual": 40,
             "max": 60,
           },
@@ -1719,7 +1640,7 @@ exports[`rate calculation (characterization) > default graph, optimize=true 1`] 
         "forceOverwritable": undefined,
         "hasIconLookup": true,
         "itemThroughPut": {
-          "1": {
+          "66": {
             "actual": 40,
             "max": 60,
           },
@@ -1731,40 +1652,40 @@ exports[`rate calculation (characterization) > default graph, optimize=true 1`] 
     "nodes": {
       "0": {
         "allowedIn": [
-          12,
-          7,
+          108,
+          68,
         ],
         "allowedOut": [
-          13,
+          74,
         ],
         "childProvides": [],
         "containedItems": [],
-        "efficiency": 0.9920634920634919,
+        "efficiency": 0.9942828734775041,
         "hasIconLookup": true,
         "hasSources": 0,
         "internalError": undefined,
         "itemThroughPut": {
-          "12": {
-            "actual": 0.8333333333333333,
-            "max": 0.8400000000000001,
+          "108": {
+            "actual": 4.444444444444443,
+            "max": 4.47,
           },
-          "7": {
+          "68": {
             "actual": 37.5,
-            "max": 1.6800000000000002,
+            "max": 17.88,
           },
         },
         "itemsPerMinute": {
-          "13": 0.27777777777777773,
+          "74": 2.9629629629629624,
         },
-        "optimumOverclock": 7,
-        "overclock": 7.000000000000001,
+        "optimumOverclock": 149,
+        "overclock": 149,
       },
       "1": {
         "allowedIn": [
-          4,
+          65,
         ],
         "allowedOut": [
-          7,
+          68,
         ],
         "childProvides": [],
         "containedItems": [],
@@ -1773,41 +1694,41 @@ exports[`rate calculation (characterization) > default graph, optimize=true 1`] 
         "hasSources": 0,
         "internalError": undefined,
         "itemThroughPut": {
-          "4": {
+          "65": {
             "actual": 40,
             "max": 37.5,
           },
         },
         "itemsPerMinute": {
-          "7": 37.5,
+          "68": 37.5,
         },
         "optimumOverclock": 250,
         "overclock": 250,
       },
       "11": {
         "allowedIn": [
-          4,
+          65,
         ],
         "allowedOut": [
-          7,
+          68,
         ],
         "childProvides": [],
         "containedItems": [],
-        "efficiency": 0.9950248756218905,
+        "efficiency": 1,
         "hasIconLookup": true,
         "hasSources": 0,
         "internalError": undefined,
         "itemThroughPut": {
-          "4": {
+          "65": {
             "actual": 40,
-            "max": 40.2,
+            "max": 37.5,
           },
         },
         "itemsPerMinute": {
-          "7": 40,
+          "68": 37.5,
         },
-        "optimumOverclock": 134,
-        "overclock": 134,
+        "optimumOverclock": 250,
+        "overclock": 250,
       },
       "12": {
         "allowedIn": [],
@@ -1819,23 +1740,23 @@ exports[`rate calculation (characterization) > default graph, optimize=true 1`] 
         "hasSources": 0,
         "internalError": undefined,
         "itemThroughPut": {
-          "4": {
+          "65": {
             "actual": 120,
             "max": 120,
           },
         },
         "itemsPerMinute": {
-          "4": 120,
+          "65": 120,
         },
         "optimumOverclock": undefined,
         "overclock": 100,
       },
       "14": {
         "allowedIn": [
-          1,
+          66,
         ],
         "allowedOut": [
-          4,
+          65,
         ],
         "childProvides": [],
         "containedItems": [],
@@ -1844,23 +1765,23 @@ exports[`rate calculation (characterization) > default graph, optimize=true 1`] 
         "hasSources": 0,
         "internalError": undefined,
         "itemThroughPut": {
-          "1": {
+          "66": {
             "actual": 40,
             "max": 40.2,
           },
         },
         "itemsPerMinute": {
-          "4": 40,
+          "65": 40,
         },
-        "optimumOverclock": 67,
-        "overclock": 67,
+        "optimumOverclock": 134,
+        "overclock": 134,
       },
       "15": {
         "allowedIn": [
-          1,
+          66,
         ],
         "allowedOut": [
-          4,
+          65,
         ],
         "childProvides": [],
         "containedItems": [],
@@ -1869,23 +1790,23 @@ exports[`rate calculation (characterization) > default graph, optimize=true 1`] 
         "hasSources": 0,
         "internalError": undefined,
         "itemThroughPut": {
-          "1": {
+          "66": {
             "actual": 40,
             "max": 40.2,
           },
         },
         "itemsPerMinute": {
-          "4": 40,
+          "65": 40,
         },
-        "optimumOverclock": 67,
-        "overclock": 67,
+        "optimumOverclock": 134,
+        "overclock": 134,
       },
       "16": {
         "allowedIn": [
-          1,
+          66,
         ],
         "allowedOut": [
-          4,
+          65,
         ],
         "childProvides": [],
         "containedItems": [],
@@ -1894,16 +1815,16 @@ exports[`rate calculation (characterization) > default graph, optimize=true 1`] 
         "hasSources": 0,
         "internalError": undefined,
         "itemThroughPut": {
-          "1": {
+          "66": {
             "actual": 40,
             "max": 40.2,
           },
         },
         "itemsPerMinute": {
-          "4": 40,
+          "65": 40,
         },
-        "optimumOverclock": 67,
-        "overclock": 67,
+        "optimumOverclock": 134,
+        "overclock": 134,
       },
       "17": {
         "allowedIn": [],
@@ -1915,78 +1836,53 @@ exports[`rate calculation (characterization) > default graph, optimize=true 1`] 
         "hasSources": 0,
         "internalError": undefined,
         "itemThroughPut": {
-          "4": {
+          "65": {
             "actual": 120,
             "max": 120,
           },
         },
         "itemsPerMinute": {
-          "4": 120,
+          "65": 120,
         },
         "optimumOverclock": undefined,
         "overclock": 100,
       },
       "2": {
         "allowedIn": [
-          6,
-          8,
+          67,
+          114,
         ],
         "allowedOut": [
-          12,
+          108,
         ],
         "childProvides": [],
         "containedItems": [],
-        "efficiency": 0.980392156862745,
+        "efficiency": 0.9987515605493129,
         "hasIconLookup": true,
         "hasSources": 0,
         "internalError": undefined,
         "itemThroughPut": {
-          "6": {
-            "actual": 3.333333333333333,
-            "max": 3.4000000000000004,
+          "114": {
+            "actual": 99.99999999999999,
+            "max": 53.400000000000006,
           },
-          "8": {
-            "actual": 240,
-            "max": 20.400000000000002,
+          "67": {
+            "actual": 26.66666666666666,
+            "max": 26.700000000000003,
           },
         },
         "itemsPerMinute": {
-          "12": 0.8333333333333333,
+          "108": 4.444444444444443,
         },
-        "optimumOverclock": 17,
-        "overclock": 17,
+        "optimumOverclock": 89,
+        "overclock": 89,
       },
       "5": {
         "allowedIn": [
-          4,
+          65,
         ],
         "allowedOut": [
-          6,
-        ],
-        "childProvides": [],
-        "containedItems": [],
-        "efficiency": 0.9661835748792269,
-        "hasIconLookup": true,
-        "hasSources": 0,
-        "internalError": undefined,
-        "itemThroughPut": {
-          "4": {
-            "actual": 40,
-            "max": 41.400000000000006,
-          },
-        },
-        "itemsPerMinute": {
-          "6": 3.333333333333333,
-        },
-        "optimumOverclock": 23,
-        "overclock": 23,
-      },
-      "6": {
-        "allowedIn": [
-          7,
-        ],
-        "allowedOut": [
-          8,
+          67,
         ],
         "childProvides": [],
         "containedItems": [],
@@ -1995,42 +1891,23 @@ exports[`rate calculation (characterization) > default graph, optimize=true 1`] 
         "hasSources": 0,
         "internalError": undefined,
         "itemThroughPut": {
-          "7": {
+          "65": {
             "actual": 40,
             "max": 40.2,
           },
         },
         "itemsPerMinute": {
-          "8": 240,
+          "67": 26.666666666666664,
         },
         "optimumOverclock": 134,
         "overclock": 134,
       },
-      "7": {
-        "allowedIn": [],
-        "allowedOut": [],
-        "childProvides": [],
-        "containedItems": [],
-        "efficiency": 1,
-        "hasIconLookup": true,
-        "hasSources": 0,
-        "internalError": undefined,
-        "itemThroughPut": {
-          "1": {
-            "actual": 40,
-            "max": 40,
-          },
-        },
-        "itemsPerMinute": {
-          "1": 40,
-        },
-        "optimumOverclock": undefined,
-        "overclock": 100,
-      },
-      "8": {
-        "allowedIn": [],
+      "6": {
+        "allowedIn": [
+          68,
+        ],
         "allowedOut": [
-          1,
+          114,
         ],
         "childProvides": [],
         "containedItems": [],
@@ -2039,13 +1916,36 @@ exports[`rate calculation (characterization) > default graph, optimize=true 1`] 
         "hasSources": 0,
         "internalError": undefined,
         "itemThroughPut": {
-          "1": {
+          "68": {
+            "actual": 37.5,
+            "max": 25,
+          },
+        },
+        "itemsPerMinute": {
+          "114": 100,
+        },
+        "optimumOverclock": 250,
+        "overclock": 250,
+      },
+      "8": {
+        "allowedIn": [],
+        "allowedOut": [
+          66,
+        ],
+        "childProvides": [],
+        "containedItems": [],
+        "efficiency": 1,
+        "hasIconLookup": true,
+        "hasSources": 0,
+        "internalError": undefined,
+        "itemThroughPut": {
+          "66": {
             "actual": 120,
             "max": 120,
           },
         },
         "itemsPerMinute": {
-          "1": 120,
+          "66": 120,
         },
         "optimumOverclock": 2.5,
         "overclock": 100,
@@ -2060,13 +1960,13 @@ exports[`rate calculation (characterization) > default graph, optimize=true 1`] 
         "hasSources": 0,
         "internalError": undefined,
         "itemThroughPut": {
-          "1": {
+          "66": {
             "actual": 120,
             "max": 120,
           },
         },
         "itemsPerMinute": {
-          "1": 120,
+          "66": 120,
         },
         "optimumOverclock": undefined,
         "overclock": 100,
@@ -2077,40 +1977,40 @@ exports[`rate calculation (characterization) > default graph, optimize=true 1`] 
     "nodes": {
       "0": {
         "allowedIn": [
-          12,
-          7,
+          108,
+          68,
         ],
         "allowedOut": [
-          13,
+          74,
         ],
         "childProvides": [],
         "containedItems": [],
-        "efficiency": 0.9920634920634919,
+        "efficiency": 0.9942828734775041,
         "hasIconLookup": true,
         "hasSources": 0,
         "internalError": undefined,
         "itemThroughPut": {
-          "12": {
-            "actual": 0.8333333333333333,
-            "max": 0.8400000000000001,
+          "108": {
+            "actual": 4.444444444444443,
+            "max": 4.47,
           },
-          "7": {
+          "68": {
             "actual": 37.5,
-            "max": 1.6800000000000002,
+            "max": 17.88,
           },
         },
         "itemsPerMinute": {
-          "13": 0.27777777777777773,
+          "74": 2.9629629629629624,
         },
-        "optimumOverclock": 7,
-        "overclock": 7.000000000000001,
+        "optimumOverclock": 149,
+        "overclock": 149,
       },
       "1": {
         "allowedIn": [
-          4,
+          65,
         ],
         "allowedOut": [
-          7,
+          68,
         ],
         "childProvides": [],
         "containedItems": [],
@@ -2119,94 +2019,94 @@ exports[`rate calculation (characterization) > default graph, optimize=true 1`] 
         "hasSources": 0,
         "internalError": undefined,
         "itemThroughPut": {
-          "4": {
+          "65": {
             "actual": 40,
             "max": 37.5,
           },
         },
         "itemsPerMinute": {
-          "7": 37.5,
+          "68": 37.5,
         },
         "optimumOverclock": 250,
         "overclock": 250,
       },
       "11": {
         "allowedIn": [
-          4,
+          65,
         ],
         "allowedOut": [
-          7,
+          68,
         ],
         "childProvides": [],
         "containedItems": [],
-        "efficiency": 0.9950248756218905,
+        "efficiency": 1,
         "hasIconLookup": true,
         "hasSources": 0,
         "internalError": undefined,
         "itemThroughPut": {
-          "4": {
+          "65": {
             "actual": 40,
-            "max": 40.2,
+            "max": 37.5,
           },
         },
         "itemsPerMinute": {
-          "7": 40,
+          "68": 37.5,
         },
-        "optimumOverclock": 134,
-        "overclock": 134,
+        "optimumOverclock": 250,
+        "overclock": 250,
       },
       "12": {
         "allowedIn": [
-          4,
-          4,
-          4,
+          65,
+          65,
+          65,
         ],
         "allowedOut": [
-          4,
-          4,
-          4,
+          65,
+          65,
+          65,
         ],
         "childProvides": [
           [
-            4,
-            "10",
+            65,
+            "9",
           ],
           [
-            4,
-            "11",
-          ],
-          [
-            4,
+            65,
             "8",
+          ],
+          [
+            65,
+            "10",
           ],
         ],
         "containedItems": [
-          4,
-          4,
-          4,
+          65,
+          65,
+          65,
         ],
         "efficiency": 1,
         "hasIconLookup": true,
         "hasSources": 0,
         "internalError": undefined,
         "itemThroughPut": {
-          "4": {
+          "65": {
             "actual": 120,
             "max": 120,
           },
         },
         "itemsPerMinute": {
-          "4": 120,
+          "65": 120,
         },
         "optimumOverclock": undefined,
         "overclock": 100,
       },
       "14": {
         "allowedIn": [
-          1,
+          66,
         ],
         "allowedOut": [
-          4,
+          65,
         ],
         "childProvides": [],
         "containedItems": [],
@@ -2215,23 +2115,23 @@ exports[`rate calculation (characterization) > default graph, optimize=true 1`] 
         "hasSources": 0,
         "internalError": undefined,
         "itemThroughPut": {
-          "1": {
+          "66": {
             "actual": 40,
             "max": 40.2,
           },
         },
         "itemsPerMinute": {
-          "4": 40,
+          "65": 40,
         },
-        "optimumOverclock": 67,
-        "overclock": 67,
+        "optimumOverclock": 134,
+        "overclock": 134,
       },
       "15": {
         "allowedIn": [
-          1,
+          66,
         ],
         "allowedOut": [
-          4,
+          65,
         ],
         "childProvides": [],
         "containedItems": [],
@@ -2240,23 +2140,23 @@ exports[`rate calculation (characterization) > default graph, optimize=true 1`] 
         "hasSources": 0,
         "internalError": undefined,
         "itemThroughPut": {
-          "1": {
+          "66": {
             "actual": 40,
             "max": 40.2,
           },
         },
         "itemsPerMinute": {
-          "4": 40,
+          "65": 40,
         },
-        "optimumOverclock": 67,
-        "overclock": 67,
+        "optimumOverclock": 134,
+        "overclock": 134,
       },
       "16": {
         "allowedIn": [
-          1,
+          66,
         ],
         "allowedOut": [
-          4,
+          65,
         ],
         "childProvides": [],
         "containedItems": [],
@@ -2265,124 +2165,99 @@ exports[`rate calculation (characterization) > default graph, optimize=true 1`] 
         "hasSources": 0,
         "internalError": undefined,
         "itemThroughPut": {
-          "1": {
+          "66": {
             "actual": 40,
             "max": 40.2,
           },
         },
         "itemsPerMinute": {
-          "4": 40,
+          "65": 40,
         },
-        "optimumOverclock": 67,
-        "overclock": 67,
+        "optimumOverclock": 134,
+        "overclock": 134,
       },
       "17": {
         "allowedIn": [
-          4,
-          4,
-          4,
+          65,
+          65,
+          65,
         ],
         "allowedOut": [
-          4,
-          4,
-          4,
+          65,
+          65,
+          65,
         ],
         "childProvides": [
           [
-            4,
-            "10",
+            65,
+            "9",
           ],
           [
-            4,
-            "11",
-          ],
-          [
-            4,
+            65,
             "8",
+          ],
+          [
+            65,
+            "10",
           ],
         ],
         "containedItems": [
-          4,
-          4,
-          4,
+          65,
+          65,
+          65,
         ],
         "efficiency": 1,
         "hasIconLookup": true,
         "hasSources": 0,
         "internalError": undefined,
         "itemThroughPut": {
-          "4": {
+          "65": {
             "actual": 120,
             "max": 120,
           },
         },
         "itemsPerMinute": {
-          "4": 120,
+          "65": 120,
         },
         "optimumOverclock": undefined,
         "overclock": 100,
       },
       "2": {
         "allowedIn": [
-          6,
-          8,
+          67,
+          114,
         ],
         "allowedOut": [
-          12,
+          108,
         ],
         "childProvides": [],
         "containedItems": [],
-        "efficiency": 0.980392156862745,
+        "efficiency": 0.9987515605493129,
         "hasIconLookup": true,
         "hasSources": 0,
         "internalError": undefined,
         "itemThroughPut": {
-          "6": {
-            "actual": 3.333333333333333,
-            "max": 3.4000000000000004,
+          "114": {
+            "actual": 99.99999999999999,
+            "max": 53.400000000000006,
           },
-          "8": {
-            "actual": 240,
-            "max": 20.400000000000002,
+          "67": {
+            "actual": 26.66666666666666,
+            "max": 26.700000000000003,
           },
         },
         "itemsPerMinute": {
-          "12": 0.8333333333333333,
+          "108": 4.444444444444443,
         },
-        "optimumOverclock": 17,
-        "overclock": 17,
+        "optimumOverclock": 89,
+        "overclock": 89,
       },
       "5": {
         "allowedIn": [
-          4,
+          65,
         ],
         "allowedOut": [
-          6,
-        ],
-        "childProvides": [],
-        "containedItems": [],
-        "efficiency": 0.9661835748792269,
-        "hasIconLookup": true,
-        "hasSources": 0,
-        "internalError": undefined,
-        "itemThroughPut": {
-          "4": {
-            "actual": 40,
-            "max": 41.400000000000006,
-          },
-        },
-        "itemsPerMinute": {
-          "6": 3.333333333333333,
-        },
-        "optimumOverclock": 23,
-        "overclock": 23,
-      },
-      "6": {
-        "allowedIn": [
-          7,
-        ],
-        "allowedOut": [
-          8,
+          67,
         ],
         "childProvides": [],
         "containedItems": [],
@@ -2391,53 +2266,23 @@ exports[`rate calculation (characterization) > default graph, optimize=true 1`] 
         "hasSources": 0,
         "internalError": undefined,
         "itemThroughPut": {
-          "7": {
+          "65": {
             "actual": 40,
             "max": 40.2,
           },
         },
         "itemsPerMinute": {
-          "8": 240,
+          "67": 26.666666666666664,
         },
         "optimumOverclock": 134,
         "overclock": 134,
       },
-      "7": {
+      "6": {
         "allowedIn": [
-          1,
+          68,
         ],
         "allowedOut": [
-          1,
-        ],
-        "childProvides": [
-          [
-            1,
-            "13",
-          ],
-        ],
-        "containedItems": [
-          1,
-        ],
-        "efficiency": 1,
-        "hasIconLookup": true,
-        "hasSources": 0,
-        "internalError": undefined,
-        "itemThroughPut": {
-          "1": {
-            "actual": 40,
-            "max": 40,
-          },
-        },
-        "itemsPerMinute": {
-          "1": 40,
-        },
-        "optimumOverclock": undefined,
-        "overclock": 100,
-      },
-      "8": {
-        "allowedIn": [],
-        "allowedOut": [
-          1,
+          114,
         ],
         "childProvides": [],
         "containedItems": [],
@@ -2446,45 +2291,68 @@ exports[`rate calculation (characterization) > default graph, optimize=true 1`] 
         "hasSources": 0,
         "internalError": undefined,
         "itemThroughPut": {
-          "1": {
+          "68": {
+            "actual": 37.5,
+            "max": 25,
+          },
+        },
+        "itemsPerMinute": {
+          "114": 100,
+        },
+        "optimumOverclock": 250,
+        "overclock": 250,
+      },
+      "8": {
+        "allowedIn": [],
+        "allowedOut": [
+          66,
+        ],
+        "childProvides": [],
+        "containedItems": [],
+        "efficiency": 1,
+        "hasIconLookup": true,
+        "hasSources": 0,
+        "internalError": undefined,
+        "itemThroughPut": {
+          "66": {
             "actual": 120,
             "max": 120,
           },
         },
         "itemsPerMinute": {
-          "1": 120,
+          "66": 120,
         },
         "optimumOverclock": 2.5,
         "overclock": 100,
       },
       "9": {
         "allowedIn": [
-          1,
+          66,
         ],
         "allowedOut": [
-          1,
+          66,
         ],
         "childProvides": [
           [
-            1,
-            "13",
+            66,
+            "12",
           ],
         ],
         "containedItems": [
-          1,
+          66,
         ],
         "efficiency": 1,
         "hasIconLookup": true,
         "hasSources": 0,
         "internalError": undefined,
         "itemThroughPut": {
-          "1": {
+          "66": {
             "actual": 120,
             "max": 120,
           },
         },
         "itemsPerMinute": {
-          "1": 120,
+          "66": 120,
         },
         "optimumOverclock": undefined,
         "overclock": 100,
