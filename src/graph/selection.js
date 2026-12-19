@@ -110,11 +110,11 @@ export const togglePathSelection = (engine, path, pathGroupEl) => {
 
 // Shift-drag on empty canvas draws a rectangle; nodes whose centre falls
 // inside it get selected (Shift+Ctrl adds to the existing selection).
-export const startBoxSelection = (engine) => {
-    const additive = d3.event.ctrlKey || d3.event.metaKey;
+export const startBoxSelection = (engine, event) => {
+    const additive = event.ctrlKey || event.metaKey;
     const groupNode = engine.svgGroup.node();
-    const origin = d3.mouse(groupNode);
-    const startClient = [d3.event.clientX, d3.event.clientY];
+    const origin = d3.pointer(event, groupNode);
+    const startClient = [event.clientX, event.clientY];
     let moved = false;
 
     const rect = engine.svgGroup
@@ -125,8 +125,8 @@ export const startBoxSelection = (engine) => {
         .attr("width", 0)
         .attr("height", 0);
 
-    const bounds = () => {
-        const current = d3.mouse(groupNode);
+    const bounds = (ev) => {
+        const current = d3.pointer(ev, groupNode);
         return {
             x0: Math.min(origin[0], current[0]),
             y0: Math.min(origin[1], current[1]),
@@ -136,28 +136,28 @@ export const startBoxSelection = (engine) => {
     };
 
     d3.select(window)
-        .on("mousemove.boxselect", () => {
-            d3.event.preventDefault();
+        .on("mousemove.boxselect", (ev) => {
+            ev.preventDefault();
             if (
-                Math.abs(d3.event.clientX - startClient[0]) > 3 ||
-                Math.abs(d3.event.clientY - startClient[1]) > 3
+                Math.abs(ev.clientX - startClient[0]) > 3 ||
+                Math.abs(ev.clientY - startClient[1]) > 3
             ) {
                 moved = true;
             }
-            const b = bounds();
+            const b = bounds(ev);
             rect.attr("x", b.x0)
                 .attr("y", b.y0)
                 .attr("width", b.x1 - b.x0)
                 .attr("height", b.y1 - b.y0);
         })
-        .on("mouseup.boxselect", () => {
+        .on("mouseup.boxselect", (ev) => {
             d3.select(window)
                 .on("mousemove.boxselect", null)
                 .on("mouseup.boxselect", null);
             rect.remove();
             if (!moved) return;
 
-            const b = bounds();
+            const b = bounds(ev);
             const inside = engine.graphData.nodes.filter(
                 (n) => n.x >= b.x0 && n.x <= b.x1 && n.y >= b.y0 && n.y <= b.y1,
             );

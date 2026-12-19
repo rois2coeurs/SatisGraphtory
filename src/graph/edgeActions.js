@@ -385,8 +385,8 @@ export const addPath = (engine, source, target) => {
 };
 
 // `element` is the clicked hitbox path.
-export const pathMouseClick = (engine, d, element) => {
-    d3.event.stopImmediatePropagation();
+export const pathMouseClick = (engine, d, element, event) => {
+    event.stopImmediatePropagation();
     togglePathSelection(engine, d, element.parentElement);
 };
 
