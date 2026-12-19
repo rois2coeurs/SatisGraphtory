@@ -448,84 +448,41 @@ export const addPath = function (passedThis, source, target) {
         return existing;
     };
 
-    if (
+    // Splitters/mergers/containers without items yet, and anything touching
+    // a merger, connect without checking items; other nodes need at least
+    // one item the source outputs and the target accepts.
+    const connectsWithoutItems =
         (specialSource && !sourceChecker) ||
         (specialTarget && !targetChecker) ||
         mergerTarget ||
-        mergerSource
-    ) {
-        // special handling if the source is a container
-        if (target.infiniteSource) {
-            return;
-        }
-        // check if there are open slots
-        const outgoing = source.id;
-        const incoming = target.id;
+        mergerSource;
+    const hasSharedItems = () =>
+        target.allowedIn.filter((value) => source.allowedOut.includes(value))
+            .length > 0;
 
-        const usedOut = passedThis.nodeOut[outgoing]
-            ? passedThis.nodeOut[outgoing].length
-            : 0;
-        const usedIn = passedThis.nodeIn[incoming]
-            ? passedThis.nodeIn[incoming].length
-            : 0;
-
-        // return early if we can't do anything with this node,
-        if (
-            usedOut >= effectiveOutputSlots(source) ||
-            usedIn >= target.instance.input_slots
-        ) {
-            passedThis.updateGraphHelper();
-            return;
-        }
-
-        const filterResult = replaceReverseEdge();
-
-        if (filterResult.length === 0) {
-            passedThis.graphData.links.push(newEdge);
-            commitTransportType();
-        }
-        passedThis.updateGraphHelper();
-    } else {
-        //checked
-
-        if (target.infiniteSource) {
-            return;
-        }
-
-        // Check if there are items you can shove in
-        const sharedItems = target.allowedIn.filter((value) =>
-            source.allowedOut.includes(value),
-        );
-
-        // check if there are open slots
-        const outgoing = source.id;
-        const incoming = target.id;
-
-        const usedOut = passedThis.nodeOut[outgoing]
-            ? passedThis.nodeOut[outgoing].length
-            : 0;
-        const usedIn = passedThis.nodeIn[incoming]
-            ? passedThis.nodeIn[incoming].length
-            : 0;
-
-        // return early if we can't do anything with this node.
-        if (
-            usedOut >= effectiveOutputSlots(source) ||
-            usedIn >= target.instance.input_slots ||
-            sharedItems.length <= 0
-        ) {
-            passedThis.updateGraphHelper();
-            return;
-        }
-
-        const filterResult = replaceReverseEdge();
-
-        if (filterResult.length === 0) {
-            passedThis.graphData.links.push(newEdge);
-            commitTransportType();
-        }
-        passedThis.updateGraphHelper();
+    if (target.infiniteSource) {
+        return;
     }
+
+    // check if there are open slots
+    const usedOut = (passedThis.nodeOut[source.id] || []).length;
+    const usedIn = (passedThis.nodeIn[target.id] || []).length;
+
+    // return early if we can't do anything with this node
+    if (
+        usedOut >= effectiveOutputSlots(source) ||
+        usedIn >= target.instance.input_slots ||
+        (!connectsWithoutItems && !hasSharedItems())
+    ) {
+        passedThis.updateGraphHelper();
+        return;
+    }
+
+    if (replaceReverseEdge().length === 0) {
+        passedThis.graphData.links.push(newEdge);
+        commitTransportType();
+    }
+    passedThis.updateGraphHelper();
 };
 
 export const pathMouseClick = function (d, t) {
