@@ -94,9 +94,11 @@ function onKeydown(event) {
             >
                 <template #append-inner>
                     <v-btn
+                        v-tooltip:bottom="'Close (Esc)'"
                         icon
                         size="small"
                         variant="text"
+                        aria-label="Close search"
                         @click="close"
                     >
                         <v-icon>mdi-close</v-icon>

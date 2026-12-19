@@ -32,8 +32,10 @@ defineProps({
                 </v-icon>
                 <v-toolbar-title>{{ title }}</v-toolbar-title>
                 <v-btn
+                    v-tooltip:bottom="'Close'"
                     icon
                     variant="text"
+                    aria-label="Close"
                     @click="open = false"
                 >
                     <v-icon>mdi-close</v-icon>
