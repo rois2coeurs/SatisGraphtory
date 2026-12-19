@@ -186,11 +186,12 @@ export const drag_end = (engine, d) => {
                 n.x = n.fx;
                 n.y = n.fy;
             });
-            engine.markChanged();
+            // moving a node changes no rate
+            engine.markChanged({ analyze: false });
         } else if (!engine.interaction.wasFixed) {
             d.fx = null;
             d.fy = null;
-            engine.markChanged();
+            engine.markChanged({ analyze: false });
         }
     }
     engine.graphNodesGroup.select("." + constants.graphNodeGrabbedClass).classed(
