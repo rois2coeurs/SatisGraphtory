@@ -242,6 +242,18 @@ export function createGraphEngine({ tables, initialGraph }) {
         setCamera(transform, duration);
     };
 
+    // Zoom factor of one zoom-in step (buttons and +/- keys).
+    engine.zoomStep = constants.zoomStep;
+
+    // Zoom by `factor` around the centre of the view, animated.
+    engine.zoomBy = (factor) => {
+        if (!engine.inputSvg || !engine.zoom_handler) return;
+        engine.inputSvg
+            .transition()
+            .duration(constants.zoomStepDurationMs)
+            .call(engine.zoom_handler.scaleBy, factor);
+    };
+
     engine.jiggle = () => {
         engine.graphData.nodes.forEach((node) => {
             node.x = 0;

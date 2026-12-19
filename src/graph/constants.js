@@ -50,6 +50,10 @@ const constants = {
     fitPadding: 40,
     maxFitZoom: 1.5,
     nodeExtent: 130,
+    // zoom buttons / +- keys: factor per step and its animation
+    zoomStep: 1.25,
+    zoomStepDurationMs: 200,
+    fitDurationMs: 400,
     // force simulation alpha used while dragging / when reheating
     simulationAlpha: 0.3,
     // offset of a duplicated node from its original (context-menu Duplicate)

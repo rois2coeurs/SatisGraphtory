@@ -78,6 +78,27 @@ export const svgKeyDown = (engine, event) => {
         return;
     }
 
+    if (event.altKey) return;
+
+    // view shortcuts (key repeat allowed: holding + keeps zooming)
+    switch (event.key) {
+        case "+":
+        case "=":
+            engine.zoomBy(engine.zoomStep);
+            event.preventDefault();
+            return;
+        case "-":
+        case "_":
+            engine.zoomBy(1 / engine.zoomStep);
+            event.preventDefault();
+            return;
+        case "f":
+        case "F":
+            if (!event.repeat) engine.fitToGraph(undefined, { duration: constants.fitDurationMs });
+            event.preventDefault();
+            return;
+    }
+
     // make sure repeated key presses don't register for each keydown
     if (engine.interaction.pressedKey) return;
     engine.interaction.pressedKey = event.keyCode;
