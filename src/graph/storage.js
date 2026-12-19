@@ -132,7 +132,7 @@ function incompatibleLinks(node, config, itemsTable, t) {
 // Change a storage node's mode / item / rate from the UI: drops links that
 // no longer make sense, re-derives the node, and redraws the graph.
 export function setStorageConfig(t, node, patch) {
-    const itemsTable = t.props.parentAccessor.state.recipe.item;
+    const itemsTable = t.tables().item;
     const next = normalizeStorageConfig({ ...node.storage, ...patch });
 
     incompatibleLinks(node, next, itemsTable, t).forEach((link) =>

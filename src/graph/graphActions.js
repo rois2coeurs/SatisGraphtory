@@ -41,7 +41,7 @@ export const analyzeGraph = function (optimize = false) {
     this.singleToGroupNodeLookup = groupOf;
 
     const itemLookup = {};
-    this.props.parentAccessor.state.recipe.item.forEach((item) => {
+    this.tables().item.forEach((item) => {
         itemLookup[item.id] = item.icon;
     });
     this.graphData.nodes.forEach((node) => {

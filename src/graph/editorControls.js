@@ -8,8 +8,6 @@ const HISTORY_LIMIT = 100;
 export function installEditorControls(t) {
     const history = { undo: [], redo: [] };
 
-    const tables = () => t.props.parentAccessor.state.recipe;
-
     const commitHistory = ({ compact, key }) => {
         const top = history.undo[history.undo.length - 1];
         if (top && top.key === key) return;
@@ -27,7 +25,7 @@ export function installEditorControls(t) {
     };
 
     const restore = (entry) => {
-        const { nodes, links } = fromCompact(JSON.parse(entry.json), tables());
+        const { nodes, links } = fromCompact(JSON.parse(entry.json), t.tables());
         t.deselectAll();
         t.setState({ contextMenu: null });
 
@@ -109,7 +107,7 @@ export function installEditorControls(t) {
             l.targetId = idMap.get(l.targetId);
         });
 
-        const { nodes, links } = fromCompact(compact, tables());
+        const { nodes, links } = fromCompact(compact, t.tables());
         t.deselectAll();
         t.graphData.nodes.push(...nodes);
         t.graphData.links.push(...links);

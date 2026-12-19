@@ -139,7 +139,7 @@ const compactGraphs = () => ({
 const makeEngine = (nodes, links) => {
     const t = {
         graphData: { nodes, links },
-        props: { parentAccessor: { state: { recipe: tables } } },
+        tables: () => tables,
     };
     t.id = nextFreeId(nodes);
     assignMissingIds(nodes, t);

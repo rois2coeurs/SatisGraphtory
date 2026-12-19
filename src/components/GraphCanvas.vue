@@ -3,10 +3,16 @@ import { onMounted } from "vue";
 import { createGraphEngine } from "../graph/createGraphEngine";
 
 const props = defineProps({
-    parentAccessor: { type: Object, required: true },
+    // returns the game data tables
+    tables: { type: Function, required: true },
+    // graph document loaded on mount
+    initialGraph: { type: Object, default: null },
 });
 
-const engine = createGraphEngine(props.parentAccessor);
+const engine = createGraphEngine({
+    tables: props.tables,
+    initialGraph: props.initialGraph,
+});
 
 defineExpose({ engine });
 

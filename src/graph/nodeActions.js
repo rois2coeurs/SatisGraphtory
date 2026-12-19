@@ -369,7 +369,7 @@ const renderMissingItems = (t, element, d, sideName) => {
         .attr("height", 25)
         .attr("width", 25);
 
-    const itemAccessor = t.props.parentAccessor.state.recipe.item;
+    const itemAccessor = t.tables().item;
     const shownIcons = new Set();
     let index = 0;
     remainingIds

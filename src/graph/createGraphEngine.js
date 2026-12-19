@@ -29,7 +29,10 @@ import {
 
 const CHANGE_DELAY_MS = 250;
 
-export function createGraphEngine(parentAccessor) {
+// `tables()` returns the game data tables (item, recipe, path_type, ...);
+// `initialGraph` is the document (see snapshot.js fromDocument) loaded by
+// mount().
+export function createGraphEngine({ tables, initialGraph }) {
     // Every field of the engine is declared here; other modules read and
     // write them but never add new ones.
     const t = {
@@ -39,7 +42,8 @@ export function createGraphEngine(parentAccessor) {
         // and the transient mouse/keyboard state (shiftHeld, sourceId,
         // mouseDragSource, mouseOverNode, wasFixed, wasMoved, pressedKey).
         state: shallowReactive({ snapToGrid: true }),
-        props: { parentAccessor },
+        // Game data tables (database store).
+        tables,
 
         // --- model ---
         // { nodes, links } being edited (links hold node objects).
@@ -333,7 +337,7 @@ export function createGraphEngine(parentAccessor) {
         // graph intact.
         const { nodes, links } = fromDocument(
             data,
-            t.props.parentAccessor.state.recipe,
+            t.tables(),
         );
         const svg = t.clearGraphDataRaw();
         t.createGraph(svg, nodes, links);
@@ -373,7 +377,7 @@ export function createGraphEngine(parentAccessor) {
 
     t.mount = () => {
         try {
-            t.loadGraphData(t.props.parentAccessor.state.coreGraphData);
+            t.loadGraphData(initialGraph);
         } catch (e) {
             console.error("Failed to load graph, starting empty", e);
             t.loadError = e;

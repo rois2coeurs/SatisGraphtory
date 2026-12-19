@@ -234,8 +234,8 @@ export const addPath = function (passedThis, source, target) {
     const targetAllowedIn =
         sinkItemId !== null ? [sinkItemId] : target.allowedIn || [];
 
-    const allPathTypes = passedThis.props.parentAccessor.state.path_type.path_type;
-    const itemsTable = passedThis.props.parentAccessor.state.recipe.item;
+    const allPathTypes = passedThis.tables().path_type;
+    const itemsTable = passedThis.tables().item;
 
     let carriesItem = null;
     if ((source.allowedOut || []).length > 1) {
@@ -422,7 +422,7 @@ export const removePath = function (d, t) {
             // a storage keeps its configured item (and transport type)
             applyStorageConfig(
                 node,
-                t.props.parentAccessor.state.recipe.item,
+                t.tables().item,
                 t,
             );
         }
