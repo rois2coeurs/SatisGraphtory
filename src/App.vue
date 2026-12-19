@@ -16,6 +16,7 @@ import SearchDialog from './components/SearchDialog.vue';
 import SchematicMenu from './components/SchematicMenu.vue';
 import ConfirmDialog from './components/common/ConfirmDialog.vue';
 import { useNightMode } from './composables/useNightMode';
+import { provideEngine } from './composables/useEngine';
 
 const db = useDatabaseStore();
 const schematics = useSchematicsStore();
@@ -23,6 +24,9 @@ const error = ref(null);
 const graphCanvas = ref(null);
 const clearDialogOpen = ref(false);
 const searchOpen = ref(false);
+
+// Width of the left drawer (px); also exposed to CSS as --drawer-width.
+const DRAWER_WIDTH = 260;
 
 // Graph document the canvas starts with (null until resolved at startup).
 const initialGraph = shallowRef(null);
@@ -46,34 +50,31 @@ onMounted(async () => {
     }
 });
 
-watch(graphCanvas, (canvas) => {
-    if (canvas) schematics.attach(canvas.engine);
+// The graph engine, once GraphCanvas has mounted (provided to every
+// component through useEngine()).
+const engine = computed(() => graphCanvas.value?.engine || null);
+provideEngine(engine);
+
+watch(engine, (value) => {
+    if (value) schematics.attach(value);
 });
 
 const ready = computed(() => db.isLoaded && initialGraph.value !== null);
 
-function handleAddNode(payload) {
-    graphCanvas.value?.engine.addNode(payload);
-}
-
 function analyze() {
-    graphCanvas.value?.engine.analyze();
+    engine.value?.analyze();
 }
 
 function optimize() {
-    graphCanvas.value?.engine.optimize();
+    engine.value?.optimize();
 }
 
 function confirmClear() {
-    graphCanvas.value?.engine.clearGraphData();
+    engine.value?.clearGraphData();
     clearDialogOpen.value = false;
 }
 
 const { night, toggleNight } = useNightMode();
-
-const selectedNode = computed(() => graphCanvas.value?.engine.state.selectedNode || null);
-const selectedPath = computed(() => graphCanvas.value?.engine.state.selectedPath || null);
-const selected = computed(() => selectedNode.value || selectedPath.value);
 
 function handleGlobalKeydown(event) {
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
@@ -90,13 +91,13 @@ onUnmounted(() => {
 </script>
 
 <template>
-    <v-app>
+    <v-app :style="{ '--drawer-width': `${DRAWER_WIDTH}px` }">
         <v-app-bar
             color="primary"
             density="comfortable"
         >
             <v-app-bar-title>Satisgraphtory</v-app-bar-title>
-            <template v-if="ready && graphCanvas">
+            <template v-if="ready && engine">
                 <SchematicMenu />
                 <v-btn
                     variant="text"
@@ -126,7 +127,7 @@ onUnmounted(() => {
                     </v-icon>
                     Analyze
                 </v-btn>
-                <ShareButton :engine="graphCanvas?.engine" />
+                <ShareButton />
                 <v-btn
                     variant="text"
                     @click="clearDialogOpen = true"
@@ -150,7 +151,7 @@ onUnmounted(() => {
 
         <v-navigation-drawer
             permanent
-            width="260"
+            :width="DRAWER_WIDTH"
         >
             <div
                 v-if="error"
@@ -158,12 +159,12 @@ onUnmounted(() => {
             >
                 {{ error }}
             </div>
-            <template v-else-if="ready && graphCanvas">
-                <MachineList @add-node="handleAddNode" />
+            <template v-else-if="ready && engine">
+                <MachineList />
                 <v-divider />
-                <ResourceNodeList @add-node="handleAddNode" />
+                <ResourceNodeList />
                 <v-divider />
-                <SettingsPanel :engine="graphCanvas?.engine" />
+                <SettingsPanel />
                 <v-divider />
                 <InfoList />
             </template>
@@ -187,18 +188,9 @@ onUnmounted(() => {
                     :tables="tables"
                     :initial-graph="initialGraph"
                 />
-                <SelectorPanel
-                    v-if="selected"
-                    :selected="selected"
-                    :items="db.tables.item"
-                    :overclock="selectedNode ? selectedNode.overclock : -1"
-                    :engine="graphCanvas?.engine"
-                />
+                <SelectorPanel v-if="ready && engine" />
                 <HelpFab v-if="ready" />
-                <NodeContextMenu
-                    v-if="ready && graphCanvas"
-                    :engine="graphCanvas?.engine"
-                />
+                <NodeContextMenu v-if="ready && engine" />
             </div>
         </v-main>
 
@@ -211,9 +203,8 @@ onUnmounted(() => {
         />
 
         <SearchDialog
-            v-if="ready && graphCanvas"
+            v-if="ready && engine"
             v-model="searchOpen"
-            @add-node="handleAddNode"
         />
     </v-app>
 </template>

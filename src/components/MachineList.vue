@@ -5,12 +5,10 @@ import RecipeSummary from './RecipeSummary.vue';
 import ItemIcon from './common/ItemIcon.vue';
 import { useAddNode } from '../composables/useAddNode';
 
-const emit = defineEmits(['add-node']);
-
 const db = useDatabaseStore();
 const machineGroups = computed(() => db.machinesByClass);
 
-const { addRecipe } = useAddNode(emit);
+const { addRecipe } = useAddNode();
 </script>
 
 <template>
