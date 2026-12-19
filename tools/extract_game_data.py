@@ -224,6 +224,7 @@ def main():
                 "name": name,
                 "icon": icon_path(cn),
                 "hidden": False,
+                "key": cn,
                 "id": item_id,
             }
         )
@@ -315,6 +316,7 @@ def main():
             "time": duration,
             "quantity": product_qty,
             "hidden": False,
+            "key": class_name,
             "id": len(recipe_rows),
         }
         if byproducts:
@@ -356,6 +358,7 @@ def main():
             by["item_id"] = old_to_new_id[by["item_id"]]
 
     name_to_new_item_id = {row["name"]: row["id"] for row in final_item_rows}
+    name_to_item_key = {row["name"]: row["key"] for row in final_item_rows}
     name_to_machine_id = {row["name"]: row["id"] for row in machine_rows}
 
     # --- structural tables App.js's loader requires to exist (referenced via
@@ -396,6 +399,7 @@ def main():
             "rank": 0,
             "transport_type": "belt",
             "hidden": False,
+            "key": "Build_ConveyorBeltMk1_C",
             "id": 0,
         },
         {
@@ -405,6 +409,7 @@ def main():
             "rank": 1,
             "transport_type": "belt",
             "hidden": False,
+            "key": "Build_ConveyorBeltMk2_C",
             "id": 1,
         },
         {
@@ -414,6 +419,7 @@ def main():
             "rank": 2,
             "transport_type": "belt",
             "hidden": False,
+            "key": "Build_ConveyorBeltMk3_C",
             "id": 2,
         },
         {
@@ -423,6 +429,7 @@ def main():
             "rank": 0,
             "transport_type": "pipe",
             "hidden": False,
+            "key": "Build_Pipeline_C",
             "id": 3,
         },
         {
@@ -432,6 +439,7 @@ def main():
             "rank": 1,
             "transport_type": "pipe",
             "hidden": False,
+            "key": "Build_PipelineMK2_C",
             "id": 4,
         },
     ]
@@ -504,6 +512,8 @@ def main():
         ),
     ]
     for i, row in enumerate(machine_node_rows):
+        # stable key: the building's Build_ classname (Desc_X_C -> Build_X_C)
+        row["key"] = "Build_" + MACHINE_NODE_ICON_CLASS[row["name"]][len("Desc_"):]
         row["id"] = i
 
     def spring(item_name, machine_name, spring_type_id=0):
@@ -517,6 +527,8 @@ def main():
                 {"name": "Pure", "quantity": 120, "hidden": False, "id": 2},
             ],
             "hidden": False,
+            # stable key: one spring per (extractor class, resource item)
+            "key": machine_name + ":" + name_to_item_key[item_name],
         }
 
     spring_rows = [
