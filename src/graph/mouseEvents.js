@@ -2,12 +2,12 @@ import { addPath } from "./edgeActions";
 import * as d3 from "d3";
 import constants from "./constants";
 
-export const drag_start = (engine, d, simulation) => {
+export const drag_start = (engine, d, simulation, event) => {
     if (engine.interaction.shiftHeld) {
         //ignore drag...it's probably not important.
         engine.interaction.mouseDragSource = d;
     } else {
-        if (!d3.event.active) simulation.alphaTarget(constants.simulationAlpha).restart();
+        if (!event.active) simulation.alphaTarget(constants.simulationAlpha).restart();
         engine.interaction.wasFixed = d.fx !== null && d.fy != null;
 
         // dragging one node of a multi-selection moves the whole group
@@ -15,8 +15,8 @@ export const drag_start = (engine, d, simulation) => {
         engine.groupDrag = null;
         if (selection && selection.size > 1 && selection.has(d)) {
             engine.groupDrag = {
-                originX: d3.event.x,
-                originY: d3.event.y,
+                originX: event.x,
+                originY: event.y,
                 items: [...selection]
                     .filter((n) => n !== d)
                     .map((n) => ({
@@ -30,9 +30,10 @@ export const drag_start = (engine, d, simulation) => {
 };
 
 //make sure you can't drag the circle outside the box
-export const drag_drag = (engine, d) => {
+export const drag_drag = (engine, d, event) => {
     if (engine.interaction.shiftHeld) {
         //ignore drag...it's probably not important.
+        const mouse = d3.pointer(event, engine.svgGroup.node());
         engine.dragLine
             .classed("hidden", false)
             .attr(
@@ -42,17 +43,17 @@ export const drag_drag = (engine, d) => {
                     "," +
                     d.y +
                     "L" +
-                    d3.mouse(engine.svgGroup.node())[0] +
+                    mouse[0] +
                     "," +
-                    d3.mouse(engine.svgGroup.node())[1],
+                    mouse[1],
             );
     } else {
-        d.fx = d3.event.x;
-        d.fy = d3.event.y;
+        d.fx = event.x;
+        d.fy = event.y;
         const group = engine.groupDrag;
         if (group) {
-            const dx = d3.event.x - group.originX;
-            const dy = d3.event.y - group.originY;
+            const dx = event.x - group.originX;
+            const dy = event.y - group.originY;
             group.items.forEach((item) => {
                 item.node.fx = item.x + dx;
                 item.node.fy = item.y + dy;

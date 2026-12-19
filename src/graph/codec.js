@@ -5,9 +5,8 @@
 // where graphData is the compact form from shareSerialization.js. It is
 // flatted-stringified, deflated and base64-encoded. Share links use the
 // URL-safe base64 alphabet without padding; autosaves use plain base64.
-import { parse, stringify } from 'flatted/esm';
-import pako from 'pako';
-import Base64 from 'Base64';
+import { parse, stringify } from 'flatted';
+import { deflate, inflate } from 'pako';
 
 // 0.03: rows referenced by stable key. 0.02: by positional id (still
 // loaded, see snapshot.js fromDocument). Older: nodes embed their rows.
@@ -35,13 +34,31 @@ const fromBase64Url = (base64url) => {
     return base64;
 };
 
-// Document -> stored string (autosave format).
+// btoa/atob work on "binary strings" (one char per byte).
+const bytesToBase64 = (bytes) => {
+    let binary = '';
+    const chunk = 0x8000; // stay below the argument-count limit
+    for (let i = 0; i < bytes.length; i += chunk) {
+        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+    }
+    return btoa(binary);
+};
+
+const base64ToBytes = (base64) => {
+    const binary = atob(base64);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    return bytes;
+};
+
+// Document -> stored string (autosave format). pako encodes the string as
+// UTF-8 before deflating.
 export const encodeDocument = (doc) =>
-    Base64.btoa(pako.deflate(stringify(doc), { to: 'string' }));
+    bytesToBase64(deflate(stringify(doc)));
 
 // Stored string -> document. Throws on malformed input.
 export const decodeDocument = (encoded) =>
-    parse(pako.inflate(Base64.atob(encoded), { to: 'string' }));
+    parse(inflate(base64ToBytes(encoded), { to: 'string' }));
 
 // Compact graph -> share code (the part of a share link after '#').
 export const buildShareCode = (compact) =>

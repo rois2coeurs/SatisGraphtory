@@ -116,18 +116,18 @@ export const updateGraph = (engine) => {
     const drag = d3
         .drag()
         .clickDistance(10)
-        .on("start", (d) => {
+        .on("start", (event, d) => {
             engine.isDraggingNode = true;
-            drag_start(engine, d, simulation);
+            drag_start(engine, d, simulation, event);
         })
-        .on("drag", (d) => {
-            drag_drag(engine, d);
+        .on("drag", (event, d) => {
+            drag_drag(engine, d, event);
         })
-        .on("end", function (d) {
+        .on("end", function (event, d) {
             drag_end(engine, d);
             engine.isDraggingNode = false;
             // let the simulation cool down and stop instead of ticking forever
-            if (!d3.event.active) simulation.alphaTarget(0);
+            if (!event.active) simulation.alphaTarget(0);
         });
 
     let graphNodesData = graphNodesGroup
@@ -139,24 +139,24 @@ export const updateGraph = (engine) => {
         .append("g")
         .classed("node-data-class", true)
         .attr("id", (d) => d.id || null)
-        .on("contextmenu", function (d) {
-            d3.event.preventDefault();
-            d3.event.stopImmediatePropagation();
-            open_context_menu(engine, d);
+        .on("contextmenu", function (event, d) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            open_context_menu(engine, d, event);
         })
-        .on("wheel.zoom", function (d) {
+        .on("wheel.zoom", function (event, d) {
             // Ctrl/Cmd+wheel over a node zooms the canvas instead of
             // changing the overclock: let it bubble to the zoom handler.
-            if (d3.event.ctrlKey || d3.event.metaKey) return;
-            adjustOverclock(d, this);
+            if (event.ctrlKey || event.metaKey) return;
+            adjustOverclock(d, this, event);
             engine.markChanged();
         })
-        .on("click", function (d) {
-            d3.event.stopImmediatePropagation();
-            node_clicked(engine, d);
+        .on("click", function (event, d) {
+            event.stopImmediatePropagation();
+            node_clicked(engine, d, event);
         })
-        .on("dblclick", function (d) {
-            d3.event.stopImmediatePropagation();
+        .on("dblclick", function (event, d) {
+            event.stopImmediatePropagation();
             clearNodeSelection(engine);
 
             if (useExperimentalFeature("nodePhysics")) {
@@ -166,14 +166,14 @@ export const updateGraph = (engine) => {
                 simulation.alpha(Math.max(simulation.alpha(), constants.simulationAlpha)).restart();
             }
         })
-        .on("mouseover", function (d) {
+        .on("mouseover", function (_event, d) {
             node_mouse_over(engine, d, this);
         })
         .on("mouseout", function () {
             node_mouse_out(engine, this);
         })
-        .on("mousedown", function (d) {
-            node_mouse_down(engine, d, this);
+        .on("mousedown", function (event, d) {
+            node_mouse_down(engine, d, this, event);
         })
         .on("mouseup", () => {
             node_mouse_up(engine);
@@ -265,8 +265,8 @@ export const updateGraph = (engine) => {
     linkFullObject
         .append("path")
         .classed(constants.lineHitboxObjectClass, true)
-        .on("click", function (d) {
-            pathMouseClick(engine, d, this);
+        .on("click", function (event, d) {
+            pathMouseClick(engine, d, this, event);
         });
 
     // merge
@@ -288,8 +288,8 @@ export const updateGraph = (engine) => {
         .restart();
 };
 
-export const zoom_actions = (graphObjects) => {
-    graphObjects.attr("transform", d3.event.transform);
+export const zoom_actions = (graphObjects, event) => {
+    graphObjects.attr("transform", event.transform);
 };
 
 export const handleTick = (graphNodesData, graphLinksData, simulation) => {
