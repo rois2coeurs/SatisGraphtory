@@ -33,12 +33,13 @@ const constants = {
     beltColor: "#000000",
     nodeByproductIconClass: "nodeByproductIconClass",
 
-    // Shift-drag link feedback (temporary colours, restyled by U08): the
-    // drag line and the hovered target turn green when the drop would
-    // link, red when it would be refused.
-    linkValidColor: "#2e7d32",
-    linkInvalidColor: "#c62828",
-    linkDragColor: "#000000",
+    // Shift-drag link feedback: the drag line and the hovered target's
+    // outline turn bluish green when the drop would link, vermillion (and
+    // dashed) when it would be refused. The selection accent of the canvas
+    // (canvas.css --sg-accent) is the same green.
+    linkValidColor: "#009E73",
+    linkInvalidColor: "#D55E00",
+    linkDragColor: "#607078",
 
     // Status palette (Okabe-Ito, colour-blind safe), shared by the canvas,
     // its legend and tooltips. Every status has a glyph so it never relies

@@ -149,3 +149,18 @@
 .graph-canvas .link-row {
     stroke: none;
 }
+
+/* --- hover and selection --- */
+.graph-canvas .graphNodeHoverClass .node-outline {
+    stroke: var(--sg-accent);
+    stroke-opacity: 0.55;
+    stroke-width: 2px;
+}
+.graph-canvas .selected-node .node-outline {
+    stroke: var(--sg-accent);
+    stroke-opacity: 1;
+    stroke-width: 3px;
+}
+.graph-canvas .selected-node .node-card {
+    fill: color-mix(in srgb, var(--sg-accent) 10%, var(--sg-card));
+}

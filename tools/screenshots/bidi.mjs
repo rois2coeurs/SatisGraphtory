@@ -114,6 +114,12 @@ export async function launch({ width = 1440, height = 900, port = 9333 } = {}) {
             ]);
             await release();
         },
+        // Move the mouse to (x, y) without pressing a button (hover).
+        hover: async (x, y) => {
+            await actions([{ type: 'pointer', id: 'mouse', parameters: { pointerType: 'mouse' }, actions: [
+                { type: 'pointerMove', x: Math.round(x), y: Math.round(y), duration: 50 },
+            ] }]);
+        },
         drag: async (x1, y1, x2, y2, { mods = [], steps = 10 } = {}) => {
             const moves = [];
             for (let i = 1; i <= steps; i++) {
