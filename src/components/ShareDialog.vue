@@ -1,21 +1,25 @@
 <script setup>
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
 import { rebuildQueryParams } from '../graph/util';
 import { useEngine } from '../composables/useEngine';
 
 const engine = useEngine();
 
-const open = ref(false);
+// Opened from the app bar's Share button or, on narrow screens, the ⋮ menu.
+const open = defineModel({ type: Boolean, default: false });
 const shareUrl = ref('');
 const copied = ref(false);
 
-function openDialog() {
+function buildUrl() {
     const code = engine.buildShareCode();
     const port = window.location.port ? ':' + window.location.port : '';
     shareUrl.value = window.location.protocol + '//' + window.location.hostname + port
         + window.location.pathname + '#' + code + rebuildQueryParams();
-    open.value = true;
 }
+
+watch(open, (value) => {
+    if (value) buildUrl();
+});
 
 async function copyLink() {
     await navigator.clipboard.writeText(shareUrl.value);
@@ -25,16 +29,6 @@ async function copyLink() {
 </script>
 
 <template>
-    <v-btn
-        variant="text"
-        @click="openDialog"
-    >
-        <v-icon start>
-            mdi-share-variant
-        </v-icon>
-        Share
-    </v-btn>
-
     <v-dialog
         v-model="open"
         max-width="600"

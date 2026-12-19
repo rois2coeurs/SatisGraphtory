@@ -3,6 +3,12 @@
     --ui-font: Roboto, system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
 }
 
+/* Vuetify sets overflow-y: scroll on html; the app never scrolls as a page,
+   and the empty scrollbar gutter cut the app bar short on the right. */
+html {
+    overflow: hidden;
+}
+
 body {
     margin: 0;
     padding: 0;
