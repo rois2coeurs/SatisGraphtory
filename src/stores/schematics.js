@@ -81,6 +81,7 @@ export function createSchematicsStore(storage = createSchematicStorage(), storeI
     // Snapshot key (see graph/snapshot.js) of the graph as last saved.
     let lastSavedKey = null;
     let unsubscribeChange = null;
+    let unsubscribeNotice = null;
     let saveErrorShown = false;
     // False when the startup graph was restored from storage as-is (nothing to save).
     let initialSaveNeeded = true;
@@ -209,6 +210,9 @@ export function createSchematicsStore(storage = createSchematicStorage(), storeI
                 // the engine debounces edits and hands over a snapshot
                 if (unsubscribeChange) unsubscribeChange();
                 unsubscribeChange = engine.on('change', (snapshot) => this.saveNow(snapshot));
+                // messages from the canvas (e.g. why a link was refused)
+                if (unsubscribeNotice) unsubscribeNotice();
+                unsubscribeNotice = engine.on('notice', ({ text, color }) => this.notify(text, color));
                 if (engine.loadError) {
                     // Stored data inflated but could not be (fully) rebuilt into
                     // a graph: keep it untouched and continue in a fresh
@@ -258,6 +262,10 @@ export function createSchematicsStore(storage = createSchematicStorage(), storeI
                 if (unsubscribeChange) {
                     unsubscribeChange();
                     unsubscribeChange = null;
+                }
+                if (unsubscribeNotice) {
+                    unsubscribeNotice();
+                    unsubscribeNotice = null;
                 }
                 if (unsubscribeStorage) {
                     unsubscribeStorage();

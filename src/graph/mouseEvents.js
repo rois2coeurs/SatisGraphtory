@@ -164,7 +164,11 @@ export const drag_end = (engine, d) => {
         if (engine.interaction.mouseOverNode) {
             const source = engine.interaction.mouseDragSource;
             const target = engine.interaction.mouseOverNode;
-            addPath(engine, source, target);
+            // a drop back on the source just cancels the link
+            if (target !== source) {
+                const result = addPath(engine, source, target);
+                if (!result.ok) engine.notify(result.reason, "warning");
+            }
         }
         clearLinkFeedback(engine);
         engine.dragLine.classed("hidden", true).attr("d", "M0,0L0,0");

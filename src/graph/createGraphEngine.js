@@ -140,7 +140,9 @@ export function createGraphEngine({ tables, initialGraph }) {
     //                started empty, or (error.partial) loaded it without
     //                the nodes listed in error.problems (also kept in
     //                engine.loadError for listeners attached after mount).
-    const listeners = { change: new Set(), loadError: new Set() };
+    //  - "notice"    ({ text, color }): a short message for the user, e.g.
+    //                why a link was refused (shown as a snackbar).
+    const listeners = { change: new Set(), loadError: new Set(), notice: new Set() };
 
     engine.on = (event, listener) => {
         listeners[event].add(listener);
@@ -150,6 +152,10 @@ export function createGraphEngine({ tables, initialGraph }) {
     const emit = (event, payload) => {
         listeners[event].forEach((listener) => listener(payload));
     };
+
+    // Tell the user something (see the "notice" event); color is a Vuetify
+    // colour name: info, warning, error...
+    engine.notify = (text, color = "info") => emit("notice", { text, color });
 
     let changeTimer = null;
 
