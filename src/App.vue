@@ -11,6 +11,7 @@ import NodeContextMenu from './components/NodeContextMenu.vue';
 import SettingsPanel from './components/SettingsPanel.vue';
 import InfoList from './components/InfoList.vue';
 import HelpCenter from './components/help/HelpCenter.vue';
+import EmptyCanvasHint from './components/help/EmptyCanvasHint.vue';
 import ShareButton from './components/ShareButton.vue';
 import SearchDialog from './components/SearchDialog.vue';
 import SchematicMenu from './components/SchematicMenu.vue';
@@ -187,6 +188,10 @@ onUnmounted(() => {
                     ref="graphCanvas"
                     :tables="tables"
                     :initial-graph="initialGraph"
+                />
+                <EmptyCanvasHint
+                    v-if="ready && engine"
+                    @search="searchOpen = true"
                 />
                 <SelectorPanel v-if="ready && engine" />
                 <HelpCenter v-if="ready" />
