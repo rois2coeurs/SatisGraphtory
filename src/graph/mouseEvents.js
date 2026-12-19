@@ -167,7 +167,7 @@ export const drag_end = (engine, d) => {
             // a drop back on the source just cancels the link
             if (target !== source) {
                 const result = addPath(engine, source, target);
-                if (!result.ok) engine.notify(result.reason, "warning");
+                if (!result.ok) engine.notify(result.reason, { color: "warning" });
             }
         }
         clearLinkFeedback(engine);

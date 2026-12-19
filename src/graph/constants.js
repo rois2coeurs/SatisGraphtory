@@ -44,14 +44,25 @@ const constants = {
     fallbackMachineIcon:
         "https://raw.githubusercontent.com/rhocode/rhocode.github.io/master/img/satoolsfactory_icons/Smelter.png",
 
-    // overclock percentage range (the mouse wheel wraps around it)
+    // overclock percentage range (Alt+wheel is clamped to it)
     minOverclock: 0,
     maxOverclock: 250,
     // snap-to-grid cell size, in graph units
     gridSize: 100,
+    // a new node is placed at least this far (along x or y) from every node
+    placementSpacing: 200,
     // d3 zoom scale limits [min, max]
     zoomExtent: [0.1, 6],
     resetCameraDurationMs: 750,
+    // fit-to-graph: margin around the view in screen px, the zoom it never
+    // exceeds, and how far a node (icon + labels) reaches from its centre
+    fitPadding: 40,
+    maxFitZoom: 1.5,
+    nodeExtent: 130,
+    // zoom buttons / +- keys: factor per step and its animation
+    zoomStep: 1.25,
+    zoomStepDurationMs: 200,
+    fitDurationMs: 400,
     // force simulation alpha used while dragging / when reheating
     simulationAlpha: 0.3,
     // offset of a duplicated node from its original (context-menu Duplicate)

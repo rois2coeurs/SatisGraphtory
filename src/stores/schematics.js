@@ -82,7 +82,6 @@ export function createSchematicsStore(storage = createSchematicStorage(), storeI
     // Snapshot key (see graph/snapshot.js) of the graph as last saved.
     let lastSavedKey = null;
     let unsubscribeChange = null;
-    let unsubscribeNotice = null;
     let saveErrorShown = false;
     // False when the startup graph was restored from storage as-is (nothing to save).
     let initialSaveNeeded = true;
@@ -111,8 +110,10 @@ export function createSchematicsStore(storage = createSchematicStorage(), storeI
         actions: {
             // Shows `text` in the shared snackbar. `action` ({ text, onClick })
             // adds a button, e.g. Undo; clicking it closes the snackbar.
-            notify(text, color = 'info', action = null) {
-                this.message = { text, color, action: action ? markRaw(action) : null, key: Date.now() };
+            // `key`: a message with the key of the one shown replaces its text
+            // without re-opening the toast.
+            notify(text, color = 'info', action = null, key = Date.now()) {
+                this.message = { text, color, action: action ? markRaw(action) : null, key };
             },
 
             refreshList() {
@@ -213,9 +214,6 @@ export function createSchematicsStore(storage = createSchematicStorage(), storeI
                 // the engine debounces edits and hands over a snapshot
                 if (unsubscribeChange) unsubscribeChange();
                 unsubscribeChange = engine.on('change', (snapshot) => this.saveNow(snapshot));
-                // messages from the canvas (e.g. why a link was refused)
-                if (unsubscribeNotice) unsubscribeNotice();
-                unsubscribeNotice = engine.on('notice', ({ text, color }) => this.notify(text, color));
                 if (engine.loadError) {
                     // Stored data inflated but could not be (fully) rebuilt into
                     // a graph: keep it untouched and continue in a fresh
@@ -265,10 +263,6 @@ export function createSchematicsStore(storage = createSchematicStorage(), storeI
                 if (unsubscribeChange) {
                     unsubscribeChange();
                     unsubscribeChange = null;
-                }
-                if (unsubscribeNotice) {
-                    unsubscribeNotice();
-                    unsubscribeNotice = null;
                 }
                 if (unsubscribeStorage) {
                     unsubscribeStorage();

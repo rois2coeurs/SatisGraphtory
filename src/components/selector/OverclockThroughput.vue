@@ -19,7 +19,7 @@ const sliderValue = ref(100);
 const queueOverclock = useDebouncedPatch((node, { overclock }) => engine.setOverclock(node, overclock));
 
 // Show the node's overclock (when selected, or changed elsewhere, e.g. by
-// mouse wheel); a field being typed in isn't rewritten with its own value,
+// Alt+wheel); a field being typed in isn't rewritten with its own value,
 // nor by the live analysis while the edit is pending.
 watch(() => [props.node, engine.state.revision], ([node], [previousNode] = []) => {
     const overclock = node.overclock ?? 100;
