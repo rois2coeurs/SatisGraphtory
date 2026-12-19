@@ -7,7 +7,7 @@ import { createPinia, setActivePinia } from 'pinia';
 import { useDatabaseStore } from '../src/stores/database.js';
 import { loadDefaultGraph } from '../src/data/defaultGraph.js';
 import { fromDocument } from '../src/graph/snapshot.js';
-import { deserializeGraphFromShare } from '../src/graph/shareSerialization.js';
+import { deserializeGraphFromShare, migrateCompactFromIds } from '../src/graph/shareSerialization.js';
 import { assignMissingIds, nextFreeId } from '../src/graph/nodeActions.js';
 import { analyzeGraph } from '../src/graph/graphActions.js';
 import { recalculateStorageContainers } from '../src/graph/edgeActions.js';
@@ -32,7 +32,8 @@ const machineNode = (name) => tables.machine_node.find((m) => m.name === name).i
 const item = (name) => tables.item.find((i) => i.name === name).id;
 const pathType = (name) => tables.path_type.find((p) => p.name === name).id;
 
-// Tiny DSL for compact (v0.02) graphs.
+// Tiny DSL for compact graphs, in format 0.02 (positional ids): loadCompact
+// migrates them to keys first, like an old save.
 const miner = (id, itemName, purity = 'Normal', overclock = 100, instance = null) =>
     ({ id, kind: 'miner', springId: spring(itemName), purity, overclock, instanceId: instance });
 const machine = (id, recipeName, overclock = 100) =>
@@ -193,7 +194,7 @@ const run = (t, optimize) => {
 
 const loadCompact = (name) => {
     const compact = compactGraphs()[name];
-    const { nodes, links } = deserializeGraphFromShare(compact, tables);
+    const { nodes, links } = deserializeGraphFromShare(migrateCompactFromIds(compact, tables), tables);
     return makeEngine(nodes, links);
 };
 
