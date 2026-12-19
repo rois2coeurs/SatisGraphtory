@@ -7,8 +7,6 @@ const HISTORY_LIMIT = 100;
 
 export function installEditorControls(t) {
     const history = { undo: [], redo: [] };
-    t.clipboard = null;
-    t.pasteCount = 0;
 
     const tables = () => t.props.parentAccessor.state.recipe;
 

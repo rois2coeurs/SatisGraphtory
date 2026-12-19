@@ -30,13 +30,57 @@ import {
 const CHANGE_DELAY_MS = 250;
 
 export function createGraphEngine(parentAccessor) {
+    // Every field of the engine is declared here; other modules read and
+    // write them but never add new ones.
     const t = {
+        // Reactive UI state read by the Vue components: snapToGrid,
+        // showAllBelts, selectedNode / selectedPath / selectedCount
+        // (selection.js), contextMenu, canUndo / canRedo (editorControls.js),
+        // and the transient mouse/keyboard state (shiftHeld, sourceId,
+        // mouseDragSource, mouseOverNode, wasFixed, wasMoved, pressedKey).
         state: shallowReactive({ snapToGrid: true }),
         props: { parentAccessor },
+
+        // --- model ---
+        // { nodes, links } being edited (links hold node objects).
+        graphData: null,
+        // Next free node id.
+        id: 0,
+        // Adjacency: node id -> neighbour nodes (upstream / downstream).
+        nodeIn: {},
+        nodeOut: {},
+        // node id -> strongly connected group, from the last analysis.
+        singleToGroupNodeLookup: null,
+        // Selected node objects (selection.js).
+        selection: new Set(),
+        // Copied subgraph (JSON of a compact graph) and how many times it
+        // was pasted (editorControls.js).
+        clipboard: null,
+        pasteCount: 0,
+        // Error of the last mount() when the initial graph couldn't be
+        // loaded (the engine then starts empty), else null.
+        loadError: null,
+
+        // --- rendering (d3 selections / objects, set by createGraph) ---
+        inputSvg: null,
+        svgGroup: null,
+        graphNodesGroup: null,
+        graphLinksGroup: null,
+        dragLine: null,
+        zoom_handler: null,
+        simulation: null,
+
+        // --- transient interaction state ---
+        // A node is being dragged (keeps the simulation warm).
+        isDraggingNode: false,
+        // Nodes moved along with the dragged node of a multi-selection
+        // (mouseEvents.js), or null.
+        groupDrag: null,
+        // Swallow the canvas click that ends a box selection (selection.js).
+        suppressCanvasClick: false,
     };
 
     t.setState = (patch) => Object.assign(t.state, patch);
-    t.selection = new Set();
 
     t.deselectAll = () => deselectAll(t);
     t.selectAll = () => selectAllNodes(t);
