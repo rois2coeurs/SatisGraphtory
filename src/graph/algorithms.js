@@ -1,76 +1,67 @@
 import TinyQueue from "./TinyQueue";
 import { isLogisticOrContainer } from "./nodeKinds";
 
-export const strongly_connected_components_standalone = function (graph) {
-    const index_counter = ["0"];
+// Strongly connected components (Tarjan), iterative so long chains cannot
+// overflow the call stack. `graph` maps a node id to an iterable of successor
+// ids (ids are strings). Successors that are not keys of `graph` are nodes
+// without outgoing links. Components come out in Tarjan order (a component
+// is emitted after every component reachable from it), each listing its
+// nodes in stack-pop order.
+export const stronglyConnectedComponents = (graph) => {
+    const index = new Map();
+    const lowlink = new Map();
     const stack = [];
-    const lowlink = {};
-    const index = {};
+    const onStack = new Set();
     const result = [];
+    let counter = 0;
 
-    const _strong_connect = function (node) {
-        index[node] = index_counter[0];
-        lowlink[node] = index_counter[0];
-        index_counter[0] = (parseInt(index_counter[0], 10) + 1).toString();
+    const enter = (node) => {
+        index.set(node, counter);
+        lowlink.set(node, counter);
+        counter += 1;
         stack.push(node);
-
-        const successors = graph[node] || [];
-        successors.forEach((successor) => {
-            if (!Object.keys(index).includes(successor)) {
-                _strong_connect(successor);
-                if (
-                    lowlink[node] === undefined ||
-                    lowlink[successor] === undefined
-                ) {
-                    throw new Error(
-                        "Not defined: " +
-                            node +
-                            " " +
-                            successor +
-                            " " +
-                            JSON.stringify(lowlink),
-                    );
-                }
-                lowlink[node] = Math.min(
-                    parseInt(lowlink[node], 10),
-                    parseInt(lowlink[successor], 10),
-                ).toString();
-            } else if (stack.includes(successor)) {
-                if (
-                    lowlink[node] === undefined ||
-                    lowlink[successor] === undefined
-                ) {
-                    throw new Error(
-                        "Not defined: " +
-                            node +
-                            " " +
-                            successor +
-                            " " +
-                            JSON.stringify(lowlink) +
-                            " " +
-                            JSON.stringify(index),
-                    );
-                }
-                lowlink[node] = Math.min(
-                    parseInt(lowlink[node], 10),
-                    parseInt(index[successor], 10),
-                ).toString();
-            }
-        });
-
-        if (lowlink[node] === index[node]) {
-            const connected_component = [];
-            while (true) {
-                const successor = stack.pop();
-                connected_component.push(successor);
-                if (successor === node) break;
-            }
-            result.push(connected_component.slice());
-        }
+        onStack.add(node);
+        return { node, successors: (graph[node] || [])[Symbol.iterator]() };
     };
-    Object.keys(graph).forEach((node) => {
-        if (!Object.keys(index).includes(node)) {
-            _strong_connect(node);
+
+    Object.keys(graph).forEach((root) => {
+        if (index.has(root)) return;
+        const frames = [enter(root)];
+        while (frames.length) {
+            const frame = frames[frames.length - 1];
+            const next = frame.successors.next();
+            if (!next.done) {
+                const successor = next.value;
+                if (!index.has(successor)) {
+                    frames.push(enter(successor));
+                } else if (onStack.has(successor)) {
+                    lowlink.set(
+                        frame.node,
+                        Math.min(lowlink.get(frame.node), index.get(successor)),
+                    );
+                }
+                continue;
+            }
+
+            const { node } = frame;
+            frames.pop();
+            if (frames.length) {
+                const parent = frames[frames.length - 1].node;
+                lowlink.set(
+                    parent,
+                    Math.min(lowlink.get(parent), lowlink.get(node)),
+                );
+            }
+            if (lowlink.get(node) === index.get(node)) {
+                const component = [];
+                let member;
+                do {
+                    member = stack.pop();
+                    onStack.delete(member);
+                    component.push(member);
+                } while (member !== node);
+                result.push(component);
+            }
         }
     });
 
@@ -134,7 +125,7 @@ export const buildCondensation = (nodeOut, nodes) => {
 
     const groups = {};
     const groupOf = {};
-    strongly_connected_components_standalone(nodeOutWithSets).forEach(
+    stronglyConnectedComponents(nodeOutWithSets).forEach(
         (list, index) => {
             groups[index] = list.map((id) => nodeById[id]);
             list.forEach((id) => {
