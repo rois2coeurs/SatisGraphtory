@@ -112,3 +112,40 @@
     pointer-events: none;
     vector-effect: non-scaling-stroke;
 }
+
+/* --- belts and pipes --- */
+.graph-canvas .belt-line {
+    stroke: var(--sg-belt);
+    stroke-width: 2.5px;
+}
+.graph-canvas .pipe-line {
+    stroke: var(--sg-pipe);
+    stroke-width: 3.5px;
+}
+.graph-canvas #default-path-arrow path { fill: var(--sg-belt); }
+.graph-canvas #pipe-path-arrow path { fill: var(--sg-pipe); }
+.graph-canvas #selected-path-arrow path { fill: var(--sg-accent); }
+.graph-canvas .line-object-path-styled {
+    stroke: var(--sg-accent);
+    stroke-opacity: 0.35;
+    stroke-width: 12px;
+    stroke-linecap: round;
+}
+.graph-canvas .line-object-arrow-styled {
+    stroke: var(--sg-accent);
+    stroke-width: 3.5px;
+}
+.graph-canvas .link-label {
+    pointer-events: none;
+}
+.graph-canvas .link-label-backdrop {
+    fill: var(--sg-halo);
+    fill-opacity: 0.88;
+}
+.graph-canvas .link-tier {
+    fill: var(--sg-muted);
+    stroke: none;
+}
+.graph-canvas .link-row {
+    stroke: none;
+}

@@ -22,7 +22,8 @@ import {
 } from "./nodeActions";
 import { nodeElement, renderNodeLabel } from "./render/nodeView";
 import { setStorageConfig } from "./storage";
-import { addPath, linkCandidates, removePath, renderLinkTier } from "./edgeActions";
+import { addPath, linkCandidates, removePath } from "./edgeActions";
+import { renderLinkLabel, renderLinkLabels } from "./render/linkView";
 import { setInfiniteSource, setInfiniteSourceConfig } from "./infiniteSource";
 import { buildShareCode } from "./codec";
 import constants from "./constants";
@@ -402,28 +403,20 @@ export function createGraphEngine({ tables, initialGraph }) {
         inputSvg.on("dblclick.zoom", null);
 
         const defs = graphObjects.append("defs");
-        appendMarkerAttributes(
-            defs
-                .append("svg:marker")
-                .attr("id", "default-path-arrow")
-                .attr("refX", 35),
-        );
-
-        appendMarkerAttributes(
-            defs
-                .append("svg:marker")
-                .attr("id", "highlight-path-arrow-orange")
-                .attr("fill", "orange")
-                .attr("refX", 24),
-        );
-
-        appendMarkerAttributes(
-            defs
-                .append("svg:marker")
-                .attr("id", "pipe-path-arrow")
-                .attr("fill", constants.pipeColor)
-                .attr("refX", 35),
-        );
+        // arrowheads of belts, pipes and the selected link: tip at the end
+        // of the line (which stops at the target's card), fixed size,
+        // coloured by canvas.css
+        ["default-path-arrow", "pipe-path-arrow", "selected-path-arrow"].forEach((id) => {
+            appendMarkerAttributes(
+                defs
+                    .append("svg:marker")
+                    .attr("id", id)
+                    .attr("class", "link-arrow")
+                    .attr("markerUnits", "userSpaceOnUse")
+                    .attr("refX", 10),
+                12,
+            );
+        });
 
         appendMarkerAttributes(
             defs
@@ -605,9 +598,13 @@ export function createGraphEngine({ tables, initialGraph }) {
     engine.setNodeTier = (nodeOrLink, instance) => {
         nodeOrLink.instance = instance;
         if (nodeOrLink.source) {
-            renderLinkTier(engine.graphLinksGroup.select(
-                "#path-parent" + nodeOrLink.source.id + "-" + nodeOrLink.target.id,
-            ));
+            renderLinkLabel(
+                engine,
+                engine.graphLinksGroup.select(
+                    "#path-parent" + nodeOrLink.source.id + "-" + nodeOrLink.target.id + " .link-label",
+                ),
+                nodeOrLink,
+            );
         } else {
             renderNodeLabel(engine, nodeElement(engine, nodeOrLink), nodeOrLink);
         }
@@ -653,12 +650,7 @@ export function createGraphEngine({ tables, initialGraph }) {
     // problem.
     engine.setShowAllBelts = (value) => {
         engine.setState({ showAllBelts: value });
-        engine.graphLinksGroup
-            .selectAll(".link-has-no-problems")
-            .classed("hiddenGraphElement", !value);
-        engine.graphLinksGroup
-            .selectAll(".link-has-problems")
-            .classed("hiddenGraphElement", false);
+        renderLinkLabels(engine);
     };
 
     // Change a storage node's mode / item / rate (see storage.js).

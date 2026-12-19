@@ -57,7 +57,9 @@ export const tierLabel = (instance) => {
     return version && /^Mk/.test(version.name || "") ? version.name : "";
 };
 
-const isProducer = (d) => !isLogisticOrContainer(d) && !!(d.data && d.data.recipe);
+// a recipe machine (not a miner / extractor, not a logistic node)
+const isProducer = (d) =>
+    !isLogisticOrContainer(d) && !!(d.data && d.data.recipe) && !d.data.node;
 
 // --- static structure -------------------------------------------------
 
