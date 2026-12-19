@@ -210,6 +210,22 @@ export const addEfficiencyArc = (
     editEfficiencyArc(percentage_metric, offset, endOffset);
 };
 
+// Red (0%) -> yellow (50%) -> green (100%) hex colour of a percentage.
+const perc2color = (perc) => {
+    let r;
+    let g;
+    const b = 0;
+    if (perc < 50) {
+        r = 255;
+        g = Math.round(5.1 * perc);
+    } else {
+        g = 255;
+        r = Math.round(510 - 5.1 * perc);
+    }
+    const h = r * 0x10000 + g * 0x100 + b * 0x1;
+    return "#" + ("000000" + h.toString(16)).slice(-6);
+};
+
 export const editEfficiencyArc = (percentage_metric, offset, endOffset) => {
     d3.selectAll("." + constants.overclockedArcClass)
         .attr("d", function (d) {
@@ -221,23 +237,7 @@ export const editEfficiencyArc = (percentage_metric, offset, endOffset) => {
             );
         })
         .attr("stroke", function (d) {
-            function perc2color(perc) {
-                var r,
-                    g,
-                    b = 0;
-                if (perc < 50) {
-                    r = 255;
-                    g = Math.round(5.1 * perc);
-                } else {
-                    g = 255;
-                    r = Math.round(510 - 5.1 * perc);
-                }
-                var h = r * 0x10000 + g * 0x100 + b * 0x1;
-                return "#" + ("000000" + h.toString(16)).slice(-6);
-            }
-
-            const p = 100 * (d[percentage_metric] || 0);
-            return perc2color(p);
+            return perc2color(100 * (d[percentage_metric] || 0));
         });
 };
 
@@ -269,7 +269,10 @@ export const updateAllOverclockCalculations = () => {
     updateOverclock(d3.selectAll("." + constants.overclockedTextClass));
 };
 
-export const wheelZoomCalculation = function (
+// Mouse wheel on a node (overclockOverride null): +-1 overclock, wrapping
+// within constants.minOverclock..maxOverclock. Otherwise sets the given
+// overclock and refreshes selectedElem's label.
+export const adjustOverclock = function (
     d,
     overclockOverride = null,
     selectedElem = null,
