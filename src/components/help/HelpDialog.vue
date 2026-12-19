@@ -1,19 +1,9 @@
 <script setup>
-import { ref } from "vue";
-import TitledDialog from "./common/TitledDialog.vue";
-import { localStore, safeGet, safeSet } from "../safeStorage";
-import { HELP_DONT_SHOW_KEY } from "../storageKeys";
+import TitledDialog from "../common/TitledDialog.vue";
+import { useHelp } from "../../composables/useHelp";
 
-const dontShowAgain = safeGet(localStore, HELP_DONT_SHOW_KEY) === "1";
-safeSet(localStore, HELP_DONT_SHOW_KEY, dontShowAgain ? "1" : "0");
-
-const open = ref(!dontShowAgain);
-const dontShow = ref(dontShowAgain);
-
-function toggleDontShow(value) {
-    dontShow.value = value;
-    safeSet(localStore, HELP_DONT_SHOW_KEY, value ? "1" : "0");
-}
+// The full help text. Never opened automatically.
+const { helpOpen } = useHelp();
 
 const legend = [
     {
@@ -32,19 +22,9 @@ const legend = [
 </script>
 
 <template>
-    <v-btn
-        id="helpFab"
-        icon
-        color="secondary"
-        class="help-fab"
-        @click="open = true"
-    >
-        <v-icon>mdi-help</v-icon>
-    </v-btn>
-
     <TitledDialog
-        v-model="open"
-        title="Welcome to SatisGraphtory!"
+        v-model="helpOpen"
+        title="Help"
         icon="mdi-help-circle-outline"
         color="secondary"
         max-width="560"
@@ -165,18 +145,11 @@ const legend = [
         <v-divider />
 
         <v-card-actions>
-            <v-checkbox
-                :model-value="dontShow"
-                label="Don't show this message again"
-                density="compact"
-                hide-details
-                @update:model-value="toggleDontShow"
-            />
             <v-spacer />
             <v-btn
                 color="secondary"
                 variant="text"
-                @click="open = false"
+                @click="helpOpen = false"
             >
                 Close
             </v-btn>
@@ -185,13 +158,6 @@ const legend = [
 </template>
 
 <style scoped>
-.help-fab {
-    position: absolute;
-    bottom: 16px;
-    right: 16px;
-    z-index: 1100;
-}
-
 .basics-list {
     margin: 0;
     padding-left: 1.2em;

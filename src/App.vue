@@ -10,7 +10,7 @@ import SelectorPanel from './components/SelectorPanel.vue';
 import NodeContextMenu from './components/NodeContextMenu.vue';
 import SettingsPanel from './components/SettingsPanel.vue';
 import InfoList from './components/InfoList.vue';
-import HelpFab from './components/HelpFab.vue';
+import HelpCenter from './components/help/HelpCenter.vue';
 import ShareButton from './components/ShareButton.vue';
 import SearchDialog from './components/SearchDialog.vue';
 import SchematicMenu from './components/SchematicMenu.vue';
@@ -189,7 +189,7 @@ onUnmounted(() => {
                     :initial-graph="initialGraph"
                 />
                 <SelectorPanel v-if="ready && engine" />
-                <HelpFab v-if="ready" />
+                <HelpCenter v-if="ready" />
                 <NodeContextMenu v-if="ready && engine" />
             </div>
         </v-main>
