@@ -24,6 +24,7 @@ import {
     recalculateStorageContainers,
 } from "./edgeActions";
 import { solveRates } from "./rateSolver";
+import { rebuildAdjacency } from "./algorithms";
 import { useExperimentalFeature } from "./util";
 
 // Recomputes the rates of the whole graph (see rateSolver.js). The caller
@@ -101,18 +102,7 @@ export const updateGraph = (engine) => {
     let nodes = engine.graphData.nodes;
     let links = engine.graphData.links;
 
-    engine.nodeIn = {};
-    engine.nodeOut = {};
-
-    links.forEach((elem) => {
-        const outgoing = elem.source.id;
-        const incoming = elem.target.id;
-        engine.nodeOut[outgoing] = engine.nodeOut[outgoing] || [];
-        engine.nodeIn[incoming] = engine.nodeIn[incoming] || [];
-
-        engine.nodeOut[outgoing].push(elem.target);
-        engine.nodeIn[incoming].push(elem.source);
-    });
+    rebuildAdjacency(engine);
 
     nodes.forEach((node) => {
         const input_slots = node.instance.input_slots;

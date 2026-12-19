@@ -20,6 +20,7 @@ import { buildShareCode } from "./codec";
 import constants from "./constants";
 import { fromDocument, takeSnapshot, toCompact } from "./snapshot";
 import { installEditorControls } from "./editorControls";
+import { rebuildAdjacency } from "./algorithms";
 import {
     deselectAll,
     selectAllNodes,
@@ -359,12 +360,14 @@ export function createGraphEngine({ tables, initialGraph }) {
         editEfficiencyArc("efficiency", 59, 322);
 
     engine.analyze = () => {
+        rebuildAdjacency(engine);
         analyzeGraph(engine);
         repaintEfficiencyArcs();
         engine.updateGraphHelper();
     };
 
     engine.optimize = () => {
+        rebuildAdjacency(engine);
         analyzeGraph(engine, true);
         repaintEfficiencyArcs();
         updateAllOverclockCalculations();

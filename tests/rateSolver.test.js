@@ -11,6 +11,7 @@ import { deserializeGraphFromShare } from '../src/graph/shareSerialization.js';
 import { assignMissingIds, nextFreeId } from '../src/graph/nodeActions.js';
 import { analyzeGraph } from '../src/graph/graphActions.js';
 import { recalculateStorageContainers } from '../src/graph/edgeActions.js';
+import { rebuildAdjacency } from '../src/graph/algorithms.js';
 
 let tables;
 
@@ -143,13 +144,7 @@ const makeEngine = (nodes, links) => {
     };
     t.id = nextFreeId(nodes);
     assignMissingIds(t, nodes);
-    // same as updateGraph
-    t.nodeIn = {};
-    t.nodeOut = {};
-    links.forEach((l) => {
-        (t.nodeOut[l.source.id] = t.nodeOut[l.source.id] || []).push(l.target);
-        (t.nodeIn[l.target.id] = t.nodeIn[l.target.id] || []).push(l.source);
-    });
+    rebuildAdjacency(t);
     return t;
 };
 
