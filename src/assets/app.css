@@ -1,10 +1,15 @@
+:root {
+    /* Roboto (bundled via @fontsource, main.js) for all UI; mono only for key badges */
+    --ui-font: Roboto, system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+}
+
 body {
     margin: 0;
     padding: 0;
     overflow: hidden;
     height: 100vh;
     width: 100vw;
-    font-family: monospace;
+    font-family: var(--ui-font);
     -webkit-touch-callout: none;
     -webkit-user-select: none;
     -khtml-user-select: none;
@@ -26,7 +31,8 @@ body {
     cursor: pointer;
 }
 .overclockFont {
-    font-family: serif;
+    font-family: var(--ui-font);
+    font-variant-numeric: tabular-nums;
     shape-rendering: crispEdges;
 }
 .overclockedArcClass {
@@ -69,6 +75,8 @@ body {
     stroke-width: 0px;
 }
 svg#mainRender {
+    font-family: var(--ui-font);
+    font-variant-numeric: tabular-nums;
     height: 100%;
     width: 100%;
     background-color: #e0e0e0;
