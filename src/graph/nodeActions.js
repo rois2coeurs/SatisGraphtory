@@ -8,7 +8,8 @@ import { isStorageSink } from "./storage";
 import { isLogisticOrContainer } from "./nodeKinds";
 import { rowById } from "./tableIndex";
 import { appendOutlinedText } from "./render/outlinedText";
-import { compareThroughput, renderThroughputRows } from "./render/throughput";
+import { renderThroughputRows } from "./render/throughput";
+import { efficiencyStatus, nodeItemStatus, statusColor } from "./render/status";
 import { findFreeSpot } from "./placement";
 
 const hasId = (node) => Number.isFinite(node.id);
@@ -208,22 +209,6 @@ export const addEfficiencyArc = (engine, parent) => {
     repaintEfficiencyArcs(engine);
 };
 
-// Red (0%) -> yellow (50%) -> green (100%) hex colour of a percentage.
-const perc2color = (perc) => {
-    let r;
-    let g;
-    const b = 0;
-    if (perc < 50) {
-        r = 255;
-        g = Math.round(5.1 * perc);
-    } else {
-        g = 255;
-        r = Math.round(510 - 5.1 * perc);
-    }
-    const h = r * 0x10000 + g * 0x100 + b * 0x1;
-    return "#" + ("000000" + h.toString(16)).slice(-6);
-};
-
 // Redraws the efficiency arcs of every node from the last analysis.
 export const repaintEfficiencyArcs = (engine) => {
     const { metric: percentage_metric, offset, endOffset } = EFFICIENCY_ARC;
@@ -238,7 +223,7 @@ export const repaintEfficiencyArcs = (engine) => {
             );
         })
         .attr("stroke", function (d) {
-            return perc2color(100 * (d[percentage_metric] || 0));
+            return statusColor(efficiencyStatus(d[percentage_metric]));
         });
 };
 
@@ -441,11 +426,10 @@ const producedPerMinuteLabel = (d) => {
     return (Math.round(combinedSum * 100) / 100 || 0) + "/m";
 };
 
-// Node rows: white when balanced, gold below max, light coral above.
+// Node rows: coloured by status (render/status.js).
 const nodeThroughputStatus = (item) => {
-    const cmp = compareThroughput(item);
-    if (cmp === 0) return { color: "white", problem: false };
-    return { color: cmp < 0 ? "gold" : "LightCoral", problem: true };
+    const status = nodeItemStatus(item);
+    return { color: statusColor(status), problem: status !== "ok" };
 };
 
 // Enter: label groups and the static recipe icons of newly added nodes,

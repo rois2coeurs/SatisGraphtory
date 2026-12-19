@@ -40,6 +40,24 @@ const constants = {
     linkInvalidColor: "#c62828",
     linkDragColor: "#000000",
 
+    // Status palette (Okabe-Ito, colour-blind safe), shared by the canvas,
+    // its legend and tooltips. Every status has a glyph so it never relies
+    // on colour alone (OK rows show no glyph on the canvas).
+    //   ok     balanced: a machine gets what it needs, a belt is within its
+    //          capacity
+    //   under  underfed: receives less than it needs
+    //   over   surplus (receives more than it uses) or over capacity (a
+    //          belt asked to carry more than its max)
+    //   idle   unconnected / not running
+    status: {
+        ok: { color: "#0072B2", glyph: "✓", label: "Balanced" },
+        under: { color: "#E69F00", glyph: "▼", label: "Underfed" },
+        over: { color: "#CC79A7", glyph: "▲", label: "Surplus / over capacity" },
+        idle: { color: "#9E9E9E", glyph: "", label: "Idle / unconnected" },
+    },
+    // prefix of a belt value that is only an approximation (belts in a loop)
+    approximateGlyph: "≈",
+
     // arrow next to the missing-item icons (bundled, works offline)
     missingItemsArrowIcon,
     // remote icon

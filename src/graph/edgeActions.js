@@ -12,7 +12,8 @@ import { spliceUtil } from "./util";
 import { effectiveOutputSlots, updateNodeTierExternal } from "./nodeActions";
 import { isFluidItemId, transportTypeForItem } from "./fluidItems";
 import { rowById } from "./tableIndex";
-import { compareThroughput, renderThroughputRows } from "./render/throughput";
+import { renderThroughputRows } from "./render/throughput";
+import { linkItemStatus, statusColor } from "./render/status";
 import { applyStorageConfig, storageSinkItemId } from "./storage";
 import { isLogistic, isLogisticOrContainer, isMerger, isStorageNode } from "./nodeKinds";
 
@@ -525,12 +526,11 @@ export const calculateLabelPositions = (link_label) => {
         });
 };
 
-// Link rows: white up to max; above max light coral, or light blue when
-// the link is force-overwritable.
-const linkThroughputStatus = (item, d) =>
-    compareThroughput(item) <= 0
-        ? { color: "white", problem: false }
-        : { color: d.forceOverwritable ? "LightBlue" : "LightCoral", problem: true };
+// Link rows: coloured by status (render/status.js).
+const linkThroughputStatus = (item) => {
+    const status = linkItemStatus(item);
+    return { color: statusColor(status), problem: status !== "ok" };
+};
 
 // Enter: tier label and throughput group of newly added links, then
 // redraws the throughput rows of every link.
