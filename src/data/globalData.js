@@ -7816,25 +7816,10 @@ const globalData = {
             "item_id": 25,
             "machine_class_id": 11,
             "spring_type_id": 0,
-            "purities": [
-                {
-                    "name": "Impure",
-                    "quantity": 30,
-                    "hidden": false,
-                    "id": 0
-                },
-                {
-                    "name": "Normal",
-                    "quantity": 60,
-                    "hidden": false,
-                    "id": 1
-                },
-                {
-                    "name": "Pure",
-                    "quantity": 120,
-                    "hidden": false,
-                    "id": 2
-                }
+            "purity_type_ids": [
+                0,
+                1,
+                2
             ],
             "hidden": false,
             "key": "Miner:Desc_Coal_C",
@@ -7844,25 +7829,10 @@ const globalData = {
             "item_id": 66,
             "machine_class_id": 11,
             "spring_type_id": 0,
-            "purities": [
-                {
-                    "name": "Impure",
-                    "quantity": 30,
-                    "hidden": false,
-                    "id": 0
-                },
-                {
-                    "name": "Normal",
-                    "quantity": 60,
-                    "hidden": false,
-                    "id": 1
-                },
-                {
-                    "name": "Pure",
-                    "quantity": 120,
-                    "hidden": false,
-                    "id": 2
-                }
+            "purity_type_ids": [
+                0,
+                1,
+                2
             ],
             "hidden": false,
             "key": "Miner:Desc_OreIron_C",
@@ -7872,25 +7842,10 @@ const globalData = {
             "item_id": 70,
             "machine_class_id": 11,
             "spring_type_id": 0,
-            "purities": [
-                {
-                    "name": "Impure",
-                    "quantity": 30,
-                    "hidden": false,
-                    "id": 0
-                },
-                {
-                    "name": "Normal",
-                    "quantity": 60,
-                    "hidden": false,
-                    "id": 1
-                },
-                {
-                    "name": "Pure",
-                    "quantity": 120,
-                    "hidden": false,
-                    "id": 2
-                }
+            "purity_type_ids": [
+                0,
+                1,
+                2
             ],
             "hidden": false,
             "key": "Miner:Desc_Stone_C",
@@ -7900,25 +7855,10 @@ const globalData = {
             "item_id": 31,
             "machine_class_id": 11,
             "spring_type_id": 0,
-            "purities": [
-                {
-                    "name": "Impure",
-                    "quantity": 30,
-                    "hidden": false,
-                    "id": 0
-                },
-                {
-                    "name": "Normal",
-                    "quantity": 60,
-                    "hidden": false,
-                    "id": 1
-                },
-                {
-                    "name": "Pure",
-                    "quantity": 120,
-                    "hidden": false,
-                    "id": 2
-                }
+            "purity_type_ids": [
+                0,
+                1,
+                2
             ],
             "hidden": false,
             "key": "Miner:Desc_OreCopper_C",
@@ -7928,25 +7868,10 @@ const globalData = {
             "item_id": 23,
             "machine_class_id": 11,
             "spring_type_id": 0,
-            "purities": [
-                {
-                    "name": "Impure",
-                    "quantity": 30,
-                    "hidden": false,
-                    "id": 0
-                },
-                {
-                    "name": "Normal",
-                    "quantity": 60,
-                    "hidden": false,
-                    "id": 1
-                },
-                {
-                    "name": "Pure",
-                    "quantity": 120,
-                    "hidden": false,
-                    "id": 2
-                }
+            "purity_type_ids": [
+                0,
+                1,
+                2
             ],
             "hidden": false,
             "key": "Miner:Desc_OreGold_C",
@@ -7956,25 +7881,10 @@ const globalData = {
             "item_id": 106,
             "machine_class_id": 11,
             "spring_type_id": 0,
-            "purities": [
-                {
-                    "name": "Impure",
-                    "quantity": 30,
-                    "hidden": false,
-                    "id": 0
-                },
-                {
-                    "name": "Normal",
-                    "quantity": 60,
-                    "hidden": false,
-                    "id": 1
-                },
-                {
-                    "name": "Pure",
-                    "quantity": 120,
-                    "hidden": false,
-                    "id": 2
-                }
+            "purity_type_ids": [
+                0,
+                1,
+                2
             ],
             "hidden": false,
             "key": "Miner:Desc_RawQuartz_C",
@@ -7984,25 +7894,10 @@ const globalData = {
             "item_id": 126,
             "machine_class_id": 11,
             "spring_type_id": 0,
-            "purities": [
-                {
-                    "name": "Impure",
-                    "quantity": 30,
-                    "hidden": false,
-                    "id": 0
-                },
-                {
-                    "name": "Normal",
-                    "quantity": 60,
-                    "hidden": false,
-                    "id": 1
-                },
-                {
-                    "name": "Pure",
-                    "quantity": 120,
-                    "hidden": false,
-                    "id": 2
-                }
+            "purity_type_ids": [
+                0,
+                1,
+                2
             ],
             "hidden": false,
             "key": "Miner:Desc_Sulfur_C",
@@ -8012,25 +7907,10 @@ const globalData = {
             "item_id": 15,
             "machine_class_id": 11,
             "spring_type_id": 0,
-            "purities": [
-                {
-                    "name": "Impure",
-                    "quantity": 30,
-                    "hidden": false,
-                    "id": 0
-                },
-                {
-                    "name": "Normal",
-                    "quantity": 60,
-                    "hidden": false,
-                    "id": 1
-                },
-                {
-                    "name": "Pure",
-                    "quantity": 120,
-                    "hidden": false,
-                    "id": 2
-                }
+            "purity_type_ids": [
+                0,
+                1,
+                2
             ],
             "hidden": false,
             "key": "Miner:Desc_OreBauxite_C",
@@ -8040,25 +7920,10 @@ const globalData = {
             "item_id": 112,
             "machine_class_id": 11,
             "spring_type_id": 0,
-            "purities": [
-                {
-                    "name": "Impure",
-                    "quantity": 30,
-                    "hidden": false,
-                    "id": 0
-                },
-                {
-                    "name": "Normal",
-                    "quantity": 60,
-                    "hidden": false,
-                    "id": 1
-                },
-                {
-                    "name": "Pure",
-                    "quantity": 120,
-                    "hidden": false,
-                    "id": 2
-                }
+            "purity_type_ids": [
+                0,
+                1,
+                2
             ],
             "hidden": false,
             "key": "Miner:Desc_SAM_C",
@@ -8068,25 +7933,10 @@ const globalData = {
             "item_id": 134,
             "machine_class_id": 11,
             "spring_type_id": 0,
-            "purities": [
-                {
-                    "name": "Impure",
-                    "quantity": 30,
-                    "hidden": false,
-                    "id": 0
-                },
-                {
-                    "name": "Normal",
-                    "quantity": 60,
-                    "hidden": false,
-                    "id": 1
-                },
-                {
-                    "name": "Pure",
-                    "quantity": 120,
-                    "hidden": false,
-                    "id": 2
-                }
+            "purity_type_ids": [
+                0,
+                1,
+                2
             ],
             "hidden": false,
             "key": "Miner:Desc_OreUranium_C",
@@ -8096,25 +7946,10 @@ const globalData = {
             "item_id": 34,
             "machine_class_id": 12,
             "spring_type_id": 0,
-            "purities": [
-                {
-                    "name": "Impure",
-                    "quantity": 30,
-                    "hidden": false,
-                    "id": 0
-                },
-                {
-                    "name": "Normal",
-                    "quantity": 60,
-                    "hidden": false,
-                    "id": 1
-                },
-                {
-                    "name": "Pure",
-                    "quantity": 120,
-                    "hidden": false,
-                    "id": 2
-                }
+            "purity_type_ids": [
+                0,
+                1,
+                2
             ],
             "hidden": false,
             "key": "Oil Extractor:Desc_LiquidOil_C",
@@ -8124,25 +7959,10 @@ const globalData = {
             "item_id": 138,
             "machine_class_id": 13,
             "spring_type_id": 0,
-            "purities": [
-                {
-                    "name": "Impure",
-                    "quantity": 30,
-                    "hidden": false,
-                    "id": 0
-                },
-                {
-                    "name": "Normal",
-                    "quantity": 60,
-                    "hidden": false,
-                    "id": 1
-                },
-                {
-                    "name": "Pure",
-                    "quantity": 120,
-                    "hidden": false,
-                    "id": 2
-                }
+            "purity_type_ids": [
+                0,
+                1,
+                2
             ],
             "hidden": false,
             "key": "Water Extractor:Desc_Water_C",
@@ -8152,25 +7972,10 @@ const globalData = {
             "item_id": 79,
             "machine_class_id": 14,
             "spring_type_id": 0,
-            "purities": [
-                {
-                    "name": "Impure",
-                    "quantity": 30,
-                    "hidden": false,
-                    "id": 0
-                },
-                {
-                    "name": "Normal",
-                    "quantity": 60,
-                    "hidden": false,
-                    "id": 1
-                },
-                {
-                    "name": "Pure",
-                    "quantity": 120,
-                    "hidden": false,
-                    "id": 2
-                }
+            "purity_type_ids": [
+                0,
+                1,
+                2
             ],
             "hidden": false,
             "key": "Resource Well Pressurizer:Desc_NitrogenGas_C",

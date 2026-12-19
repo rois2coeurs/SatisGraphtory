@@ -41,6 +41,17 @@ function resolveDatabase(raw) {
 
     Object.values(tables).forEach(rows => rows.forEach(walk));
 
+    // Springs list their purities by id (purity_type_ids); expose them as
+    // `purities`, one copy of each purity_type row per spring.
+    (tables.spring || []).forEach(spring => {
+        spring.purities = (spring.purity_type_ids || []).map(id => {
+            const purity = tables.purity_type.find(row => row.id === id);
+            if (!purity) throw new Error(`Unrecognized id ${id} in "purity_type_ids"`);
+            return { ...purity };
+        });
+        delete spring.purity_type_ids;
+    });
+
     return tables;
 }
 

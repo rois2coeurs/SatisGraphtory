@@ -94,68 +94,18 @@ def load_icon_resolver():
     return icon_path
 
 
-# Docs.json leaves building mDisplayName blank in this locale export, so the
-# production-machine names are hardcoded here from the public wiki instead.
-MACHINE_DISPLAY_NAMES = {
-    "Build_SmelterMk1_C": ("Smelter", "Smelters"),
-    "Build_FoundryMk1_C": ("Foundry", "Foundries"),
-    "Build_ConstructorMk1_C": ("Constructor", "Constructors"),
-    "Build_AssemblerMk1_C": ("Assembler", "Assemblers"),
-    "Build_ManufacturerMk1_C": ("Manufacturer", "Manufacturers"),
-    "Build_OilRefinery_C": ("Refinery", "Refineries"),
-    "Build_Blender_C": ("Blender", "Blenders"),
-    "Build_Packager_C": ("Packager", "Packagers"),
-    "Build_HadronCollider_C": ("Particle Accelerator", "Particle Accelerators"),
-    "Build_QuantumEncoder_C": ("Quantum Encoder", "Quantum Encoders"),
-    "Build_Converter_C": ("Converter", "Converters"),
-}
-# Kept from the original app dataset: not recipe hosts, so they get no rows in
-# "recipe", but they still need machine_class rows for the sidebar palette.
-# 4th element is the building's Desc_ classname, for icon lookup only.
-NON_RECIPE_MACHINES = [
-    ("Miner", "Miners", 1, "Desc_MinerMk1_C"),
-    ("Oil Extractor", "Oil Extractors", 1, "Desc_OilPump_C"),
-    ("Water Extractor", "Water Extractors", 1, "Desc_WaterPump_C"),
-    (
-        "Resource Well Pressurizer",
-        "Resource Well Pressurizers",
-        1,
-        "Desc_FrackingSmasher_C",
-    ),
-    ("Generator", "Generators", 0, "Desc_GeneratorCoal_C"),
-    ("Container", "Containers", 0, "Desc_StorageContainerMk1_C"),
-    ("Logistic", "Logistics", 0, "Desc_ConveyorAttachmentSplitter_C"),
-]
+# Hand-typed rows and lookup tables (Docs.json leaves building names blank in
+# this locale export, and the structural tables have no Docs.json source):
+# see tools/README.md.
+MANUAL_ROWS_JSON = os.path.join(os.path.dirname(os.path.abspath(__file__)), "manual_rows.json")
+with open(MANUAL_ROWS_JSON, encoding="utf-8") as _f:
+    MANUAL = json.load(_f)
 
-# machine_node display name -> Desc_ classname, for icon lookup only.
-MACHINE_NODE_ICON_CLASS = {
-    "Container Mk.1": "Desc_StorageContainerMk1_C",
-    "Container Mk.2": "Desc_StorageContainerMk2_C",
-    "Splitter": "Desc_ConveyorAttachmentSplitter_C",
-    "Merger": "Desc_ConveyorAttachmentMerger_C",
-    "Miner Mk.1": "Desc_MinerMk1_C",
-    "Miner Mk.2": "Desc_MinerMk2_C",
-    "Miner Mk.3": "Desc_MinerMk3_C",
-    "Oil Extractor": "Desc_OilPump_C",
-    "Water Extractor": "Desc_WaterPump_C",
-    "Resource Well Pressurizer": "Desc_FrackingSmasher_C",
-    "Smelter Mk.1": "Desc_SmelterMk1_C",
-    "Foundry Mk.1": "Desc_FoundryMk1_C",
-    "Constructor Mk.1": "Desc_ConstructorMk1_C",
-    "Assembler Mk.1": "Desc_AssemblerMk1_C",
-    "Manufacturer Mk.1": "Desc_ManufacturerMk1_C",
-    "Oil Refinery": "Desc_OilRefinery_C",
-    "Blender": "Desc_Blender_C",
-    "Packager": "Desc_Packager_C",
-    "Particle Accelerator": "Desc_HadronCollider_C",
-    "Quantum Encoder": "Desc_QuantumEncoder_C",
-    "Converter": "Desc_Converter_C",
-    "Coal Generator": "Desc_GeneratorCoal_C",
-    "Fuel Generator": "Desc_GeneratorFuel_C",
-    "Biomass Burner": "Desc_GeneratorBiomass_Automated_C",
-    "Geothermal Generator": "Desc_GeneratorGeoThermal_C",
-    "Nuclear Power Plant": "Desc_GeneratorNuclear_C",
-}
+# Recipe-host Build_ classname -> (display name, plural).
+MACHINE_DISPLAY_NAMES = {k: tuple(v) for k, v in MANUAL["machine_display_names"].items()}
+# Not recipe hosts, so they get no rows in "recipe", but they still need
+# machine_class rows for the sidebar palette.
+NON_RECIPE_MACHINES = MANUAL["non_recipe_machines"]
 
 
 def load_docs(path):
@@ -263,14 +213,14 @@ def main():
                 "id": mid,
             }
         )
-    for name, plural, node_type_id, desc_class in NON_RECIPE_MACHINES:
+    for machine in NON_RECIPE_MACHINES:
         mid = len(machine_rows)
         machine_rows.append(
             {
-                "name": name,
-                "plural": plural,
-                "icon": icon_path(desc_class),
-                "node_type_id": node_type_id,
+                "name": machine["name"],
+                "plural": machine["plural"],
+                "icon": icon_path(machine["icon_class"]),
+                "node_type_id": machine["node_type_id"],
                 "hidden": False,
                 "id": mid,
             }
@@ -383,200 +333,53 @@ def main():
     name_to_item_key = {row["name"]: row["key"] for row in final_item_rows}
     name_to_machine_id = {row["name"]: row["id"] for row in machine_rows}
 
-    # --- structural tables App.js's loader requires to exist (referenced via
-    # *_id foreign keys, or iterated by name in App.js componentDidMount) ---
-    node_type_rows = [
-        {"name": "Machine Node", "hidden": False, "id": 0},
-        {"name": "Resource Node", "hidden": False, "id": 1},
-    ]
-    spring_type_rows = [
-        {"name": "Miner", "hidden": False, "id": 0},
-        {"name": "Container", "hidden": False, "id": 1},
-    ]
-    machine_version_rows = [
-        {"name": "internal", "representation": "", "hidden": False, "id": 0},
-        {"name": "Mk.1", "rank": 0, "representation": "I", "hidden": False, "id": 1},
-        {"name": "Mk.2", "rank": 1, "representation": "II", "hidden": False, "id": 2},
-        {"name": "Mk.3", "rank": 2, "representation": "III", "hidden": False, "id": 3},
-        {
-            "name": "S",
-            "rank": 3,
-            "representation": "S",
-            "hidden": False,
-            "id": 7,
-        },  # Splitters
-        {
-            "name": "M",
-            "rank": 4,
-            "representation": "M",
-            "hidden": False,
-            "id": 8,
-        },  # Mergers
-    ]
-    path_type_rows = [
-        {
-            "name": "Item Belt Mk 1",
-            "speed": 60,
-            "machine_version_id": 1,
-            "rank": 0,
-            "transport_type": "belt",
-            "hidden": False,
-            "key": "Build_ConveyorBeltMk1_C",
-            "id": 0,
-        },
-        {
-            "name": "Item Belt Mk 2",
-            "speed": 120,
-            "machine_version_id": 2,
-            "rank": 1,
-            "transport_type": "belt",
-            "hidden": False,
-            "key": "Build_ConveyorBeltMk2_C",
-            "id": 1,
-        },
-        {
-            "name": "Item Belt Mk 3",
-            "speed": 270,
-            "machine_version_id": 3,
-            "rank": 2,
-            "transport_type": "belt",
-            "hidden": False,
-            "key": "Build_ConveyorBeltMk3_C",
-            "id": 2,
-        },
-        {
-            "name": "Pipeline Mk.1",
-            "speed": 300,
-            "machine_version_id": 1,
-            "rank": 0,
-            "transport_type": "pipe",
-            "hidden": False,
-            "key": "Build_Pipeline_C",
-            "id": 3,
-        },
-        {
-            "name": "Pipeline Mk.2",
-            "speed": 600,
-            "machine_version_id": 2,
-            "rank": 1,
-            "transport_type": "pipe",
-            "hidden": False,
-            "key": "Build_PipelineMK2_C",
-            "id": 4,
-        },
-    ]
-
-    def node(
-        name,
-        machine_name,
-        version_id,
-        speed,
-        input_slots,
-        output_slots,
-        power=None,
-        hidden=False,
-    ):
-        row = {
-            "name": name,
-            "machine_version_id": version_id,
-            "speed": speed,
-            "icon": icon_path(MACHINE_NODE_ICON_CLASS[name]),
-            "input_slots": input_slots,
-            "output_slots": output_slots,
-            "hidden": hidden,
-            "machine_class_id": name_to_machine_id[machine_name],
-        }
-        if power is not None:
-            row["power"] = power
-        return row
+    # --- hand-typed tables (tools/manual_rows.json) ---
+    node_type_rows = MANUAL["node_type"]
+    spring_type_rows = MANUAL["spring_type"]
+    machine_version_rows = MANUAL["machine_version"]
+    path_type_rows = MANUAL["path_type"]
+    purity_type_rows = MANUAL["purity_type"]
 
     # Power/slot figures are approximations for buildings the original 2019
     # dataset never modeled (Blender onward) - good enough for relative
     # throughput math, not a substitute for exact per-recipe power curves.
-    machine_node_rows = [
-        node("Container Mk.1", "Container", 1, 999999, 1, 1),
-        node("Container Mk.2", "Container", 2, 999999, 1, 1),
-        node("Splitter", "Logistic", 7, 999999, 1, 3),
-        node("Merger", "Logistic", 8, 999999, 3, 1),
-        node("Miner Mk.1", "Miner", 1, 100, 0, 1, power=5),
-        node("Miner Mk.2", "Miner", 2, 200, 0, 1, power=12, hidden=True),
-        node("Miner Mk.3", "Miner", 3, 300, 0, 1, power=30, hidden=True),
-        node("Oil Extractor", "Oil Extractor", 1, 200, 0, 1, power=40),
-        node("Water Extractor", "Water Extractor", 1, 120, 0, 1, power=20),
-        node(
-            "Resource Well Pressurizer",
-            "Resource Well Pressurizer",
-            1,
-            100,
-            0,
-            1,
-            power=150,
-        ),
-        node("Smelter Mk.1", "Smelter", 1, 100, 1, 1, power=4),
-        node("Foundry Mk.1", "Foundry", 1, 100, 2, 1, power=16),
-        node("Constructor Mk.1", "Constructor", 1, 100, 1, 1, power=4),
-        node("Assembler Mk.1", "Assembler", 1, 100, 2, 1, power=15),
-        node("Manufacturer Mk.1", "Manufacturer", 1, 100, 4, 1, power=55),
-        node("Oil Refinery", "Refinery", 1, 100, 2, 1, power=30),
-        node("Blender", "Blender", 1, 100, 4, 2, power=75),
-        node("Packager", "Packager", 1, 100, 2, 2, power=10),
-        node("Particle Accelerator", "Particle Accelerator", 1, 100, 2, 1, power=250),
-        node("Quantum Encoder", "Quantum Encoder", 1, 100, 3, 2, power=1000),
-        node("Converter", "Converter", 1, 100, 2, 1, power=250),
-        node("Coal Generator", "Generator", 1, 100, 1, 0, power=-75, hidden=True),
-        node("Fuel Generator", "Generator", 1, 100, 1, 0, power=-150, hidden=True),
-        node("Biomass Burner", "Generator", 1, 100, 1, 0, power=-30, hidden=True),
-        node(
-            "Geothermal Generator", "Generator", 1, 100, 0, 0, power=-100, hidden=True
-        ),
-        node(
-            "Nuclear Power Plant", "Generator", 1, 100, 1, 0, power=-2500, hidden=True
-        ),
-    ]
-    for i, row in enumerate(machine_node_rows):
-        # stable key: the building's Build_ classname (Desc_X_C -> Build_X_C)
-        row["key"] = "Build_" + MACHINE_NODE_ICON_CLASS[row["name"]][len("Desc_"):]
-        row["id"] = i
-
-    def spring(item_name, machine_name, spring_type_id=0):
-        return {
-            "item_id": name_to_new_item_id[item_name],
-            "machine_class_id": name_to_machine_id[machine_name],
-            "spring_type_id": spring_type_id,
-            "purities": [
-                {"name": "Impure", "quantity": 30, "hidden": False, "id": 0},
-                {"name": "Normal", "quantity": 60, "hidden": False, "id": 1},
-                {"name": "Pure", "quantity": 120, "hidden": False, "id": 2},
-            ],
-            "hidden": False,
-            # stable key: one spring per (extractor class, resource item)
-            "key": machine_name + ":" + name_to_item_key[item_name],
+    machine_node_rows = []
+    for i, n in enumerate(MANUAL["machine_node"]):
+        row = {
+            "name": n["name"],
+            "machine_version_id": n["machine_version_id"],
+            "speed": n["speed"],
+            "icon": icon_path(n["icon_class"]),
+            "input_slots": n["input_slots"],
+            "output_slots": n["output_slots"],
+            "hidden": n.get("hidden", False),
+            "machine_class_id": name_to_machine_id[n["machine_class"]],
         }
-
-    spring_rows = [
-        spring("Coal", "Miner"),
-        spring("Iron Ore", "Miner"),
-        spring("Limestone", "Miner"),
-        spring("Copper Ore", "Miner"),
-        spring("Caterium Ore", "Miner"),
-        spring("Raw Quartz", "Miner"),
-        spring("Sulfur", "Miner"),
-        spring("Bauxite", "Miner"),
-        spring("SAM", "Miner"),
-        spring("Uranium", "Miner"),
-        spring("Crude Oil", "Oil Extractor"),
-        spring("Water", "Water Extractor"),
-        spring("Nitrogen Gas", "Resource Well Pressurizer"),
-    ]
-    for i, row in enumerate(spring_rows):
+        if "power" in n:
+            row["power"] = n["power"]
+        # stable key: the building's Build_ classname (Desc_X_C -> Build_X_C)
+        row["key"] = "Build_" + n["icon_class"][len("Desc_"):]
         row["id"] = i
+        machine_node_rows.append(row)
+
+    spring_rows = []
+    for i, sp in enumerate(MANUAL["spring"]):
+        spring_rows.append(
+            {
+                "item_id": name_to_new_item_id[sp["item"]],
+                "machine_class_id": name_to_machine_id[sp["machine_class"]],
+                "spring_type_id": sp["spring_type_id"],
+                # every resource node comes in every purity (see database.js)
+                "purity_type_ids": [p["id"] for p in purity_type_rows],
+                "hidden": False,
+                # stable key: one spring per (extractor class, resource item)
+                "key": sp["machine_class"] + ":" + name_to_item_key[sp["item"]],
+                "id": i,
+            }
+        )
 
     global_data = {
-        "purity_type": [
-            {"name": "Impure", "quantity": 30, "hidden": False, "id": 0},
-            {"name": "Normal", "quantity": 60, "hidden": False, "id": 1},
-            {"name": "Pure", "quantity": 120, "hidden": False, "id": 2},
-        ],
+        "purity_type": purity_type_rows,
         "item": final_item_rows,
         "machine_class": machine_rows,
         "recipe": recipe_rows,
