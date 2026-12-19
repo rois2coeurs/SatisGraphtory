@@ -20,6 +20,12 @@ const snackbarOpen = computed({
     },
 });
 
+function runMessageAction() {
+    const { action } = store.message;
+    store.message = null;
+    action.onClick();
+}
+
 function formatDate(ts) {
     return ts ? new Date(ts).toLocaleString() : '';
 }
@@ -216,6 +222,17 @@ function confirmDelete() {
         timeout="5000"
     >
         {{ store.message ? store.message.text : '' }}
+        <template
+            v-if="store.message && store.message.action"
+            #actions
+        >
+            <v-btn
+                variant="text"
+                @click="runMessageAction"
+            >
+                {{ store.message.action.text }}
+            </v-btn>
+        </template>
     </v-snackbar>
 </template>
 

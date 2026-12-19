@@ -39,6 +39,10 @@ import {
 } from "./selection";
 
 const CHANGE_DELAY_MS = 250;
+// Rates are re-solved this long after the last model edit (live analysis).
+// Shorter than CHANGE_DELAY_MS so the "change" snapshot (undo history,
+// autosave) is taken after the analysis.
+const ANALYZE_DELAY_MS = 80;
 
 // `tables()` returns the game data tables (item, recipe, path_type, ...);
 // `initialGraph` is the document (see snapshot.js fromDocument) loaded by
@@ -51,9 +55,9 @@ export function createGraphEngine({ tables, initialGraph }) {
         // showAllBelts, selectedNode / selectedPath / selectedCount
         // (selection.js), contextMenu, canUndo / canRedo (editorControls.js).
         // `revision` counts model changes (every markChanged(), so every
-        // redraw, set* method and mouse edit): read it in a computed / watch
-        // to re-evaluate when a node changes (nodes themselves aren't
-        // reactive).
+        // redraw, set* method and mouse edit) and analyses: read it in a
+        // computed / watch to re-evaluate when a node or its rates change
+        // (nodes themselves aren't reactive).
         state: shallowReactive({ snapToGrid: true, revision: 0 }),
         // Game data tables (database store).
         tables,
@@ -145,18 +149,48 @@ export function createGraphEngine({ tables, initialGraph }) {
     };
 
     let changeTimer = null;
+    let analyzeTimer = null;
 
     const emitChange = () => {
         clearTimeout(changeTimer);
         changeTimer = null;
         if (!engine.graphData) return;
+        // the snapshot comes after the rates of the edit it records
+        runPendingAnalysis();
         emit("change", engine.snapshot());
     };
 
-    // Call after any edit of the graph model: bumps state.revision now and
-    // schedules the debounced "change" event.
-    engine.markChanged = () => {
+    // Re-solves the rates and redraws what depends on them. Not an edit:
+    // bumps state.revision (panels re-read the rates) without scheduling a
+    // "change", so it never creates a history entry or a change loop.
+    const analyzeNow = () => {
+        clearTimeout(analyzeTimer);
+        analyzeTimer = null;
+        if (!engine.graphData || !engine.graphNodesGroup) return;
+        rebuildAdjacency(engine);
+        analyzeGraph(engine);
+        // analyzeGraph only computes; repaint the arcs and labels from its
+        // results.
+        repaintEfficiencyArcs(engine);
+        updateGraph(engine);
+        syncSelectionClasses(engine);
         engine.state.revision += 1;
+    };
+
+    const runPendingAnalysis = () => {
+        if (analyzeTimer) analyzeNow();
+    };
+
+    // Call after any edit of the graph model: bumps state.revision now and
+    // schedules the debounced analysis and "change" event. Pass
+    // { analyze: false } for edits that can't change any rate (moving
+    // nodes).
+    engine.markChanged = ({ analyze = true } = {}) => {
+        engine.state.revision += 1;
+        if (analyze) {
+            clearTimeout(analyzeTimer);
+            analyzeTimer = setTimeout(analyzeNow, ANALYZE_DELAY_MS);
+        }
         clearTimeout(changeTimer);
         changeTimer = setTimeout(emitChange, CHANGE_DELAY_MS);
     };
@@ -164,6 +198,7 @@ export function createGraphEngine({ tables, initialGraph }) {
     // Deliver a pending notification now (e.g. before undo).
     engine.flushChanges = () => {
         if (changeTimer) emitChange();
+        else runPendingAnalysis();
     };
 
     installEditorControls(engine);
@@ -403,20 +438,27 @@ export function createGraphEngine({ tables, initialGraph }) {
     engine.buildShareCode = () =>
         buildShareCode(toCompact(engine.graphData, engine.tables()));
 
-    engine.analyze = () => {
-        rebuildAdjacency(engine);
-        analyzeGraph(engine);
-        // analyzeGraph only computes; repaint the arcs from its results.
-        repaintEfficiencyArcs(engine);
-        engine.updateGraphHelper();
-    };
+    // Re-solve the rates now (load, undo/redo; edits schedule it
+    // themselves through markChanged).
+    engine.analyze = analyzeNow;
 
+    // Set every machine's overclock to the lowest one its inputs can feed.
+    // Returns how many machines changed overclock (0: nothing was edited).
     engine.optimize = () => {
+        const before = new Map(
+            engine.graphData.nodes.map((node) => [node, node.overclock]),
+        );
         rebuildAdjacency(engine);
         analyzeGraph(engine, true);
-        repaintEfficiencyArcs(engine);
         updateAllOverclockCalculations(engine);
-        engine.updateGraphHelper();
+        // redraw from a plain analysis of the new overclocks, like any edit
+        analyzeNow();
+        const changed = engine.graphData.nodes.filter(
+            (node) => before.has(node) &&
+                Math.abs((node.overclock ?? 100) - (before.get(node) ?? 100)) > 1e-9,
+        ).length;
+        if (changed) engine.markChanged({ analyze: false });
+        return changed;
     };
 
     // --- model edits from the UI; each one redraws what it changed ---
