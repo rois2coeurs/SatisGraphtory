@@ -16,7 +16,7 @@ const tabs = [
 const basics = [
     {
         icon: "mdi-factory",
-        text: "Add machines from the left menu, or search them with Ctrl+K.",
+        text: "Add machines from the palette on the left (≡ on small screens), or search them with Ctrl+K.",
     },
     {
         icon: "mdi-ray-start-arrow",

@@ -1,10 +1,21 @@
+:root {
+    /* Roboto (bundled via @fontsource, main.js) for all UI; mono only for key badges */
+    --ui-font: Roboto, system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+}
+
+/* Vuetify sets overflow-y: scroll on html; the app never scrolls as a page,
+   and the empty scrollbar gutter cut the app bar short on the right. */
+html {
+    overflow: hidden;
+}
+
 body {
     margin: 0;
     padding: 0;
     overflow: hidden;
     height: 100vh;
     width: 100vw;
-    font-family: monospace;
+    font-family: var(--ui-font);
     -webkit-touch-callout: none;
     -webkit-user-select: none;
     -khtml-user-select: none;
@@ -69,12 +80,12 @@ body {
     stroke-width: 0px;
 }
 svg#mainRender {
+    font-family: var(--ui-font);
+    font-variant-numeric: tabular-nums;
     height: 100%;
     width: 100%;
-    background-color: #e0e0e0;
-}
-.dark svg#mainRender {
-    background-color: #555555;
+    /* theme colour `canvas` (main.js): light grey by day, dark grey by night */
+    background-color: rgb(var(--v-theme-canvas));
 }
 .hiddenGraphElement {
     display: none;

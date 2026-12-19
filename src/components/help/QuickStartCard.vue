@@ -9,7 +9,7 @@ const steps = [
     {
         icon: 'mdi-factory',
         title: 'Add a machine',
-        text: 'Pick one in the left menu, or press Ctrl+K to search.',
+        text: 'Pick one from the palette (≡ on small screens), or press Ctrl+K to search.',
     },
     {
         icon: 'mdi-ray-start-arrow',
