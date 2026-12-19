@@ -142,7 +142,7 @@ const makeEngine = (nodes, links) => {
         tables: () => tables,
     };
     t.id = nextFreeId(nodes);
-    assignMissingIds(nodes, t);
+    assignMissingIds(t, nodes);
     // same as updateGraph
     t.nodeIn = {};
     t.nodeOut = {};
@@ -185,10 +185,10 @@ const snapLinks = (t) =>
 const run = (t, optimize) => {
     const out = {};
     try {
-        recalculateStorageContainers.call(t);
-        analyzeGraph.call(t, optimize);
+        recalculateStorageContainers(t);
+        analyzeGraph(t, optimize);
         out.afterAnalyze = { nodes: snapNodes(t), links: snapLinks(t), groups: t.singleToGroupNodeLookup };
-        recalculateStorageContainers.call(t);
+        recalculateStorageContainers(t);
         out.afterUpdate = { nodes: snapNodes(t) };
     } catch (e) {
         out.error = String(e && e.message);

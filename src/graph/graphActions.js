@@ -28,26 +28,26 @@ import { useExperimentalFeature } from "./util";
 
 // Recomputes the rates of the whole graph (see rateSolver.js). The caller
 // repaints (efficiency arcs, labels) afterwards.
-export const analyzeGraph = function (optimize = false) {
+export const analyzeGraph = (engine, optimize = false) => {
     const { groupOf } = solveRates(
         {
-            nodes: this.graphData.nodes,
-            links: this.graphData.links,
-            nodeIn: this.nodeIn,
-            nodeOut: this.nodeOut,
+            nodes: engine.graphData.nodes,
+            links: engine.graphData.links,
+            nodeIn: engine.nodeIn,
+            nodeOut: engine.nodeOut,
         },
         { optimize },
     );
-    this.singleToGroupNodeLookup = groupOf;
+    engine.singleToGroupNodeLookup = groupOf;
 
     const itemLookup = {};
-    this.tables().item.forEach((item) => {
+    engine.tables().item.forEach((item) => {
         itemLookup[item.id] = item.icon;
     });
-    this.graphData.nodes.forEach((node) => {
+    engine.graphData.nodes.forEach((node) => {
         node.itemIconLookup = itemLookup;
     });
-    this.graphData.links.forEach((link) => {
+    engine.graphData.links.forEach((link) => {
         link.itemIconLookup = itemLookup;
     });
 };
@@ -95,50 +95,47 @@ export const initSimulation = () => {
     );
 };
 
-export const updateGraph = function (
-    simulation,
-    graphNodesGroup,
-    graphLinksGroup,
-) {
-    const t = this;
-    let nodes = this.graphData.nodes;
-    let links = this.graphData.links;
+// Renders the graph (enter/update/exit joins) and restarts the simulation.
+export const updateGraph = (engine) => {
+    const { simulation, graphNodesGroup, graphLinksGroup } = engine;
+    let nodes = engine.graphData.nodes;
+    let links = engine.graphData.links;
 
-    this.nodeIn = {};
-    this.nodeOut = {};
+    engine.nodeIn = {};
+    engine.nodeOut = {};
 
     links.forEach((elem) => {
         const outgoing = elem.source.id;
         const incoming = elem.target.id;
-        this.nodeOut[outgoing] = this.nodeOut[outgoing] || [];
-        this.nodeIn[incoming] = this.nodeIn[incoming] || [];
+        engine.nodeOut[outgoing] = engine.nodeOut[outgoing] || [];
+        engine.nodeIn[incoming] = engine.nodeIn[incoming] || [];
 
-        this.nodeOut[outgoing].push(elem.target);
-        this.nodeIn[incoming].push(elem.source);
+        engine.nodeOut[outgoing].push(elem.target);
+        engine.nodeIn[incoming].push(elem.source);
     });
 
     nodes.forEach((node) => {
         const input_slots = node.instance.input_slots;
         const output_slots = effectiveOutputSlots(node);
-        node.open_in_slots = input_slots - (t.nodeIn[node.id] || []).length;
-        node.open_out_slot = output_slots - (t.nodeOut[node.id] || []).length;
+        node.open_in_slots = input_slots - (engine.nodeIn[node.id] || []).length;
+        node.open_out_slot = output_slots - (engine.nodeOut[node.id] || []).length;
     });
 
-    recalculateStorageContainers.call(t);
+    recalculateStorageContainers(engine);
 
     const drag = d3
         .drag()
         .clickDistance(10)
         .on("start", (d) => {
-            t.isDraggingNode = true;
-            drag_start.call(this, d, simulation, t);
+            engine.isDraggingNode = true;
+            drag_start(engine, d, simulation);
         })
         .on("drag", (d) => {
-            drag_drag.call(this, d, t);
+            drag_drag(engine, d);
         })
         .on("end", function (d) {
-            drag_end.call(this, d, t, simulation);
-            t.isDraggingNode = false;
+            drag_end(engine, d);
+            engine.isDraggingNode = false;
             // let the simulation cool down and stop instead of ticking forever
             if (!d3.event.active) simulation.alphaTarget(0);
         });
@@ -155,22 +152,22 @@ export const updateGraph = function (
         .on("contextmenu", function (d) {
             d3.event.preventDefault();
             d3.event.stopImmediatePropagation();
-            open_context_menu(d, t);
+            open_context_menu(engine, d);
         })
         .on("wheel.zoom", function (d) {
             // Ctrl/Cmd+wheel over a node zooms the canvas instead of
             // changing the overclock: let it bubble to the zoom handler.
             if (d3.event.ctrlKey || d3.event.metaKey) return;
-            adjustOverclock.call(this, d);
-            t.markChanged();
+            adjustOverclock(d, this);
+            engine.markChanged();
         })
         .on("click", function (d) {
             d3.event.stopImmediatePropagation();
-            node_clicked.call(this, d, t);
+            node_clicked(engine, d);
         })
         .on("dblclick", function (d) {
             d3.event.stopImmediatePropagation();
-            clearNodeSelection(t);
+            clearNodeSelection(engine);
 
             if (useExperimentalFeature("nodePhysics")) {
                 //double click
@@ -180,16 +177,16 @@ export const updateGraph = function (
             }
         })
         .on("mouseover", function (d) {
-            node_mouse_over.call(this, d, t);
+            node_mouse_over(engine, d, this);
         })
-        .on("mouseout", function (d) {
-            node_mouse_out.call(this, d, t);
+        .on("mouseout", function () {
+            node_mouse_out(engine, this);
         })
         .on("mousedown", function (d) {
-            node_mouse_down.call(this, d, t);
+            node_mouse_down(engine, d, this);
         })
-        .on("mouseup", function (d) {
-            node_mouse_up.call(this, d, t);
+        .on("mouseup", () => {
+            node_mouse_up(engine);
         })
         .call(drag);
 
@@ -205,7 +202,7 @@ export const updateGraph = function (
     addNodeImage(graphNodesEnter);
     insertNodeOverclock(graphNodesEnter);
     insertNodeTier(graphNodesEnter);
-    insertComponents.call(t, graphNodesEnter);
+    insertComponents(engine, graphNodesEnter);
 
     // merge
     graphNodesData = graphNodesEnter.merge(graphNodesData);
@@ -272,14 +269,14 @@ export const updateGraph = function (
                 : "url(#default-path-arrow)",
         );
 
-    insertEdgeLabel.call(this, linkFullObject);
+    insertEdgeLabel(engine, linkFullObject);
 
     // apply styling to each selected line
     linkFullObject
         .append("path")
         .classed(constants.lineHitboxObjectClass, true)
         .on("click", function (d) {
-            pathMouseClick.call(this, d, t);
+            pathMouseClick(engine, d, this);
         });
 
     // merge
@@ -288,7 +285,7 @@ export const updateGraph = function (
     simulation
         .nodes(nodes)
         .on("tick", () => {
-            handleTick.call(this, graphNodesData, graphLinksData, simulation);
+            handleTick(graphNodesData, graphLinksData, simulation);
         });
 
     simulation.force("link").links(links);
@@ -297,7 +294,7 @@ export const updateGraph = function (
     // rewriting every node/link attribute each frame even when idle (#5).
     simulation
         .alpha(Math.max(simulation.alpha(), constants.simulationAlpha))
-        .alphaTarget(t.isDraggingNode ? constants.simulationAlpha : 0)
+        .alphaTarget(engine.isDraggingNode ? constants.simulationAlpha : 0)
         .restart();
 };
 
@@ -305,11 +302,7 @@ export const zoom_actions = (graphObjects) => {
     graphObjects.attr("transform", d3.event.transform);
 };
 
-export const handleTick = function (
-    graphNodesData,
-    graphLinksData,
-    simulation,
-) {
+export const handleTick = (graphNodesData, graphLinksData, simulation) => {
     //update circle positions each tick of the simulation
     const k = 100 * simulation.alpha();
     graphNodesData
@@ -331,7 +324,7 @@ export const handleTick = function (
         );
     });
 
-    calculateLabelPositions.call(this, graphLinksData);
+    calculateLabelPositions(graphLinksData);
 
     graphLinksData
         .selectAll("." + constants.lineObjectClass)

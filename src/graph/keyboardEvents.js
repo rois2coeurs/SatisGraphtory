@@ -17,77 +17,77 @@ const shortcutsBlocked = () => {
     return !!document.querySelector(".v-dialog.v-overlay--active");
 };
 
-const deleteSelection = (t) => {
-    if (t.state.selectedPath) {
-        removePath(t.state.selectedPath, t);
-        t.setState({ selectedPath: null });
-        t.updateGraphHelper();
+const deleteSelection = (engine) => {
+    if (engine.state.selectedPath) {
+        removePath(engine, engine.state.selectedPath);
+        engine.setState({ selectedPath: null });
+        engine.updateGraphHelper();
         return true;
     }
-    const nodes = getSelectedNodes(t);
+    const nodes = getSelectedNodes(engine);
     if (!nodes.length) return false;
-    nodes.forEach((node) => delete_node(node, t));
-    t.deselectAll();
-    t.updateGraphHelper();
+    nodes.forEach((node) => delete_node(engine, node));
+    engine.deselectAll();
+    engine.updateGraphHelper();
     return true;
 };
 
-const handleModifierShortcut = (event, t) => {
+const handleModifierShortcut = (event, engine) => {
     const key = (event.key || "").toLowerCase();
     let handled = false;
     switch (key) {
         case "z":
             if (event.shiftKey) {
-                t.redo();
+                engine.redo();
             } else {
-                t.undo();
+                engine.undo();
             }
             // swallow even if there is nothing to undo, so the browser
             // doesn't apply its own undo to some unrelated element
             event.preventDefault();
             return;
         case "y":
-            t.redo();
+            engine.redo();
             event.preventDefault();
             return;
         case "c":
-            handled = t.copySelection();
+            handled = engine.copySelection();
             break;
         case "x":
-            handled = t.copySelection() && deleteSelection(t);
+            handled = engine.copySelection() && deleteSelection(engine);
             break;
         case "v":
-            handled = t.pasteClipboard();
+            handled = engine.pasteClipboard();
             break;
         case "a":
-            t.selectAll();
+            engine.selectAll();
             handled = true;
             break;
     }
     if (handled) event.preventDefault();
 };
 
-export const svgKeyUp = function (_d, t) {
-    t.setState({ pressedKey: null });
+export const svgKeyUp = (engine) => {
+    engine.setState({ pressedKey: null });
 };
 
-export const svgKeyDown = function (_d, t) {
+export const svgKeyDown = (engine) => {
     const event = d3.event;
     if (shortcutsBlocked()) return;
 
     if (event.ctrlKey || event.metaKey) {
-        handleModifierShortcut(event, t);
+        handleModifierShortcut(event, engine);
         return;
     }
 
     // make sure repeated key presses don't register for each keydown
-    if (t.state.pressedKey) return;
-    t.setState({ pressedKey: event.keyCode });
+    if (engine.state.pressedKey) return;
+    engine.setState({ pressedKey: event.keyCode });
 
     switch (event.keyCode) {
         case constants.BACKSPACE_KEY:
         case constants.DELETE_KEY:
-            deleteSelection(t);
+            deleteSelection(engine);
             break;
     }
 };

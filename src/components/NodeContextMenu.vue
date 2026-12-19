@@ -46,7 +46,7 @@ function inspect() {
 }
 
 function duplicate() {
-    duplicate_node(node.value, props.engine);
+    duplicate_node(props.engine, node.value);
     close_context_menu(props.engine);
 }
 
@@ -101,7 +101,7 @@ function toggleStorageMode() {
 }
 
 function remove() {
-    delete_node(node.value, props.engine);
+    delete_node(props.engine, node.value);
     props.engine.updateGraphHelper();
     close_context_menu(props.engine);
 }

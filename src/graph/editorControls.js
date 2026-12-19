@@ -5,7 +5,7 @@ import constants from "./constants";
 
 const HISTORY_LIMIT = 100;
 
-export function installEditorControls(t) {
+export function installEditorControls(engine) {
     const history = { undo: [], redo: [] };
 
     const commitHistory = ({ compact, key }) => {
@@ -18,53 +18,53 @@ export function installEditorControls(t) {
     };
 
     const updateHistoryState = () => {
-        t.setState({
+        engine.setState({
             canUndo: history.undo.length > 1,
             canRedo: history.redo.length > 0,
         });
     };
 
     const restore = (entry) => {
-        const { nodes, links } = fromCompact(JSON.parse(entry.json), t.tables());
-        t.deselectAll();
-        t.setState({ contextMenu: null });
+        const { nodes, links } = fromCompact(JSON.parse(entry.json), engine.tables());
+        engine.deselectAll();
+        engine.setState({ contextMenu: null });
 
         // rebuild node/link DOM from scratch: the d3 joins are keyed by id and
         // child elements would otherwise keep their stale bound data
-        t.graphNodesGroup.selectAll("*").remove();
-        t.graphLinksGroup.selectAll("*").remove();
-        t.graphData = { nodes, links };
-        t.id = Math.max(t.id, nextFreeId(nodes));
+        engine.graphNodesGroup.selectAll("*").remove();
+        engine.graphLinksGroup.selectAll("*").remove();
+        engine.graphData = { nodes, links };
+        engine.id = Math.max(engine.id, nextFreeId(nodes));
         // build the DOM first (analysis writes into node elements), then
         // analyze like a freshly loaded graph
-        t.updateGraphHelper();
-        t.analyze();
+        engine.updateGraphHelper();
+        engine.analyze();
 
         // the restore itself must not register as a new history entry: the
         // restored graph is the top entry (re-keyed in case analysis
         // normalised something)
-        history.undo[history.undo.length - 1].key = t.snapshot().key;
+        history.undo[history.undo.length - 1].key = engine.snapshot().key;
         updateHistoryState();
     };
 
-    t.on("change", commitHistory);
+    engine.on("change", commitHistory);
 
-    t.resetHistory = () => {
+    engine.resetHistory = () => {
         history.undo = [];
         history.redo = [];
-        if (t.graphData) commitHistory(t.snapshot());
+        if (engine.graphData) commitHistory(engine.snapshot());
     };
 
-    t.undo = () => {
-        t.flushChanges();
+    engine.undo = () => {
+        engine.flushChanges();
         if (history.undo.length < 2) return false;
         history.redo.push(history.undo.pop());
         restore(history.undo[history.undo.length - 1]);
         return true;
     };
 
-    t.redo = () => {
-        t.flushChanges();
+    engine.redo = () => {
+        engine.flushChanges();
         if (!history.redo.length) return false;
         const entry = history.redo.pop();
         history.undo.push(entry);
@@ -72,27 +72,27 @@ export function installEditorControls(t) {
         return true;
     };
 
-    t.copySelection = () => {
-        const nodes = getSelectedNodes(t);
+    engine.copySelection = () => {
+        const nodes = getSelectedNodes(engine);
         if (!nodes.length) return false;
         const ids = new Set(nodes.map((n) => n.id));
-        const links = t.graphData.links.filter(
+        const links = engine.graphData.links.filter(
             (l) => ids.has(l.source.id) && ids.has(l.target.id),
         );
-        t.clipboard = JSON.stringify(toCompact({ nodes, links }));
-        t.pasteCount = 0;
+        engine.clipboard = JSON.stringify(toCompact({ nodes, links }));
+        engine.pasteCount = 0;
         return true;
     };
 
-    t.pasteClipboard = () => {
-        if (!t.clipboard) return false;
-        t.pasteCount += 1;
-        const offset = constants.pasteOffset * t.pasteCount;
-        const compact = JSON.parse(t.clipboard);
+    engine.pasteClipboard = () => {
+        if (!engine.clipboard) return false;
+        engine.pasteCount += 1;
+        const offset = constants.pasteOffset * engine.pasteCount;
+        const compact = JSON.parse(engine.clipboard);
         const idMap = new Map();
 
         compact.nodes.forEach((n) => {
-            const newId = t.id++;
+            const newId = engine.id++;
             idMap.set(n.id, newId);
             n.id = newId;
             const baseX = n.fx ?? n.x ?? 0;
@@ -107,12 +107,12 @@ export function installEditorControls(t) {
             l.targetId = idMap.get(l.targetId);
         });
 
-        const { nodes, links } = fromCompact(compact, t.tables());
-        t.deselectAll();
-        t.graphData.nodes.push(...nodes);
-        t.graphData.links.push(...links);
-        t.updateGraphHelper();
-        setSelectedNodes(t, nodes);
+        const { nodes, links } = fromCompact(compact, engine.tables());
+        engine.deselectAll();
+        engine.graphData.nodes.push(...nodes);
+        engine.graphData.links.push(...links);
+        engine.updateGraphHelper();
+        setSelectedNodes(engine, nodes);
         return true;
     };
 }

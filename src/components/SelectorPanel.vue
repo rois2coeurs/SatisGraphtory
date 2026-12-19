@@ -2,7 +2,7 @@
 /* eslint-disable vue/no-mutating-props */
 import { computed, ref, watch } from 'vue';
 import * as d3 from 'd3';
-import { downgrade_node_tier, updateNodeTierExternal, upgrade_node_tier, adjustOverclock } from '../graph/nodeActions';
+import { applyOverclock, downgrade_node_tier, updateNodeTierExternal, upgrade_node_tier } from '../graph/nodeActions';
 import { isFluidItem } from '../graph/fluidItems';
 import { isContainer, isLogisticOrContainer } from '../graph/nodeKinds';
 import { rowById } from '../graph/tableIndex';
@@ -72,7 +72,7 @@ function update() {
 
         selected.overclock = sliderValue.value;
         const el2 = d3.select('#node-overclock-accessor-' + selected.id);
-        adjustOverclock.call(null, selected, sliderValue.value, el2);
+        applyOverclock(selected, sliderValue.value, el2);
     } else {
         const el = d3.select('#path-parent' + selected.source.id + '-' + selected.target.id);
         updateNodeTierExternal(el);
