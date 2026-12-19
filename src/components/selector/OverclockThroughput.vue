@@ -5,6 +5,7 @@ import constants from '../../graph/constants';
 import ItemIcon from '../common/ItemIcon.vue';
 import { useEngine } from '../../composables/useEngine';
 import { useDebouncedPatch } from '../../composables/useDebouncedPatch';
+import { baseRatePerMinute, recipeInfo } from './recipeRates';
 
 // Overclock slider of a machine node, with the per-minute rate of each of
 // its outputs / inputs; editing a rate sets the overclock that gives it.
@@ -31,40 +32,15 @@ function onOverclockChange() {
     queueOverclock(props.node, { overclock: sliderValue.value });
 }
 
-// { time, outputs, inputs } of the node's recipe (rows of { item,
-// quantityPerCycle }), or null when it has none.
-const recipeInfo = computed(() => {
+// The node's recipe (see recipeRates.js), or null when it has none.
+const recipe = computed(() => {
     engine.state.revision;
-    const data = props.node.data;
-    if (!data) return null;
-
-    if (data.node) {
-        const purity = (data.recipe.purities || []).find(p => p.name === data.purity);
-        if (!purity) return null;
-        return {
-            time: 60,
-            outputs: [{ item: data.recipe.item, quantityPerCycle: purity.quantity }],
-            inputs: [],
-        };
-    }
-
-    const recipe = data.recipe;
-    if (!recipe || recipe.quantity == null || !recipe.time) return null;
-    return {
-        time: recipe.time,
-        outputs: [
-            { item: recipe.item, quantityPerCycle: recipe.quantity },
-            ...(recipe.byproducts || []).map(b => ({ item: b.item, quantityPerCycle: b.quantity })),
-        ],
-        inputs: (recipe.inputs || []).map(inp => ({ item: inp.item, quantityPerCycle: inp.quantity })),
-    };
+    return recipeInfo(props.node);
 });
 
 // Items per minute of `quantityPerCycle` at 100% overclock.
-function baseRatePerMinute(quantityPerCycle) {
-    const info = recipeInfo.value;
-    const speed = (props.node.instance && props.node.instance.speed) || 100;
-    return (quantityPerCycle / info.time) * 60 * (speed / 100);
+function baseRate(quantityPerCycle) {
+    return baseRatePerMinute(props.node, recipe.value, quantityPerCycle);
 }
 
 // The last analysis matches the slider (no edit waiting to land): the
@@ -79,22 +55,22 @@ const analysisCurrent = computed(() => {
 // when the canvas shows a different rate (inputs short), `actual`: the
 // rate the last analysis found, as drawn on the canvas.
 const withRates = (rows, actualOf) => rows.map(row => {
-    const rate = round2(baseRatePerMinute(row.quantityPerCycle) * (sliderValue.value / 100));
+    const rate = round2(baseRate(row.quantityPerCycle) * (sliderValue.value / 100));
     const actual = analysisCurrent.value ? actualOf(row, rate) : null;
     return { ...row, rate, actual: actual != null && round2(actual) !== rate ? round2(actual) : null };
 });
 
 const outputRates = computed(() => {
-    if (!recipeInfo.value) return [];
+    if (!recipe.value) return [];
     engine.state.revision;
     const perMinute = props.node.itemsPerMinute;
-    return withRates(recipeInfo.value.outputs, row => (perMinute ? perMinute[row.item.id] : null));
+    return withRates(recipe.value.outputs, row => (perMinute ? perMinute[row.item.id] : null));
 });
 const inputRates = computed(() => {
-    if (!recipeInfo.value) return [];
+    if (!recipe.value) return [];
     engine.state.revision;
     const efficiency = props.node.efficiency;
-    return withRates(recipeInfo.value.inputs, (row, rate) => (efficiency == null ? null : rate * efficiency));
+    return withRates(recipe.value.inputs, (row, rate) => (efficiency == null ? null : rate * efficiency));
 });
 
 // "Running at 42%" when the last analysis found the machine underfed.
@@ -106,8 +82,8 @@ const efficiencyNote = computed(() => {
 });
 
 function handleRateChange(row, value) {
-    if (!recipeInfo.value) return;
-    const base = baseRatePerMinute(row.quantityPerCycle);
+    if (!recipe.value) return;
+    const base = baseRate(row.quantityPerCycle);
     if (!base) return;
     const overclock = ((Number(value) || 0) / base) * 100;
     sliderValue.value = round2(Math.min(constants.maxOverclock, Math.max(constants.minOverclock, overclock)));
@@ -142,7 +118,7 @@ function handleRateChange(row, value) {
     </div>
 
     <div
-        v-if="recipeInfo"
+        v-if="recipe"
         class="throughput-section"
     >
         <div class="text-overline text-medium-emphasis">

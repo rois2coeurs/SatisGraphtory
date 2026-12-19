@@ -7,7 +7,7 @@ import { useSchematicsStore } from './stores/schematics';
 import MachineList from './components/MachineList.vue';
 import ResourceNodeList from './components/ResourceNodeList.vue';
 import GraphCanvas from './components/GraphCanvas.vue';
-import SelectorPanel from './components/SelectorPanel.vue';
+import InspectorPanel from './components/inspector/InspectorPanel.vue';
 import NodeContextMenu from './components/NodeContextMenu.vue';
 import MissingItemMenu from './components/MissingItemMenu.vue';
 import HelpCenter from './components/help/HelpCenter.vue';
@@ -17,6 +17,7 @@ import SearchDialog from './components/SearchDialog.vue';
 import AppBarActions from './components/shell/AppBarActions.vue';
 import { useNightMode } from './composables/useNightMode';
 import { usePalette } from './composables/usePalette';
+import { useInspector } from './composables/useInspector';
 import { provideEngine } from './composables/useEngine';
 
 const db = useDatabaseStore();
@@ -38,12 +39,22 @@ const DRAWER_WIDTH = 260;
 
 // From md (960px) up the palette is a permanent drawer; below it a temporary
 // overlay opened with ≡ that closes after a node is added (useAddNode).
-const { mdAndUp, lgAndUp } = useDisplay();
+const { mdAndUp, lgAndUp, height: viewHeight } = useDisplay();
 const { paletteOpen, paletteTemporary, togglePalette } = usePalette();
 watch(mdAndUp, (wide) => {
     paletteTemporary.value = !wide;
     paletteOpen.value = wide;
 }, { immediate: true });
+
+// Width of the right inspector drawer (px). Below md the inspector is a
+// bottom sheet instead: part of the layout (the canvas, and the zoom
+// controls with it, shrink above it), at most 45% of the window high.
+const INSPECTOR_WIDTH = 320;
+const { inspectorOpen, inspectorAsSheet, revealSheet } = useInspector();
+watch(mdAndUp, (wide) => {
+    inspectorAsSheet.value = !wide;
+}, { immediate: true });
+const sheetHeight = computed(() => Math.round(Math.min(420, Math.max(220, viewHeight.value * 0.45))));
 
 // Graph document the canvas starts with (null until resolved at startup).
 const initialGraph = shallowRef(null);
@@ -81,6 +92,15 @@ watch(engine, (value) => {
 }, { flush: 'post' });
 
 const ready = computed(() => db.isLoaded && initialGraph.value !== null);
+
+// Below md, selecting something opens the inspector sheet, and clearing the
+// selection closes it again.
+const hasSelection = computed(() =>
+    !!engine.value && (!!engine.value.state.selectedPath || (engine.value.state.selectedCount || 0) > 0));
+watch(hasSelection, (selected) => {
+    if (selected) revealSheet();
+    else if (inspectorAsSheet.value) inspectorOpen.value = false;
+});
 
 const { night } = useNightMode();
 
@@ -148,8 +168,19 @@ onUnmounted(() => {
             </div>
         </v-navigation-drawer>
 
-        <!-- U06: the inspector goes here, as a right-hand drawer
-             (v-navigation-drawer location="right", 320px; a bottom sheet below md). -->
+        <v-navigation-drawer
+            v-if="ready"
+            v-model="inspectorOpen"
+            :location="inspectorAsSheet ? 'bottom' : 'right'"
+            :width="inspectorAsSheet ? sheetHeight : INSPECTOR_WIDTH"
+            permanent
+            touchless
+            disable-resize-watcher
+            :class="{ 'inspector-sheet': inspectorAsSheet }"
+            aria-label="Inspector"
+        >
+            <InspectorPanel v-if="engine" />
+        </v-navigation-drawer>
 
         <v-main class="app-main">
             <div
@@ -167,7 +198,6 @@ onUnmounted(() => {
                     v-if="ready && engine"
                     @search="searchOpen = true"
                 />
-                <SelectorPanel v-if="ready && engine" />
                 <ZoomControls v-if="ready && engine" />
                 <HelpCenter v-if="ready" />
                 <NodeContextMenu v-if="ready && engine" />
@@ -201,6 +231,11 @@ onUnmounted(() => {
   min-width: 0;
   min-height: 0;
   position: relative;
+}
+
+.inspector-sheet {
+  border-top-left-radius: 12px;
+  border-top-right-radius: 12px;
 }
 
 .app-title {

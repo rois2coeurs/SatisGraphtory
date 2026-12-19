@@ -3,8 +3,8 @@ import { computed } from 'vue';
 import { adjacentTier } from '../../graph/nodeActions';
 import { useEngine } from '../../composables/useEngine';
 
-// Header of the selector panel: the tier (instance) name of the selected
-// node or path, with down/up buttons when it has other tiers.
+// Tier row of the inspector: the tier ("Mk.2") of the selected node or
+// path, with lower / higher buttons when it has other tiers.
 const props = defineProps({
     // selected node or link
     target: { type: Object, required: true },
@@ -14,61 +14,80 @@ const props = defineProps({
 
 const engine = useEngine();
 
-const instanceName = computed(() => {
+// "Mk.2", else the instance's full name
+const tierName = (instance) => instance.machine_version?.name || instance.name;
+
+const tier = computed(() => {
     engine.state.revision;
-    return props.target.instance ? props.target.instance.name : '';
+    const instance = props.target.instance;
+    if (!instance) return '';
+    return tierName(instance);
 });
 
-// step: +1 upgrade, -1 downgrade
-function changeTier(step) {
-    const instance = adjacentTier(props.target, step);
+const lower = computed(() => {
+    engine.state.revision;
+    return adjacentTier(props.target, -1);
+});
+const higher = computed(() => {
+    engine.state.revision;
+    return adjacentTier(props.target, 1);
+});
+
+const lowerTip = computed(() => (lower.value ? `Lower tier (${tierName(lower.value)})` : 'Already the lowest tier'));
+const higherTip = computed(() => (higher.value ? `Higher tier (${tierName(higher.value)})` : 'Already the highest tier'));
+
+function setTier(instance) {
     if (instance) engine.setNodeTier(props.target, instance);
 }
 </script>
 
 <template>
-    <div class="selector-header">
-        <div
-            v-if="switchable"
-            class="d-flex align-center"
-        >
-            <v-btn
-                v-tooltip:bottom="'Lower tier'"
-                icon
-                size="small"
-                color="secondary"
-                variant="text"
-                aria-label="Lower tier"
-                @click="changeTier(-1)"
-            >
-                <v-icon>mdi-chevron-down</v-icon>
-            </v-btn>
-            <span class="font-weight-medium">{{ instanceName }}</span>
-            <v-btn
-                v-tooltip:bottom="'Higher tier'"
-                icon
-                size="small"
-                color="primary"
-                variant="text"
-                aria-label="Higher tier"
-                @click="changeTier(1)"
-            >
-                <v-icon>mdi-chevron-up</v-icon>
-            </v-btn>
-        </div>
-        <div
+    <div class="tier-row">
+        <span class="text-body-2 text-medium-emphasis tier-caption">Tier</span>
+        <template v-if="switchable">
+            <span v-tooltip:bottom="lowerTip">
+                <v-btn
+                    icon="mdi-chevron-down"
+                    size="small"
+                    variant="text"
+                    aria-label="Lower tier"
+                    :disabled="!lower"
+                    @click="setTier(lower)"
+                />
+            </span>
+            <span class="tier-value font-weight-medium">{{ tier }}</span>
+            <span v-tooltip:bottom="higherTip">
+                <v-btn
+                    icon="mdi-chevron-up"
+                    size="small"
+                    variant="text"
+                    color="primary"
+                    aria-label="Higher tier"
+                    :disabled="!higher"
+                    @click="setTier(higher)"
+                />
+            </span>
+        </template>
+        <span
             v-else
-            class="font-weight-medium"
-        >
-            {{ instanceName }}
-        </div>
+            class="tier-value font-weight-medium"
+        >{{ tier }}</span>
     </div>
 </template>
 
 <style scoped>
-.selector-header {
-  padding: 10px 16px;
-  background: rgba(var(--v-theme-secondary), 0.12);
-  border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+.tier-row {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    min-height: 40px;
+}
+.tier-caption {
+    flex: 1 1 auto;
+}
+.tier-value {
+    min-width: 44px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
 }
 </style>
