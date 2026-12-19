@@ -573,60 +573,48 @@ export const removePath = function (d, t) {
     });
 };
 
-export const calculateLabelPositions = function (link_label) {
-    const text = link_label.selectAll("." + constants.nodeVersionTextClass);
-    text.attr("x", function (d) {
-        const node = d3
-            .select(d3.select(this).node().parentElement.parentElement)
-            .select("path")
-            .node();
-        const pathLength = node.getTotalLength();
-        d.point = node.getPointAtLength(pathLength / 2);
-        return d.point.x;
-    }).attr("y", function (d) {
-        return d.point.y;
-    });
+// Midpoint of the link path that owns `el` (a label element two levels
+// below the link group).
+const pathMidpoint = (el) => {
+    const path = d3.select(el.parentElement.parentElement).select("path").node();
+    return path.getPointAtLength(path.getTotalLength() / 2);
+};
 
-    const image = link_label.selectAll(
-        "." + constants.lineLimitedThroughputClass,
-    );
-    image
+// Places the tier label and the throughput rows of each link at the
+// middle of its path; d.point caches the midpoint for the "y" pass.
+export const calculateLabelPositions = function (link_label) {
+    // y offset of a throughput row: its index (tempIndex by data-key) * 20
+    const rowY = (el, d, offset) =>
+        d.point.y + d.tempIndex[d3.select(el).attr("data-key")] * 20 + offset;
+
+    link_label
+        .selectAll("." + constants.nodeVersionTextClass)
         .attr("x", function (d) {
-            const node = d3
-                .select(d3.select(this).node().parentElement.parentElement)
-                .select("path")
-                .node();
-            const pathLength = node.getTotalLength();
-            d.point = node.getPointAtLength(pathLength / 2);
+            d.point = pathMidpoint(this);
+            return d.point.x;
+        })
+        .attr("y", function (d) {
+            return d.point.y;
+        });
+
+    link_label
+        .selectAll("." + constants.lineLimitedThroughputClass)
+        .attr("x", function (d) {
+            d.point = pathMidpoint(this);
             return d.point.x - 44;
         })
         .attr("y", function (d) {
-            return (
-                d.point.y +
-                d.tempIndex[d3.select(this).attr("data-key")] * 20 +
-                15
-            );
+            return rowY(this, d, 15);
         });
 
-    const secondarytext = link_label.selectAll(
-        "." + constants.lineLimitedThroughputText,
-    );
-    secondarytext
+    link_label
+        .selectAll("." + constants.lineLimitedThroughputText)
         .attr("x", function (d) {
-            const node = d3
-                .select(d3.select(this).node().parentElement.parentElement)
-                .select("path")
-                .node();
-            const pathLength = node.getTotalLength();
-            d.point = node.getPointAtLength(pathLength / 2);
+            d.point = pathMidpoint(this);
             return d.point.x - 20;
         })
         .attr("y", function (d) {
-            return (
-                d.point.y +
-                d.tempIndex[d3.select(this).attr("data-key")] * 20 +
-                24
-            );
+            return rowY(this, d, 24);
         });
 };
 
