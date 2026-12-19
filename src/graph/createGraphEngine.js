@@ -85,18 +85,32 @@ export function createGraphEngine(parentAccessor) {
     t.deselectAll = () => deselectAll(t);
     t.selectAll = () => selectAllNodes(t);
 
-    // One debounced "graph changed" notification, consumed by undo history
-    // and autosave. Anything that edits the graph calls markChanged();
-    // listeners get one snapshot ({ compact, key }) once edits pause.
-    const changeListeners = new Set();
+    // Events (engine.on(name, listener) returns an unsubscribe function):
+    //  - "change"    (snapshot): the graph was edited. Debounced: anything
+    //                that edits the graph calls markChanged(); listeners get
+    //                one snapshot ({ compact, key }) once edits pause.
+    //                Consumed by undo history and autosave.
+    //  - "loadError" (error): mount() couldn't load the initial graph and
+    //                started empty (also kept in engine.loadError for
+    //                listeners attached after mount).
+    const listeners = { change: new Set(), loadError: new Set() };
+
+    t.on = (event, listener) => {
+        listeners[event].add(listener);
+        return () => listeners[event].delete(listener);
+    };
+
+    const emit = (event, payload) => {
+        listeners[event].forEach((listener) => listener(payload));
+    };
+
     let changeTimer = null;
 
     const emitChange = () => {
         clearTimeout(changeTimer);
         changeTimer = null;
         if (!t.graphData) return;
-        const snapshot = t.snapshot();
-        changeListeners.forEach((listener) => listener(snapshot));
+        emit("change", t.snapshot());
     };
 
     t.markChanged = () => {
@@ -107,12 +121,6 @@ export function createGraphEngine(parentAccessor) {
     // Deliver a pending notification now (e.g. before undo).
     t.flushChanges = () => {
         if (changeTimer) emitChange();
-    };
-
-    // Returns a function that removes the listener.
-    t.onGraphChange = (listener) => {
-        changeListeners.add(listener);
-        return () => changeListeners.delete(listener);
     };
 
     installEditorControls(t);
@@ -369,6 +377,7 @@ export function createGraphEngine(parentAccessor) {
         } catch (e) {
             console.error("Failed to load graph, starting empty", e);
             t.loadError = e;
+            emit("loadError", e);
             t.createGraph(t.clearGraphDataRaw());
         }
         t.analyze();

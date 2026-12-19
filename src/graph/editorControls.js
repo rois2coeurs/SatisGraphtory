@@ -49,7 +49,7 @@ export function installEditorControls(t) {
         updateHistoryState();
     };
 
-    t.onGraphChange(commitHistory);
+    t.on("change", commitHistory);
 
     t.resetHistory = () => {
         history.undo = [];

@@ -197,7 +197,7 @@ export function createSchematicsStore(storage = createSchematicStorage(), storeI
                 engine = graphEngine;
                 // the engine debounces edits and hands over a snapshot
                 if (unsubscribeChange) unsubscribeChange();
-                unsubscribeChange = engine.onGraphChange((snapshot) => this.saveNow(snapshot));
+                unsubscribeChange = engine.on('change', (snapshot) => this.saveNow(snapshot));
                 if (engine.loadError) {
                     // Stored data inflated but could not be rebuilt into a graph:
                     // keep it untouched and continue in a fresh schematic.
