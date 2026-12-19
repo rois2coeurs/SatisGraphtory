@@ -7,8 +7,7 @@ import { spliceUtil } from "./util";
 import { effectiveOutputSlots, updateNodeTierExternal } from "./nodeActions";
 import { isFluidItemId, transportTypeForItem } from "./fluidItems";
 import { rowById } from "./tableIndex";
-import { appendOutlinedText } from "./render/outlinedText";
-import { formatThroughput } from "./render/throughput";
+import { compareThroughput, renderThroughputRows } from "./render/throughput";
 import { applyStorageConfig, storageSinkItemId } from "./storage";
 import { isLogisticOrContainer, isMerger, isStorageNode } from "./nodeKinds";
 
@@ -631,6 +630,13 @@ export const calculateLabelPositions = function (link_label) {
         });
 };
 
+// Link rows: white up to max; above max light coral, or light blue when
+// the link is force-overwritable.
+const linkThroughputStatus = (item, d) =>
+    compareThroughput(item) <= 0
+        ? { color: "white", problem: false }
+        : { color: d.forceOverwritable ? "LightBlue" : "LightCoral", problem: true };
+
 export const insertEdgeLabel = function (elem) {
     // Perhaps not needed!
     const link_label = elem.append("g").attr("class", "textLabel");
@@ -645,52 +651,21 @@ export const insertEdgeLabel = function (elem) {
     d3.selectAll(".resourceThroughput").each(function (d) {
         const edgeThis = d3.select(this);
 
-        let index = 0;
+        // row index per item key, read by calculateLabelPositions
         d.tempIndex = {};
-        Object.keys(d.itemThroughPut || {}).forEach((key) => {
-            const item = d.itemThroughPut[key];
-
-            if (!d.itemIconLookup) return;
-
-            d.tempIndex[key] = index++;
-
-            let definedColor = "LightCoral";
-            let linkClass = "link-has-problems";
-
-            if (d.forceOverwritable) {
-                definedColor = "LightBlue";
-            }
-
-            if (Math.round(item.actual * 1000) <= Math.round(item.max * 1000)) {
-                definedColor = "white";
-                linkClass = "";
-            }
-
-            const icon = d.itemIconLookup[key];
-
-            edgeThis.classed("link-has-problems", false);
-            edgeThis.classed("link-has-no-problems", true);
-            if (linkClass.length) {
-                edgeThis.classed("link-has-problems", true);
-                edgeThis.classed("link-has-no-problems", false);
-            }
-
-            edgeThis
-                .append("svg:image")
-                .classed(constants.lineLimitedThroughputClass, true)
-                .attr("xlink:href", () => icon)
-                .attr("data-key", key)
-                .attr("height", 20)
-                .attr("width", 20);
-
-            appendOutlinedText(edgeThis, {
-                className: constants.lineLimitedThroughputText,
-                anchor: "start",
-                outlineFill: "black",
-                fill: definedColor,
-                attrs: { "font-size": 20, "data-key": key },
-                text: formatThroughput(item),
+        if (d.itemIconLookup) {
+            Object.keys(d.itemThroughPut || {}).forEach((key, index) => {
+                d.tempIndex[key] = index;
             });
+        }
+
+        renderThroughputRows(edgeThis, d, {
+            status: linkThroughputStatus,
+            problemPrefix: "link",
+            imageClass: constants.lineLimitedThroughputClass,
+            textClass: constants.lineLimitedThroughputText,
+            imageAttrs: (key) => ({ "data-key": key, height: 20, width: 20 }),
+            textAttrs: (key) => ({ "font-size": 20, "data-key": key }),
         });
     });
 };

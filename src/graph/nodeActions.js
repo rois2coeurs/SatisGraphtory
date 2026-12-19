@@ -9,7 +9,7 @@ import { isStorageSink } from "./storage";
 import { isLogisticOrContainer } from "./nodeKinds";
 import { rowById } from "./tableIndex";
 import { appendOutlinedText } from "./render/outlinedText";
-import { formatThroughput } from "./render/throughput";
+import { compareThroughput, renderThroughputRows } from "./render/throughput";
 
 const hasId = (node) => Number.isFinite(node.id);
 
@@ -473,6 +473,13 @@ const producedPerMinuteLabel = (d) => {
     return (Math.round(combinedSum * 100) / 100 || 0) + "/m";
 };
 
+// Node rows: white when balanced, gold below max, light coral above.
+const nodeThroughputStatus = (item) => {
+    const cmp = compareThroughput(item);
+    if (cmp === 0) return { color: "white", problem: false };
+    return { color: cmp < 0 ? "gold" : "LightCoral", problem: true };
+};
+
 export const insertComponents = function (parentElement) {
     const el1 = parentElement
         .append("g")
@@ -554,51 +561,22 @@ export const insertComponents = function (parentElement) {
                 .selectAll("." + constants.nodeLimitingThroughputText)
                 .remove();
 
-            Object.keys(d.itemThroughPut || {}).forEach((key, index) => {
-                const item = d.itemThroughPut[key] || { actual: 0, max: 0 };
-                if (!d.itemIconLookup) return;
-
-                let definedColor = "LightCoral";
-                let nodeClass = "node-has-problems";
-
-                if (
-                    Math.round(item.actual * 1000) ===
-                    Math.round(item.max * 1000)
-                ) {
-                    definedColor = "white";
-                    nodeClass = "";
-                } else if (
-                    Math.round(item.actual * 1000) < Math.round(item.max * 1000)
-                ) {
-                    definedColor = "gold";
-                }
-
-                const icon = d.itemIconLookup[key];
-
-                nodeThis.classed("node-has-problems", false);
-                nodeThis.classed("node-has-no-problems", true);
-                if (nodeClass.length) {
-                    nodeThis.classed("node-has-problems", true);
-                    nodeThis.classed("node-has-no-problems", false);
-                }
-
-                nodeThis
-                    .append("svg:image")
-                    .classed(constants.nodeLimitingThroughputText, true)
-                    .attr("xlink:href", () => icon)
-                    .attr("x", -49 + 35)
-                    .attr("y", 59 + index * 20)
-                    .attr("height", 20)
-                    .attr("width", 20);
-
-                appendOutlinedText(nodeThis, {
-                    className: constants.nodeLimitingThroughputText,
-                    anchor: "start",
-                    outlineFill: "black",
-                    fill: definedColor,
-                    attrs: { x: -25 + 35, y: 68 + index * 20, "font-size": 20 },
-                    text: formatThroughput(item),
-                });
+            renderThroughputRows(nodeThis, d, {
+                status: nodeThroughputStatus,
+                problemPrefix: "node",
+                imageClass: constants.nodeLimitingThroughputText,
+                textClass: constants.nodeLimitingThroughputText,
+                imageAttrs: (key, index) => ({
+                    x: -49 + 35,
+                    y: 59 + index * 20,
+                    height: 20,
+                    width: 20,
+                }),
+                textAttrs: (key, index) => ({
+                    x: -25 + 35,
+                    y: 68 + index * 20,
+                    "font-size": 20,
+                }),
             });
         },
     );
