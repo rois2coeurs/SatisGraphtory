@@ -1,3 +1,5 @@
+import missingItemsArrowIcon from "../assets/missing-item-arrow.svg";
+
 const constants = {
     lineObjectClass: "line-object",
     lineParentObjectClass: "lineParentObjectClass",
@@ -38,9 +40,9 @@ const constants = {
     linkInvalidColor: "#c62828",
     linkDragColor: "#000000",
 
-    // remote icons
-    missingItemsArrowIcon:
-        "https://raw.githubusercontent.com/rhocode/rhocode.github.io/master/img/satoolsfactory_icons/arrow.png",
+    // arrow next to the missing-item icons (bundled, works offline)
+    missingItemsArrowIcon,
+    // remote icon
     fallbackMachineIcon:
         "https://raw.githubusercontent.com/rhocode/rhocode.github.io/master/img/satoolsfactory_icons/Smelter.png",
 
