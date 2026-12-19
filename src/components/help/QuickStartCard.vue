@@ -37,8 +37,12 @@ function moreHelp() {
     >
         <v-card class="quick-start">
             <v-card-item class="pt-4">
-                <v-card-title class="text-wrap">Welcome to SatisGraphtory</v-card-title>
-                <v-card-subtitle class="text-wrap">Plan Satisfactory factories in three steps.</v-card-subtitle>
+                <v-card-title class="text-wrap">
+                    Welcome to SatisGraphtory
+                </v-card-title>
+                <v-card-subtitle class="text-wrap">
+                    Plan Satisfactory factories in three steps.
+                </v-card-subtitle>
             </v-card-item>
 
             <v-card-text class="pt-2">

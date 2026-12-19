@@ -3,7 +3,7 @@ import TitledDialog from "../common/TitledDialog.vue";
 import { useHelp } from "../../composables/useHelp";
 
 // The full help text. Never opened automatically.
-const { helpOpen } = useHelp();
+const { helpOpen, openShortcuts } = useHelp();
 
 const legend = [
     {
@@ -145,6 +145,13 @@ const legend = [
         <v-divider />
 
         <v-card-actions>
+            <v-btn
+                variant="text"
+                prepend-icon="mdi-keyboard-outline"
+                @click="openShortcuts"
+            >
+                Keyboard shortcuts
+            </v-btn>
             <v-spacer />
             <v-btn
                 color="secondary"

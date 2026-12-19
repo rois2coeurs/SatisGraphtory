@@ -1,0 +1,41 @@
+// Every keyboard and mouse shortcut, grouped, for the shortcuts sheet. Keep
+// in step with graph/keyboardEvents.js, graph/editorControls.js,
+// graph/createGraphEngine.js (zoom, box select), graph/graphActions.js and
+// App.vue (Ctrl+K). Each entry lists alternative key combos; Ctrl also means
+// Cmd on a Mac.
+export const SHORTCUT_GROUPS = [
+    {
+        title: 'Edit',
+        items: [
+            { label: 'Connect two machines with a belt', combos: [['Shift', 'Drag node → node']] },
+            { label: 'Overclock +1% / −1%', combos: [['Wheel on a node']] },
+            { label: 'Node menu', combos: [['Right-click a node']] },
+            { label: 'Delete the selection', combos: [['Delete'], ['Backspace']] },
+            { label: 'Copy', combos: [['Ctrl', 'C']] },
+            { label: 'Cut', combos: [['Ctrl', 'X']] },
+            { label: 'Paste', combos: [['Ctrl', 'V']] },
+            { label: 'Undo', combos: [['Ctrl', 'Z']] },
+            { label: 'Redo', combos: [['Ctrl', 'Y'], ['Ctrl', 'Shift', 'Z']] },
+        ],
+    },
+    {
+        title: 'Selection',
+        items: [
+            { label: 'Select a node or belt', combos: [['Click']] },
+            { label: 'Add / remove a node', combos: [['Ctrl', 'Click'], ['Shift', 'Click']] },
+            { label: 'Box select', combos: [['Shift', 'Drag on empty space']] },
+            { label: 'Add a box to the selection', combos: [['Ctrl', 'Shift', 'Drag']] },
+            { label: 'Select all', combos: [['Ctrl', 'A']] },
+            { label: 'Move the selection', combos: [['Drag a selected node']] },
+        ],
+    },
+    {
+        title: 'View',
+        items: [
+            { label: 'Search machines and items', combos: [['Ctrl', 'K']] },
+            { label: 'Zoom', combos: [['Wheel on empty space'], ['Ctrl', 'Wheel']] },
+            { label: 'Pan', combos: [['Drag on empty space']] },
+            { label: 'Keyboard shortcuts', combos: [['?']] },
+        ],
+    },
+];

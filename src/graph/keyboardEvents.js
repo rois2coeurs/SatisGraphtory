@@ -6,7 +6,7 @@ import { getSelectedNodes } from "./selection";
 
 // Shortcuts must not fire while the user types in a field or works in a
 // dialog/menu overlay.
-const shortcutsBlocked = () => {
+export const shortcutsBlocked = () => {
     const el = document.activeElement;
     if (el) {
         if (["INPUT", "TEXTAREA", "SELECT"].includes(el.nodeName)) return true;

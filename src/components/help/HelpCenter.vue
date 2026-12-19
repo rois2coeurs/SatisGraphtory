@@ -1,14 +1,27 @@
 <script setup>
-import { onMounted } from 'vue';
+import { onMounted, onUnmounted } from 'vue';
 import QuickStartCard from './QuickStartCard.vue';
 import HelpDialog from './HelpDialog.vue';
+import ShortcutsSheet from './ShortcutsSheet.vue';
+import { shortcutsBlocked } from '../../graph/keyboardEvents';
 import { useHelp } from '../../composables/useHelp';
 
 // All help UI in one mountable piece: the help button, the first-visit quick
-// start, and the Help dialog.
-const { showQuickStartOnce, openHelp } = useHelp();
+// start, the Help dialog and the keyboard shortcuts sheet ("?").
+const { showQuickStartOnce, openHelp, openShortcuts } = useHelp();
 
-onMounted(showQuickStartOnce);
+function onKeydown(event) {
+    if (event.key !== '?' || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (shortcutsBlocked()) return;
+    event.preventDefault();
+    openShortcuts();
+}
+
+onMounted(() => {
+    showQuickStartOnce();
+    window.addEventListener('keydown', onKeydown);
+});
+onUnmounted(() => window.removeEventListener('keydown', onKeydown));
 </script>
 
 <template>
@@ -33,6 +46,7 @@ onMounted(showQuickStartOnce);
 
     <QuickStartCard />
     <HelpDialog />
+    <ShortcutsSheet />
 </template>
 
 <style scoped>
