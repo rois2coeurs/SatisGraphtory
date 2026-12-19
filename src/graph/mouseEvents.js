@@ -1,4 +1,4 @@
-import { addPath } from "./edgeActions";
+import { addPath, canLink } from "./edgeActions";
 import * as d3 from "d3";
 import constants from "./constants";
 
@@ -29,11 +29,103 @@ export const drag_start = (engine, d, simulation, event) => {
     }
 };
 
+// The <g> of a node.
+const nodeElement = (engine, node) =>
+    engine.graphNodesGroup
+        .selectAll(".node-data-class")
+        .filter((d) => d === node);
+
+// Rings `node` (or nothing, for null) as the link drop target in `color`,
+// removing the ring of the previous target.
+const highlightLinkTarget = (engine, node, color) => {
+    const previous = engine.interaction.linkTarget;
+    if (previous && previous !== node) {
+        nodeElement(engine, previous).select(".link-target-ring").remove();
+    }
+    engine.interaction.linkTarget = node;
+    if (!node) return;
+    const element = nodeElement(engine, node);
+    let ring = element.select(".link-target-ring");
+    if (ring.empty()) {
+        ring = element
+            .insert("circle", ":first-child")
+            .attr("class", "link-target-ring")
+            .attr("r", 64)
+            .attr("fill", "none")
+            .attr("stroke-width", 10)
+            .style("pointer-events", "none");
+    }
+    ring.attr("stroke", color);
+};
+
+// Shows `reason` next to the cursor (`screen`: [x, y] in svg pixels), or
+// hides the label for null.
+const showDragLabel = (engine, reason, screen) => {
+    const label = engine.dragLabel;
+    if (!label) return;
+    if (!reason) {
+        label.attr("display", "none");
+        return;
+    }
+    label.attr("display", null).attr(
+        "transform",
+        "translate(" + (screen[0] + 16) + "," + (screen[1] + 22) + ")",
+    );
+    const text = label.select("text");
+    if (text.text() !== reason) {
+        text.text(reason).attr("x", 8).attr("y", 12);
+        const box = text.node().getBBox();
+        label
+            .select("rect")
+            .attr("width", box.width + 16)
+            .attr("height", 24);
+    }
+};
+
+// Colours the drag line and the hovered node by whether dropping there
+// would link (canLink), and says why not.
+const updateLinkFeedback = (engine, event) => {
+    const source = engine.interaction.mouseDragSource;
+    const hovered = engine.interaction.mouseOverNode;
+    const check =
+        source && hovered && hovered !== source
+            ? canLink(engine, source, hovered)
+            : null;
+    engine.interaction.linkCheck = check;
+    const state = check ? (check.ok ? "valid" : "invalid") : null;
+    const color = state
+        ? check.ok ? constants.linkValidColor : constants.linkInvalidColor
+        : constants.linkDragColor;
+    highlightLinkTarget(engine, check ? hovered : null, color);
+    engine.dragLine
+        .attr("stroke", color)
+        .style(
+            "marker-end",
+            "url(#dragged-end-arrow" + (state ? "-" + state : "") + ")",
+        );
+    showDragLabel(
+        engine,
+        check && !check.ok ? check.reason : null,
+        d3.pointer(event, engine.svgElement),
+    );
+};
+
+// Ends the link feedback (target outline, colours, label).
+const clearLinkFeedback = (engine) => {
+    highlightLinkTarget(engine, null);
+    engine.interaction.linkCheck = null;
+    engine.dragLine
+        .attr("stroke", constants.linkDragColor)
+        .style("marker-end", "url(#dragged-end-arrow)");
+    showDragLabel(engine, null);
+};
+
 //make sure you can't drag the circle outside the box
 export const drag_drag = (engine, d, event) => {
     if (engine.interaction.shiftHeld) {
         //ignore drag...it's probably not important.
         const mouse = d3.pointer(event, engine.svgGroup.node());
+        updateLinkFeedback(engine, event);
         engine.dragLine
             .classed("hidden", false)
             .attr(
@@ -72,8 +164,13 @@ export const drag_end = (engine, d) => {
         if (engine.interaction.mouseOverNode) {
             const source = engine.interaction.mouseDragSource;
             const target = engine.interaction.mouseOverNode;
-            addPath(engine, source, target);
+            // a drop back on the source just cancels the link
+            if (target !== source) {
+                const result = addPath(engine, source, target);
+                if (!result.ok) engine.notify(result.reason, { color: "warning" });
+            }
         }
+        clearLinkFeedback(engine);
         engine.dragLine.classed("hidden", true).attr("d", "M0,0L0,0");
     } else {
         if (engine.interaction.wasMoved) {

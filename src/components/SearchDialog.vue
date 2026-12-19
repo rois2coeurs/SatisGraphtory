@@ -8,6 +8,8 @@ import { useAddNode } from '../composables/useAddNode';
 
 const props = defineProps({
     modelValue: { type: Boolean, required: true },
+    // text the search field starts with when the dialog opens
+    initialQuery: { type: String, default: '' },
 });
 const emit = defineEmits(['update:modelValue']);
 
@@ -32,7 +34,7 @@ watch(results, () => { highlighted.value = 0; });
 
 watch(() => props.modelValue, async (open) => {
     if (open) {
-        query.value = '';
+        query.value = props.initialQuery;
         highlighted.value = 0;
         await nextTick();
         inputRef.value?.focus();
