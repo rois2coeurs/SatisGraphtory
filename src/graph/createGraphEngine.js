@@ -1,8 +1,5 @@
 import { shallowReactive } from "vue";
 import * as d3 from "d3";
-import { stringify } from "flatted/esm";
-import pako from "pako";
-import Base64 from "Base64";
 
 import { svgKeyDown, svgKeyUp } from "./keyboardEvents";
 import {
@@ -18,12 +15,9 @@ import {
     nextFreeId,
     updateAllOverclockCalculations,
 } from "./nodeActions";
-import { saveHash } from "./util";
+import { buildShareCode } from "./codec";
 import constants from "./constants";
-import {
-    serializeGraphForShare,
-    deserializeGraphFromShare,
-} from "./shareSerialization";
+import { fromDocument, takeSnapshot, toCompact } from "./snapshot";
 import { installEditorControls } from "./editorControls";
 import {
     deselectAll,
@@ -31,6 +25,8 @@ import {
     startBoxSelection,
     syncSelectionClasses,
 } from "./selection";
+
+const CHANGE_DELAY_MS = 250;
 
 export function createGraphEngine(parentAccessor) {
     const t = {
@@ -43,6 +39,36 @@ export function createGraphEngine(parentAccessor) {
 
     t.deselectAll = () => deselectAll(t);
     t.selectAll = () => selectAllNodes(t);
+
+    // One debounced "graph changed" notification, consumed by undo history
+    // and autosave. Anything that edits the graph calls markChanged();
+    // listeners get one snapshot ({ compact, key }) once edits pause.
+    const changeListeners = new Set();
+    let changeTimer = null;
+
+    const emitChange = () => {
+        clearTimeout(changeTimer);
+        changeTimer = null;
+        if (!t.graphData) return;
+        const snapshot = t.snapshot();
+        changeListeners.forEach((listener) => listener(snapshot));
+    };
+
+    t.markChanged = () => {
+        clearTimeout(changeTimer);
+        changeTimer = setTimeout(emitChange, CHANGE_DELAY_MS);
+    };
+
+    // Deliver a pending notification now (e.g. before undo).
+    t.flushChanges = () => {
+        if (changeTimer) emitChange();
+    };
+
+    // Returns a function that removes the listener.
+    t.onGraphChange = (listener) => {
+        changeListeners.add(listener);
+        return () => changeListeners.delete(listener);
+    };
 
     installEditorControls(t);
 
@@ -232,8 +258,7 @@ export function createGraphEngine(parentAccessor) {
     t.updateGraphHelper = () => {
         updateGraph.call(t, t.simulation, t.graphNodesGroup, t.graphLinksGroup);
         syncSelectionClasses(t);
-        t.scheduleHistoryCommit();
-        if (t.onChange) t.onChange();
+        t.markChanged();
     };
 
     t.clearGraphDataRaw = () => {
@@ -253,36 +278,16 @@ export function createGraphEngine(parentAccessor) {
     t.loadGraphData = (data) => {
         // Decode before touching the SVG so a bad payload leaves the current
         // graph intact.
-        const version = data.satisgraphtory && data.satisgraphtory.version;
-        let nodes;
-        let links;
-        if (version >= 0.02) {
-            const tables = t.props.parentAccessor.state.recipe;
-            ({ nodes, links } = deserializeGraphFromShare(
-                data.graphData,
-                tables,
-            ));
-        } else {
-            ({ nodes, links } = data.graphData);
-        }
+        const { nodes, links } = fromDocument(
+            data,
+            t.props.parentAccessor.state.recipe,
+        );
         const svg = t.clearGraphDataRaw();
         t.createGraph(svg, nodes, links);
     };
 
-    // Uncompressed snapshot of the graph (flatted string). Cheap enough to
-    // diff against the previous snapshot to detect changes for autosave.
-    t.serializeSnapshot = () =>
-        stringify({
-            satisgraphtory: { version: 0.02 },
-            graphData: serializeGraphForShare(t.graphData),
-            playerData: {},
-            secret: {},
-        });
-
-    t.compressSnapshot = (snapshot) =>
-        Base64.btoa(pako.deflate(snapshot, { to: "string" }));
-
-    t.compressGraphData = () => t.compressSnapshot(t.serializeSnapshot());
+    // { compact, key } of the current graph (see snapshot.js).
+    t.snapshot = () => takeSnapshot(t.graphData);
 
     // Replace the whole graph (e.g. when switching schematics).
     t.replaceGraphData = (data) => {
@@ -293,7 +298,8 @@ export function createGraphEngine(parentAccessor) {
         t.resetHistory();
     };
 
-    t.uploadDataWithResponse = () => saveHash({ data: t.compressGraphData() });
+    // Share code for the current graph (the part of a share link after '#').
+    t.buildShareCode = () => buildShareCode(toCompact(t.graphData));
 
     t.analyze = () => {
         analyzeGraph.call(t);

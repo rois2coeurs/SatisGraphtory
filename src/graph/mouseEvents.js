@@ -88,10 +88,11 @@ export const drag_end = (d, graphSvg, _simulation) => {
                 n.x = n.fx;
                 n.y = n.fy;
             });
-            if (graphSvg.scheduleHistoryCommit) graphSvg.scheduleHistoryCommit();
+            graphSvg.markChanged();
         } else if (graphSvg.state && !graphSvg.state.wasFixed) {
             d.fx = null;
             d.fy = null;
+            graphSvg.markChanged();
         }
     }
     d3.select("." + constants.graphNodeGrabbedClass).classed(

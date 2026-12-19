@@ -31,7 +31,8 @@ onMounted(async () => {
     try {
         db.load();
         // A share link in the URL takes priority over the autosave; it is
-        // imported as a new saved schematic and removed from the URL.
+        // imported as a new saved schematic (a broken one is reported); either
+        // way it is removed from the URL.
         const shared = loadSharedGraphFromHash();
         const data = schematics.resolveStartupGraph(shared);
         if (shared) clearShareHash();
