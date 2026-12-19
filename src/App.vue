@@ -25,6 +25,9 @@ const graphCanvas = ref(null);
 const clearDialogOpen = ref(false);
 const searchOpen = ref(false);
 
+// Width of the left drawer (px); also exposed to CSS as --drawer-width.
+const DRAWER_WIDTH = 260;
+
 // Graph document the canvas starts with (null until resolved at startup).
 const initialGraph = shallowRef(null);
 const tables = () => db.tables;
@@ -88,7 +91,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-    <v-app>
+    <v-app :style="{ '--drawer-width': `${DRAWER_WIDTH}px` }">
         <v-app-bar
             color="primary"
             density="comfortable"
@@ -148,7 +151,7 @@ onUnmounted(() => {
 
         <v-navigation-drawer
             permanent
-            width="260"
+            :width="DRAWER_WIDTH"
         >
             <div
                 v-if="error"

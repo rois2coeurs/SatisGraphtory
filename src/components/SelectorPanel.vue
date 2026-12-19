@@ -80,7 +80,8 @@ const sections = computed(() => {
 <style scoped>
 .selector-panel {
   position: absolute;
-  left: 280px;
+  /* --drawer-width is set on v-app (App.vue) */
+  left: calc(var(--drawer-width) + 20px);
   bottom: 20px;
   min-width: 320px;
   max-width: 420px;
