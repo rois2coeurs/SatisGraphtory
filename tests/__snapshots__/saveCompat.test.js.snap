@@ -1,0 +1,1860 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`old saves still load > 0.01 legacy autosave 1`] = `
+{
+  "links": [
+    {
+      "carriesItem": null,
+      "instance": [
+        0,
+        "Item Belt Mk 1",
+      ],
+      "link": "2->0",
+      "upgradeTypes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+      ],
+    },
+    {
+      "carriesItem": null,
+      "instance": [
+        0,
+        "Item Belt Mk 1",
+      ],
+      "link": "1->0",
+      "upgradeTypes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+      ],
+    },
+    {
+      "carriesItem": null,
+      "instance": [
+        0,
+        "Item Belt Mk 1",
+      ],
+      "link": "5->2",
+      "upgradeTypes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+      ],
+    },
+    {
+      "carriesItem": null,
+      "instance": [
+        2,
+        "Item Belt Mk 3",
+      ],
+      "link": "6->2",
+      "upgradeTypes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+      ],
+    },
+    {
+      "carriesItem": null,
+      "instance": [
+        1,
+        "Item Belt Mk 2",
+      ],
+      "link": "8->9",
+      "upgradeTypes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+      ],
+    },
+    {
+      "carriesItem": null,
+      "instance": [
+        0,
+        "Item Belt Mk 1",
+      ],
+      "link": "9->7",
+      "upgradeTypes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+      ],
+    },
+    {
+      "carriesItem": null,
+      "instance": [
+        0,
+        "Item Belt Mk 1",
+      ],
+      "link": "11->6",
+      "upgradeTypes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+      ],
+    },
+    {
+      "carriesItem": null,
+      "instance": [
+        0,
+        "Item Belt Mk 1",
+      ],
+      "link": "12->1",
+      "upgradeTypes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+      ],
+    },
+    {
+      "carriesItem": null,
+      "instance": [
+        0,
+        "Item Belt Mk 1",
+      ],
+      "link": "12->11",
+      "upgradeTypes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+      ],
+    },
+    {
+      "carriesItem": null,
+      "instance": [
+        0,
+        "Item Belt Mk 1",
+      ],
+      "link": "12->5",
+      "upgradeTypes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+      ],
+    },
+    {
+      "carriesItem": null,
+      "instance": [
+        0,
+        "Item Belt Mk 1",
+      ],
+      "link": "15->17",
+      "upgradeTypes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+      ],
+    },
+    {
+      "carriesItem": null,
+      "instance": [
+        0,
+        "Item Belt Mk 1",
+      ],
+      "link": "16->17",
+      "upgradeTypes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+      ],
+    },
+    {
+      "carriesItem": null,
+      "instance": [
+        0,
+        "Item Belt Mk 1",
+      ],
+      "link": "14->17",
+      "upgradeTypes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+      ],
+    },
+    {
+      "carriesItem": null,
+      "instance": [
+        1,
+        "Item Belt Mk 2",
+      ],
+      "link": "17->12",
+      "upgradeTypes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+      ],
+    },
+    {
+      "carriesItem": null,
+      "instance": [
+        0,
+        "Item Belt Mk 1",
+      ],
+      "link": "7->15",
+      "upgradeTypes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+      ],
+    },
+    {
+      "carriesItem": null,
+      "instance": [
+        0,
+        "Item Belt Mk 1",
+      ],
+      "link": "9->16",
+      "upgradeTypes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+      ],
+    },
+    {
+      "carriesItem": null,
+      "instance": [
+        0,
+        "Item Belt Mk 1",
+      ],
+      "link": "9->14",
+      "upgradeTypes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+      ],
+    },
+  ],
+  "nodes": [
+    {
+      "allowedIn": [
+        12,
+        7,
+      ],
+      "allowedOut": [
+        13,
+      ],
+      "id": 0,
+      "instance": [
+        9,
+        "Assembler Mk.1",
+      ],
+      "machine": [
+        2,
+        "Assembler",
+      ],
+      "overclock": 7.000000000000001,
+      "position": [
+        1400,
+        400,
+        1400,
+        400,
+      ],
+      "purity": null,
+      "recipe": [
+        17,
+        "Modular Frame",
+      ],
+      "storage": null,
+      "transportType": null,
+      "upgradeTypes": [
+        9,
+        10,
+      ],
+    },
+    {
+      "allowedIn": [
+        4,
+      ],
+      "allowedOut": [
+        7,
+      ],
+      "id": 1,
+      "instance": [
+        7,
+        "Constructor Mk.1",
+      ],
+      "machine": [
+        0,
+        "Constructor",
+      ],
+      "overclock": 250,
+      "position": [
+        1200,
+        100,
+        1200,
+        100,
+      ],
+      "purity": null,
+      "recipe": [
+        4,
+        "Iron Rod",
+      ],
+      "storage": null,
+      "transportType": null,
+      "upgradeTypes": [
+        7,
+        8,
+      ],
+    },
+    {
+      "allowedIn": [
+        6,
+        8,
+      ],
+      "allowedOut": [
+        12,
+      ],
+      "id": 2,
+      "instance": [
+        10,
+        "Assembler Mk.2",
+      ],
+      "machine": [
+        2,
+        "Assembler",
+      ],
+      "overclock": 17,
+      "position": [
+        1200,
+        700,
+        1200,
+        700,
+      ],
+      "purity": null,
+      "recipe": [
+        12,
+        "Reinforced Iron Plate",
+      ],
+      "storage": null,
+      "transportType": null,
+      "upgradeTypes": [
+        9,
+        10,
+      ],
+    },
+    {
+      "allowedIn": [
+        4,
+      ],
+      "allowedOut": [
+        6,
+      ],
+      "id": 5,
+      "instance": [
+        7,
+        "Constructor Mk.1",
+      ],
+      "machine": [
+        0,
+        "Constructor",
+      ],
+      "overclock": 23,
+      "position": [
+        1200,
+        400,
+        1200,
+        400,
+      ],
+      "purity": null,
+      "recipe": [
+        3,
+        "Iron Plate",
+      ],
+      "storage": null,
+      "transportType": null,
+      "upgradeTypes": [
+        7,
+        8,
+      ],
+    },
+    {
+      "allowedIn": [
+        7,
+      ],
+      "allowedOut": [
+        8,
+      ],
+      "id": 6,
+      "instance": [
+        8,
+        "Constructor Mk.2",
+      ],
+      "machine": [
+        0,
+        "Constructor",
+      ],
+      "overclock": 134,
+      "position": [
+        900,
+        700,
+        900,
+        700,
+      ],
+      "purity": null,
+      "recipe": [
+        9,
+        "Screw",
+      ],
+      "storage": null,
+      "transportType": null,
+      "upgradeTypes": [
+        7,
+        8,
+      ],
+    },
+    {
+      "allowedIn": [
+        1,
+      ],
+      "allowedOut": [
+        1,
+      ],
+      "id": 7,
+      "instance": [
+        0,
+        "Container",
+      ],
+      "machine": [
+        6,
+        "Container",
+      ],
+      "overclock": 100,
+      "position": [
+        300,
+        700,
+        300,
+        700,
+      ],
+      "purity": null,
+      "recipe": [
+        5,
+        undefined,
+      ],
+      "storage": null,
+      "transportType": null,
+      "upgradeTypes": [
+        0,
+      ],
+    },
+    {
+      "allowedIn": [],
+      "allowedOut": [
+        1,
+      ],
+      "id": 8,
+      "instance": [
+        3,
+        "Miner Mk.1",
+      ],
+      "machine": [
+        1,
+        "Miner",
+      ],
+      "overclock": 100,
+      "position": [
+        100,
+        400,
+        100,
+        400,
+      ],
+      "purity": "Pure",
+      "recipe": [
+        1,
+        "Iron Ore",
+      ],
+      "storage": null,
+      "transportType": null,
+      "upgradeTypes": [
+        3,
+        4,
+      ],
+    },
+    {
+      "allowedIn": [
+        1,
+      ],
+      "allowedOut": [
+        1,
+      ],
+      "id": 9,
+      "instance": [
+        1,
+        "Splitter",
+      ],
+      "machine": [
+        7,
+        "Logistic",
+      ],
+      "overclock": 100,
+      "position": [
+        300,
+        400,
+        300,
+        400,
+      ],
+      "purity": null,
+      "recipe": [
+        1,
+        "Splitter",
+      ],
+      "storage": null,
+      "transportType": null,
+      "upgradeTypes": [
+        1,
+      ],
+    },
+    {
+      "allowedIn": [
+        4,
+      ],
+      "allowedOut": [
+        7,
+      ],
+      "id": 11,
+      "instance": [
+        8,
+        "Constructor Mk.2",
+      ],
+      "machine": [
+        0,
+        "Constructor",
+      ],
+      "overclock": 134,
+      "position": [
+        900,
+        400,
+        900,
+        400,
+      ],
+      "purity": null,
+      "recipe": [
+        4,
+        "Iron Rod",
+      ],
+      "storage": null,
+      "transportType": null,
+      "upgradeTypes": [
+        7,
+        8,
+      ],
+    },
+    {
+      "allowedIn": [
+        4,
+        4,
+        4,
+      ],
+      "allowedOut": [
+        4,
+        4,
+        4,
+      ],
+      "id": 12,
+      "instance": [
+        1,
+        "Splitter",
+      ],
+      "machine": [
+        7,
+        "Logistic",
+      ],
+      "overclock": 100,
+      "position": [
+        900,
+        100,
+        900,
+        100,
+      ],
+      "purity": null,
+      "recipe": [
+        1,
+        "Splitter",
+      ],
+      "storage": null,
+      "transportType": null,
+      "upgradeTypes": [
+        1,
+      ],
+    },
+    {
+      "allowedIn": [
+        1,
+      ],
+      "allowedOut": [
+        4,
+      ],
+      "id": 14,
+      "instance": [
+        6,
+        "Smelter Mk.2",
+      ],
+      "machine": [
+        3,
+        "Smelter",
+      ],
+      "overclock": 67,
+      "position": [
+        300,
+        100,
+        300,
+        100,
+      ],
+      "purity": null,
+      "recipe": [
+        0,
+        "Iron Ingot",
+      ],
+      "storage": null,
+      "transportType": null,
+      "upgradeTypes": [
+        5,
+        6,
+      ],
+    },
+    {
+      "allowedIn": [
+        1,
+      ],
+      "allowedOut": [
+        4,
+      ],
+      "id": 15,
+      "instance": [
+        6,
+        "Smelter Mk.2",
+      ],
+      "machine": [
+        3,
+        "Smelter",
+      ],
+      "overclock": 67,
+      "position": [
+        700,
+        700,
+        700,
+        700,
+      ],
+      "purity": null,
+      "recipe": [
+        0,
+        "Iron Ingot",
+      ],
+      "storage": null,
+      "transportType": null,
+      "upgradeTypes": [
+        5,
+        6,
+      ],
+    },
+    {
+      "allowedIn": [
+        1,
+      ],
+      "allowedOut": [
+        4,
+      ],
+      "id": 16,
+      "instance": [
+        6,
+        "Smelter Mk.2",
+      ],
+      "machine": [
+        3,
+        "Smelter",
+      ],
+      "overclock": 67,
+      "position": [
+        500,
+        400,
+        500,
+        400,
+      ],
+      "purity": null,
+      "recipe": [
+        0,
+        "Iron Ingot",
+      ],
+      "storage": null,
+      "transportType": null,
+      "upgradeTypes": [
+        5,
+        6,
+      ],
+    },
+    {
+      "allowedIn": [
+        4,
+        4,
+        4,
+      ],
+      "allowedOut": [
+        4,
+        4,
+        4,
+      ],
+      "id": 17,
+      "instance": [
+        2,
+        "Merger",
+      ],
+      "machine": [
+        7,
+        "Logistic",
+      ],
+      "overclock": 100,
+      "position": [
+        700,
+        100,
+        700,
+        100,
+      ],
+      "purity": null,
+      "recipe": [
+        2,
+        "Merger",
+      ],
+      "storage": null,
+      "transportType": null,
+      "upgradeTypes": [
+        2,
+      ],
+    },
+  ],
+  "version": 0.01,
+}
+`;
+
+exports[`old saves still load > 0.02 default graph share code 1`] = `
+{
+  "links": [
+    {
+      "carriesItem": null,
+      "instance": [
+        0,
+        "Item Belt Mk 1",
+      ],
+      "link": "2->0",
+      "upgradeTypes": [
+        0,
+        1,
+        2,
+      ],
+    },
+    {
+      "carriesItem": null,
+      "instance": [
+        0,
+        "Item Belt Mk 1",
+      ],
+      "link": "1->0",
+      "upgradeTypes": [
+        0,
+        1,
+        2,
+      ],
+    },
+    {
+      "carriesItem": null,
+      "instance": [
+        0,
+        "Item Belt Mk 1",
+      ],
+      "link": "5->2",
+      "upgradeTypes": [
+        0,
+        1,
+        2,
+      ],
+    },
+    {
+      "carriesItem": null,
+      "instance": [
+        2,
+        "Item Belt Mk 3",
+      ],
+      "link": "6->2",
+      "upgradeTypes": [
+        0,
+        1,
+        2,
+      ],
+    },
+    {
+      "carriesItem": null,
+      "instance": [
+        1,
+        "Item Belt Mk 2",
+      ],
+      "link": "8->9",
+      "upgradeTypes": [
+        0,
+        1,
+        2,
+      ],
+    },
+    {
+      "carriesItem": null,
+      "instance": [
+        0,
+        "Item Belt Mk 1",
+      ],
+      "link": "11->6",
+      "upgradeTypes": [
+        0,
+        1,
+        2,
+      ],
+    },
+    {
+      "carriesItem": null,
+      "instance": [
+        0,
+        "Item Belt Mk 1",
+      ],
+      "link": "12->1",
+      "upgradeTypes": [
+        0,
+        1,
+        2,
+      ],
+    },
+    {
+      "carriesItem": null,
+      "instance": [
+        0,
+        "Item Belt Mk 1",
+      ],
+      "link": "12->11",
+      "upgradeTypes": [
+        0,
+        1,
+        2,
+      ],
+    },
+    {
+      "carriesItem": null,
+      "instance": [
+        0,
+        "Item Belt Mk 1",
+      ],
+      "link": "12->5",
+      "upgradeTypes": [
+        0,
+        1,
+        2,
+      ],
+    },
+    {
+      "carriesItem": null,
+      "instance": [
+        0,
+        "Item Belt Mk 1",
+      ],
+      "link": "15->17",
+      "upgradeTypes": [
+        0,
+        1,
+        2,
+      ],
+    },
+    {
+      "carriesItem": null,
+      "instance": [
+        0,
+        "Item Belt Mk 1",
+      ],
+      "link": "16->17",
+      "upgradeTypes": [
+        0,
+        1,
+        2,
+      ],
+    },
+    {
+      "carriesItem": null,
+      "instance": [
+        0,
+        "Item Belt Mk 1",
+      ],
+      "link": "14->17",
+      "upgradeTypes": [
+        0,
+        1,
+        2,
+      ],
+    },
+    {
+      "carriesItem": null,
+      "instance": [
+        1,
+        "Item Belt Mk 2",
+      ],
+      "link": "17->12",
+      "upgradeTypes": [
+        0,
+        1,
+        2,
+      ],
+    },
+    {
+      "carriesItem": null,
+      "instance": [
+        0,
+        "Item Belt Mk 1",
+      ],
+      "link": "9->15",
+      "upgradeTypes": [
+        0,
+        1,
+        2,
+      ],
+    },
+    {
+      "carriesItem": null,
+      "instance": [
+        0,
+        "Item Belt Mk 1",
+      ],
+      "link": "9->16",
+      "upgradeTypes": [
+        0,
+        1,
+        2,
+      ],
+    },
+    {
+      "carriesItem": null,
+      "instance": [
+        0,
+        "Item Belt Mk 1",
+      ],
+      "link": "9->14",
+      "upgradeTypes": [
+        0,
+        1,
+        2,
+      ],
+    },
+  ],
+  "nodes": [
+    {
+      "allowedIn": [
+        108,
+        68,
+      ],
+      "allowedOut": [
+        74,
+      ],
+      "id": 0,
+      "instance": [
+        13,
+        "Assembler Mk.1",
+      ],
+      "machine": [
+        3,
+        "Assembler",
+      ],
+      "overclock": 7,
+      "position": [
+        1400,
+        400,
+        1400,
+        400,
+      ],
+      "purity": null,
+      "recipe": [
+        126,
+        "Modular Frame",
+      ],
+      "storage": null,
+      "transportType": null,
+      "upgradeTypes": [
+        13,
+      ],
+    },
+    {
+      "allowedIn": [
+        65,
+      ],
+      "allowedOut": [
+        68,
+      ],
+      "id": 1,
+      "instance": [
+        12,
+        "Constructor Mk.1",
+      ],
+      "machine": [
+        2,
+        "Constructor",
+      ],
+      "overclock": 250,
+      "position": [
+        1200,
+        100,
+        1200,
+        100,
+      ],
+      "purity": null,
+      "recipe": [
+        1,
+        "Iron Rod",
+      ],
+      "storage": null,
+      "transportType": null,
+      "upgradeTypes": [
+        12,
+      ],
+    },
+    {
+      "allowedIn": [
+        67,
+        114,
+      ],
+      "allowedOut": [
+        108,
+      ],
+      "id": 2,
+      "instance": [
+        13,
+        "Assembler Mk.1",
+      ],
+      "machine": [
+        3,
+        "Assembler",
+      ],
+      "overclock": 17,
+      "position": [
+        1200,
+        700,
+        1200,
+        700,
+      ],
+      "purity": null,
+      "recipe": [
+        9,
+        "Reinforced Iron Plate",
+      ],
+      "storage": null,
+      "transportType": null,
+      "upgradeTypes": [
+        13,
+      ],
+    },
+    {
+      "allowedIn": [
+        65,
+      ],
+      "allowedOut": [
+        67,
+      ],
+      "id": 5,
+      "instance": [
+        12,
+        "Constructor Mk.1",
+      ],
+      "machine": [
+        2,
+        "Constructor",
+      ],
+      "overclock": 23,
+      "position": [
+        1200,
+        400,
+        1200,
+        400,
+      ],
+      "purity": null,
+      "recipe": [
+        0,
+        "Iron Plate",
+      ],
+      "storage": null,
+      "transportType": null,
+      "upgradeTypes": [
+        12,
+      ],
+    },
+    {
+      "allowedIn": [
+        68,
+      ],
+      "allowedOut": [
+        114,
+      ],
+      "id": 6,
+      "instance": [
+        12,
+        "Constructor Mk.1",
+      ],
+      "machine": [
+        2,
+        "Constructor",
+      ],
+      "overclock": 134,
+      "position": [
+        900,
+        700,
+        900,
+        700,
+      ],
+      "purity": null,
+      "recipe": [
+        10,
+        "Screws",
+      ],
+      "storage": null,
+      "transportType": null,
+      "upgradeTypes": [
+        12,
+      ],
+    },
+    {
+      "allowedIn": [],
+      "allowedOut": [
+        66,
+      ],
+      "id": 8,
+      "instance": [
+        4,
+        "Miner Mk.1",
+      ],
+      "machine": [
+        11,
+        "Miner",
+      ],
+      "overclock": 100,
+      "position": [
+        100,
+        400,
+        100,
+        400,
+      ],
+      "purity": "Pure",
+      "recipe": [
+        1,
+        "Iron Ore",
+      ],
+      "storage": null,
+      "transportType": null,
+      "upgradeTypes": [
+        4,
+        5,
+        6,
+      ],
+    },
+    {
+      "allowedIn": [],
+      "allowedOut": [],
+      "id": 9,
+      "instance": [
+        2,
+        "Splitter",
+      ],
+      "machine": [
+        17,
+        "Logistic",
+      ],
+      "overclock": 100,
+      "position": [
+        300,
+        400,
+        300,
+        400,
+      ],
+      "purity": null,
+      "recipe": [
+        2,
+        "Splitter",
+      ],
+      "storage": null,
+      "transportType": null,
+      "upgradeTypes": [
+        2,
+      ],
+    },
+    {
+      "allowedIn": [
+        65,
+      ],
+      "allowedOut": [
+        68,
+      ],
+      "id": 11,
+      "instance": [
+        12,
+        "Constructor Mk.1",
+      ],
+      "machine": [
+        2,
+        "Constructor",
+      ],
+      "overclock": 134,
+      "position": [
+        900,
+        400,
+        900,
+        400,
+      ],
+      "purity": null,
+      "recipe": [
+        1,
+        "Iron Rod",
+      ],
+      "storage": null,
+      "transportType": null,
+      "upgradeTypes": [
+        12,
+      ],
+    },
+    {
+      "allowedIn": [],
+      "allowedOut": [],
+      "id": 12,
+      "instance": [
+        2,
+        "Splitter",
+      ],
+      "machine": [
+        17,
+        "Logistic",
+      ],
+      "overclock": 100,
+      "position": [
+        900,
+        100,
+        900,
+        100,
+      ],
+      "purity": null,
+      "recipe": [
+        2,
+        "Splitter",
+      ],
+      "storage": null,
+      "transportType": null,
+      "upgradeTypes": [
+        2,
+      ],
+    },
+    {
+      "allowedIn": [
+        66,
+      ],
+      "allowedOut": [
+        65,
+      ],
+      "id": 14,
+      "instance": [
+        10,
+        "Smelter Mk.1",
+      ],
+      "machine": [
+        0,
+        "Smelter",
+      ],
+      "overclock": 67,
+      "position": [
+        300,
+        100,
+        300,
+        100,
+      ],
+      "purity": null,
+      "recipe": [
+        2,
+        "Iron Ingot",
+      ],
+      "storage": null,
+      "transportType": null,
+      "upgradeTypes": [
+        10,
+      ],
+    },
+    {
+      "allowedIn": [
+        66,
+      ],
+      "allowedOut": [
+        65,
+      ],
+      "id": 15,
+      "instance": [
+        10,
+        "Smelter Mk.1",
+      ],
+      "machine": [
+        0,
+        "Smelter",
+      ],
+      "overclock": 67,
+      "position": [
+        700,
+        700,
+        700,
+        700,
+      ],
+      "purity": null,
+      "recipe": [
+        2,
+        "Iron Ingot",
+      ],
+      "storage": null,
+      "transportType": null,
+      "upgradeTypes": [
+        10,
+      ],
+    },
+    {
+      "allowedIn": [
+        66,
+      ],
+      "allowedOut": [
+        65,
+      ],
+      "id": 16,
+      "instance": [
+        10,
+        "Smelter Mk.1",
+      ],
+      "machine": [
+        0,
+        "Smelter",
+      ],
+      "overclock": 67,
+      "position": [
+        500,
+        400,
+        500,
+        400,
+      ],
+      "purity": null,
+      "recipe": [
+        2,
+        "Iron Ingot",
+      ],
+      "storage": null,
+      "transportType": null,
+      "upgradeTypes": [
+        10,
+      ],
+    },
+    {
+      "allowedIn": [],
+      "allowedOut": [],
+      "id": 17,
+      "instance": [
+        3,
+        "Merger",
+      ],
+      "machine": [
+        17,
+        "Logistic",
+      ],
+      "overclock": 100,
+      "position": [
+        700,
+        100,
+        700,
+        100,
+      ],
+      "purity": null,
+      "recipe": [
+        3,
+        "Merger",
+      ],
+      "storage": null,
+      "transportType": null,
+      "upgradeTypes": [
+        3,
+      ],
+    },
+  ],
+  "version": 0.02,
+}
+`;
+
+exports[`old saves still load > 0.02 mixed graph share code 1`] = `
+{
+  "links": [
+    {
+      "carriesItem": 138,
+      "instance": [
+        4,
+        "Pipeline Mk.2",
+      ],
+      "link": "1->3",
+      "upgradeTypes": [
+        3,
+        4,
+      ],
+    },
+    {
+      "carriesItem": null,
+      "instance": [
+        2,
+        "Item Belt Mk 3",
+      ],
+      "link": "2->3",
+      "upgradeTypes": [
+        0,
+        1,
+        2,
+      ],
+    },
+    {
+      "carriesItem": 7,
+      "instance": [
+        3,
+        "Pipeline Mk.1",
+      ],
+      "link": "3->4",
+      "upgradeTypes": [
+        3,
+        4,
+      ],
+    },
+    {
+      "carriesItem": 115,
+      "instance": [
+        1,
+        "Item Belt Mk 2",
+      ],
+      "link": "3->5",
+      "upgradeTypes": [
+        0,
+        1,
+        2,
+      ],
+    },
+    {
+      "carriesItem": 114,
+      "instance": [
+        0,
+        "Item Belt Mk 1",
+      ],
+      "link": "6->7",
+      "upgradeTypes": [
+        0,
+        1,
+        2,
+      ],
+    },
+    {
+      "carriesItem": null,
+      "instance": [
+        0,
+        "Item Belt Mk 1",
+      ],
+      "link": "7->8",
+      "upgradeTypes": [
+        0,
+        1,
+        2,
+      ],
+    },
+    {
+      "carriesItem": null,
+      "instance": [
+        0,
+        "Item Belt Mk 1",
+      ],
+      "link": "9->8",
+      "upgradeTypes": [
+        0,
+        1,
+        2,
+      ],
+    },
+  ],
+  "nodes": [
+    {
+      "allowedIn": [],
+      "allowedOut": [
+        138,
+      ],
+      "id": 1,
+      "instance": [
+        8,
+        "Water Extractor",
+      ],
+      "machine": [
+        13,
+        "Water Extractor",
+      ],
+      "overclock": 100,
+      "position": [
+        10.5,
+        20,
+        10.5,
+        20,
+      ],
+      "purity": "Normal",
+      "recipe": [
+        11,
+        "Water",
+      ],
+      "storage": null,
+      "transportType": null,
+      "upgradeTypes": [
+        8,
+      ],
+    },
+    {
+      "allowedIn": [],
+      "allowedOut": [
+        15,
+      ],
+      "id": 2,
+      "instance": [
+        5,
+        "Miner Mk.2",
+      ],
+      "machine": [
+        11,
+        "Miner",
+      ],
+      "overclock": 150,
+      "position": [
+        30,
+        40,
+        null,
+        null,
+      ],
+      "purity": "Pure",
+      "recipe": [
+        7,
+        "Bauxite",
+      ],
+      "storage": null,
+      "transportType": null,
+      "upgradeTypes": [
+        4,
+        5,
+        6,
+      ],
+    },
+    {
+      "allowedIn": [
+        15,
+        138,
+      ],
+      "allowedOut": [
+        7,
+        115,
+      ],
+      "id": 3,
+      "instance": [
+        15,
+        "Oil Refinery",
+      ],
+      "machine": [
+        5,
+        "Refinery",
+      ],
+      "overclock": 100,
+      "position": [
+        50,
+        60,
+        50,
+        60,
+      ],
+      "purity": null,
+      "recipe": [
+        96,
+        "Alumina Solution",
+      ],
+      "storage": null,
+      "transportType": null,
+      "upgradeTypes": [
+        15,
+      ],
+    },
+    {
+      "allowedIn": [],
+      "allowedOut": [],
+      "id": 4,
+      "instance": [
+        0,
+        "Container Mk.1",
+      ],
+      "machine": [
+        16,
+        "Container",
+      ],
+      "overclock": 100,
+      "position": [
+        70,
+        80,
+        70,
+        80,
+      ],
+      "purity": null,
+      "recipe": null,
+      "storage": {
+        "itemId": 7,
+        "mode": "sink",
+        "rate": 60,
+      },
+      "transportType": "pipe",
+      "upgradeTypes": [
+        0,
+        1,
+      ],
+    },
+    {
+      "allowedIn": [],
+      "allowedOut": [],
+      "id": 5,
+      "instance": [
+        1,
+        "Container Mk.2",
+      ],
+      "machine": [
+        16,
+        "Container",
+      ],
+      "overclock": 100,
+      "position": [
+        90,
+        80,
+        90,
+        80,
+      ],
+      "purity": null,
+      "recipe": null,
+      "storage": {
+        "itemId": null,
+        "mode": "sink",
+        "rate": 60,
+      },
+      "transportType": null,
+      "upgradeTypes": [
+        0,
+        1,
+      ],
+    },
+    {
+      "allowedIn": [],
+      "allowedOut": [
+        114,
+      ],
+      "id": 6,
+      "instance": [
+        0,
+        "Container Mk.1",
+      ],
+      "machine": [
+        16,
+        "Container",
+      ],
+      "overclock": 100,
+      "position": [
+        0,
+        0,
+        0,
+        0,
+      ],
+      "purity": null,
+      "recipe": null,
+      "storage": {
+        "itemId": 114,
+        "mode": "source",
+        "rate": 80,
+      },
+      "transportType": "belt",
+      "upgradeTypes": [
+        0,
+        1,
+      ],
+    },
+    {
+      "allowedIn": [
+        67,
+        114,
+      ],
+      "allowedOut": [
+        108,
+      ],
+      "id": 7,
+      "instance": [
+        13,
+        "Assembler Mk.1",
+      ],
+      "machine": [
+        3,
+        "Assembler",
+      ],
+      "overclock": 100,
+      "position": [
+        0,
+        100,
+        0,
+        100,
+      ],
+      "purity": null,
+      "recipe": [
+        9,
+        "Reinforced Iron Plate",
+      ],
+      "storage": null,
+      "transportType": null,
+      "upgradeTypes": [
+        13,
+      ],
+    },
+    {
+      "allowedIn": [],
+      "allowedOut": [],
+      "id": 8,
+      "instance": [
+        3,
+        "Merger",
+      ],
+      "machine": [
+        17,
+        "Logistic",
+      ],
+      "overclock": 100,
+      "position": [
+        0,
+        200,
+        0,
+        200,
+      ],
+      "purity": null,
+      "recipe": [
+        3,
+        "Merger",
+      ],
+      "storage": null,
+      "transportType": null,
+      "upgradeTypes": [
+        3,
+      ],
+    },
+    {
+      "allowedIn": [
+        65,
+      ],
+      "allowedOut": [
+        114,
+      ],
+      "id": 9,
+      "instance": [
+        12,
+        "Constructor Mk.1",
+      ],
+      "machine": [
+        2,
+        "Constructor",
+      ],
+      "overclock": 100,
+      "position": [
+        0,
+        300,
+        0,
+        300,
+      ],
+      "purity": null,
+      "recipe": [
+        166,
+        "Alternate: Cast Screws",
+      ],
+      "storage": null,
+      "transportType": null,
+      "upgradeTypes": [
+        12,
+      ],
+    },
+    {
+      "allowedIn": [
+        18,
+        124,
+      ],
+      "allowedOut": [
+        149,
+      ],
+      "id": 10,
+      "instance": [
+        13,
+        "Assembler Mk.1",
+      ],
+      "machine": [
+        3,
+        "Assembler",
+      ],
+      "overclock": 100,
+      "position": [
+        0,
+        400,
+        0,
+        400,
+      ],
+      "purity": null,
+      "recipe": [
+        272,
+        "Nobelisk",
+      ],
+      "storage": null,
+      "transportType": null,
+      "upgradeTypes": [
+        13,
+      ],
+    },
+  ],
+  "version": 0.02,
+}
+`;
