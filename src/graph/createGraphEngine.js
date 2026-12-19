@@ -12,6 +12,7 @@ import { appendMarkerAttributes } from "./markerActions";
 import {
     add_node,
     assignMissingIds,
+    editEfficiencyArc,
     nextFreeId,
     updateAllOverclockCalculations,
 } from "./nodeActions";
@@ -301,13 +302,19 @@ export function createGraphEngine(parentAccessor) {
     // Share code for the current graph (the part of a share link after '#').
     t.buildShareCode = () => buildShareCode(toCompact(t.graphData));
 
+    // analyzeGraph only computes; repaint the arcs from its results.
+    const repaintEfficiencyArcs = () =>
+        editEfficiencyArc("efficiency", 59, 322);
+
     t.analyze = () => {
         analyzeGraph.call(t);
+        repaintEfficiencyArcs();
         t.updateGraphHelper();
     };
 
     t.optimize = () => {
         analyzeGraph.call(t, true);
+        repaintEfficiencyArcs();
         updateAllOverclockCalculations();
         t.updateGraphHelper();
     };

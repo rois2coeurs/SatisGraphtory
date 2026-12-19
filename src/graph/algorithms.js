@@ -1,75 +1,196 @@
-export const strongly_connected_components_standalone = function (graph) {
-    const index_counter = ["0"];
+import TinyQueue from "./TinyQueue";
+import { isLogisticOrContainer } from "./nodeKinds";
+
+// Strongly connected components (Tarjan), iterative so long chains cannot
+// overflow the call stack. `graph` maps a node id to an iterable of successor
+// ids (ids are strings). Successors that are not keys of `graph` are nodes
+// without outgoing links. Components come out in Tarjan order (a component
+// is emitted after every component reachable from it), each listing its
+// nodes in stack-pop order.
+export const stronglyConnectedComponents = (graph) => {
+    const index = new Map();
+    const lowlink = new Map();
     const stack = [];
-    const lowlink = {};
-    const index = {};
+    const onStack = new Set();
     const result = [];
+    let counter = 0;
 
-    const _strong_connect = function (node) {
-        index[node] = index_counter[0];
-        lowlink[node] = index_counter[0];
-        index_counter[0] = (parseInt(index_counter[0], 10) + 1).toString();
+    const enter = (node) => {
+        index.set(node, counter);
+        lowlink.set(node, counter);
+        counter += 1;
         stack.push(node);
-
-        const successors = graph[node] || [];
-        successors.forEach((successor) => {
-            if (!Object.keys(index).includes(successor)) {
-                _strong_connect(successor);
-                if (
-                    lowlink[node] === undefined ||
-                    lowlink[successor] === undefined
-                ) {
-                    throw new Error(
-                        "Not defined: " +
-                            node +
-                            " " +
-                            successor +
-                            " " +
-                            JSON.stringify(lowlink),
-                    );
-                }
-                lowlink[node] = Math.min(
-                    parseInt(lowlink[node], 10),
-                    parseInt(lowlink[successor], 10),
-                ).toString();
-            } else if (stack.includes(successor)) {
-                if (
-                    lowlink[node] === undefined ||
-                    lowlink[successor] === undefined
-                ) {
-                    throw new Error(
-                        "Not defined: " +
-                            node +
-                            " " +
-                            successor +
-                            " " +
-                            JSON.stringify(lowlink) +
-                            " " +
-                            JSON.stringify(index),
-                    );
-                }
-                lowlink[node] = Math.min(
-                    parseInt(lowlink[node], 10),
-                    parseInt(index[successor], 10),
-                ).toString();
-            }
-        });
-
-        if (lowlink[node] === index[node]) {
-            const connected_component = [];
-            while (true) {
-                const successor = stack.pop();
-                connected_component.push(successor);
-                if (successor === node) break;
-            }
-            result.push(connected_component.slice());
-        }
+        onStack.add(node);
+        return { node, successors: (graph[node] || [])[Symbol.iterator]() };
     };
-    Object.keys(graph).forEach((node) => {
-        if (!Object.keys(index).includes(node)) {
-            _strong_connect(node);
+
+    Object.keys(graph).forEach((root) => {
+        if (index.has(root)) return;
+        const frames = [enter(root)];
+        while (frames.length) {
+            const frame = frames[frames.length - 1];
+            const next = frame.successors.next();
+            if (!next.done) {
+                const successor = next.value;
+                if (!index.has(successor)) {
+                    frames.push(enter(successor));
+                } else if (onStack.has(successor)) {
+                    lowlink.set(
+                        frame.node,
+                        Math.min(lowlink.get(frame.node), index.get(successor)),
+                    );
+                }
+                continue;
+            }
+
+            const { node } = frame;
+            frames.pop();
+            if (frames.length) {
+                const parent = frames[frames.length - 1].node;
+                lowlink.set(
+                    parent,
+                    Math.min(lowlink.get(parent), lowlink.get(node)),
+                );
+            }
+            if (lowlink.get(node) === index.get(node)) {
+                const component = [];
+                let member;
+                do {
+                    member = stack.pop();
+                    onStack.delete(member);
+                    component.push(member);
+                } while (member !== node);
+                result.push(component);
+            }
         }
     });
 
     return result;
+};
+
+// --- condensation (graph of strongly connected components) ---------------
+//
+// analyzeGraph and recalculateStorageContainers both walk the graph one
+// strongly connected component ("group") at a time, in topological order of
+// the condensed graph, so loops are handled as a single unit.
+
+// Nodes that have at least one link (keys of nodeIn / nodeOut), resolved to
+// node objects. Ids are compared as strings, first matching node wins.
+export const connectedNodes = (nodes, nodeIn, nodeOut) => {
+    const byId = new Map();
+    nodes.forEach((node) => {
+        const key = node.id.toString();
+        if (!byId.has(key)) byId.set(key, node);
+    });
+    const ids = new Set(Object.keys(nodeIn));
+    Object.keys(nodeOut).forEach((id) => ids.add(id));
+    return Array.from(ids).map((id) => byId.get(id));
+};
+
+// node id -> its outgoing links, in graphData order.
+export const linksBySource = (links) => {
+    const bySource = new Map();
+    links.forEach((link) => {
+        const id = link.source.id;
+        if (!bySource.has(id)) bySource.set(id, []);
+        bySource.get(id).push(link);
+    });
+    return bySource;
+};
+
+// Item fields derived from the links, recomputed by every pass. Infinite
+// sources (storage sources) keep the items their configuration gives them.
+export const resetDerivedItemFields = (node) => {
+    node.childProvides = [];
+    node.hasSources = new Set();
+    if (!node.infiniteSource) {
+        node.containedItems = [];
+    }
+    if (isLogisticOrContainer(node)) {
+        node.allowedIn = [];
+        if (!node.infiniteSource) {
+            node.allowedOut = [];
+        }
+    }
+};
+
+// Condenses the graph given as nodeOut (node id -> target nodes).
+// Returns:
+//  - groups: group index -> node objects of that component
+//  - groupOf: node id -> group index
+//  - outgoing / incoming: group index -> Set of neighbouring group indexes
+//    (self-loops excluded). Every group with an outgoing link has an
+//    `incoming` entry, possibly empty.
+export const buildCondensation = (nodeOut, nodes) => {
+    const nodeById = {};
+    nodes.forEach((node) => {
+        nodeById[node.id] = node;
+    });
+
+    const nodeOutWithSets = {};
+    Object.keys(nodeOut).forEach((key) => {
+        nodeOutWithSets[key] = new Set(
+            nodeOut[key].map((elem) => elem.id.toString()),
+        );
+    });
+
+    const groups = {};
+    const groupOf = {};
+    stronglyConnectedComponents(nodeOutWithSets).forEach(
+        (list, index) => {
+            groups[index] = list.map((id) => nodeById[id]);
+            list.forEach((id) => {
+                groupOf[id] = index;
+            });
+        },
+    );
+
+    const outgoing = {};
+    const incoming = {};
+    Object.keys(nodeOut).forEach((node) => {
+        const group = groupOf[node];
+        outgoing[group] = outgoing[group] || new Set();
+        incoming[group] = incoming[group] || new Set();
+        nodeOut[node].forEach((target) => {
+            const targetGroup = groupOf[target.id];
+            if (targetGroup === group) return;
+            outgoing[group].add(targetGroup);
+            incoming[targetGroup] = incoming[targetGroup] || new Set();
+            incoming[targetGroup].add(group);
+        });
+    });
+
+    return { groups, groupOf, outgoing, incoming };
+};
+
+// Calls visit(groupKey) for every group of the condensation, sources first
+// (fewest unvisited predecessors first). Group keys are strings. Returns the
+// visit order.
+export const forEachInTopoOrder = (condensation, visit) => {
+    const incoming = {};
+    Object.keys(condensation.incoming).forEach((key) => {
+        incoming[key] = new Set(condensation.incoming[key]);
+    });
+
+    const queue = new TinyQueue(
+        Array.from(
+            new Set([
+                ...Object.keys(condensation.outgoing),
+                ...Object.keys(incoming),
+            ]),
+        ),
+        (a, b) => (incoming[a] || []).size - (incoming[b] || []).size,
+    );
+
+    const order = [];
+    while (queue.size()) {
+        const group = queue.pop();
+        order.push(group);
+        visit(group);
+        Object.keys(incoming).forEach((key) => {
+            incoming[key].delete(parseInt(group, 10));
+        });
+        queue.reheapify();
+    }
+    return order;
 };
