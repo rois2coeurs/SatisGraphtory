@@ -1,6 +1,7 @@
 // Rate solver: computes how many items per minute every machine produces
 // and every belt / pipe carries. No DOM, no d3: results are written on the
-// node and link objects (efficiency, overclock, optimumOverclock,
+// node and link objects (efficiency, overclock, optimumOverclock (percent,
+// like overclock),
 // itemsPerMinute, itemThroughPut, internalError on nodes; itemThroughPut,
 // forceOverwritable on links) and the renderer reads them from there.
 //
@@ -108,7 +109,7 @@ const calcExtractor = (node, origin, nodeSpeed, overclock) => {
 
     node.efficiency = 1;
     node.itemsPerMinute = { [throughput.item]: maxThroughput };
-    node.optimumOverclock = MAX_OVERCLOCK;
+    node.optimumOverclock = MAX_OVERCLOCK * 100;
     node.itemThroughPut = {
         [throughput.item]: { max: maxThroughput, actual: maxThroughput },
     };
@@ -176,7 +177,7 @@ const calcInfiniteSource = (node, origin) => {
 
     node.efficiency = efficiency;
     node.itemsPerMinute = itemsPerMinuteByItem;
-    node.optimumOverclock = 1.0;
+    node.optimumOverclock = 100;
     node.itemThroughPut = itemThroughPut;
     return entries;
 };

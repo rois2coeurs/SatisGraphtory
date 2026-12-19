@@ -68,7 +68,7 @@ exports[`rate calculation (characterization) > chain, optimize=false 1`] = `
         "itemsPerMinute": {
           "66": 60,
         },
-        "optimumOverclock": 2.5,
+        "optimumOverclock": 250,
         "overclock": 100,
       },
       "2": {
@@ -166,7 +166,7 @@ exports[`rate calculation (characterization) > chain, optimize=false 1`] = `
         "itemsPerMinute": {
           "66": 60,
         },
-        "optimumOverclock": 2.5,
+        "optimumOverclock": 250,
         "overclock": 100,
       },
       "2": {
@@ -324,7 +324,7 @@ exports[`rate calculation (characterization) > chain, optimize=true 1`] = `
         "itemsPerMinute": {
           "66": 60,
         },
-        "optimumOverclock": 2.5,
+        "optimumOverclock": 250,
         "overclock": 100,
       },
       "2": {
@@ -422,7 +422,7 @@ exports[`rate calculation (characterization) > chain, optimize=true 1`] = `
         "itemsPerMinute": {
           "66": 60,
         },
-        "optimumOverclock": 2.5,
+        "optimumOverclock": 250,
         "overclock": 100,
       },
       "2": {
@@ -1022,7 +1022,7 @@ exports[`rate calculation (characterization) > default graph, optimize=false 1`]
         "itemsPerMinute": {
           "66": 120,
         },
-        "optimumOverclock": 2.5,
+        "optimumOverclock": 250,
         "overclock": 100,
       },
       "9": {
@@ -1397,7 +1397,7 @@ exports[`rate calculation (characterization) > default graph, optimize=false 1`]
         "itemsPerMinute": {
           "66": 120,
         },
-        "optimumOverclock": 2.5,
+        "optimumOverclock": 250,
         "overclock": 100,
       },
       "9": {
@@ -1947,7 +1947,7 @@ exports[`rate calculation (characterization) > default graph, optimize=true 1`] 
         "itemsPerMinute": {
           "66": 120,
         },
-        "optimumOverclock": 2.5,
+        "optimumOverclock": 250,
         "overclock": 100,
       },
       "9": {
@@ -2322,7 +2322,7 @@ exports[`rate calculation (characterization) > default graph, optimize=true 1`] 
         "itemsPerMinute": {
           "66": 120,
         },
-        "optimumOverclock": 2.5,
+        "optimumOverclock": 250,
         "overclock": 100,
       },
       "9": {
@@ -2535,7 +2535,7 @@ exports[`rate calculation (characterization) > fluids, optimize=false 1`] = `
         "itemsPerMinute": {
           "138": 72,
         },
-        "optimumOverclock": 2.5,
+        "optimumOverclock": 250,
         "overclock": 100,
       },
       "10": {
@@ -2652,7 +2652,7 @@ exports[`rate calculation (characterization) > fluids, optimize=false 1`] = `
         "itemsPerMinute": {
           "15": 240,
         },
-        "optimumOverclock": 2.5,
+        "optimumOverclock": 250,
         "overclock": 100,
       },
       "3": {
@@ -2760,7 +2760,7 @@ exports[`rate calculation (characterization) > fluids, optimize=false 1`] = `
         "itemsPerMinute": {
           "25": 60,
         },
-        "optimumOverclock": 2.5,
+        "optimumOverclock": 250,
         "overclock": 100,
       },
       "7": {
@@ -2825,7 +2825,7 @@ exports[`rate calculation (characterization) > fluids, optimize=false 1`] = `
         "itemsPerMinute": {
           "34": 240,
         },
-        "optimumOverclock": 2.5,
+        "optimumOverclock": 250,
         "overclock": 100,
       },
     },
@@ -2852,7 +2852,7 @@ exports[`rate calculation (characterization) > fluids, optimize=false 1`] = `
         "itemsPerMinute": {
           "138": 72,
         },
-        "optimumOverclock": 2.5,
+        "optimumOverclock": 250,
         "overclock": 100,
       },
       "10": {
@@ -2991,7 +2991,7 @@ exports[`rate calculation (characterization) > fluids, optimize=false 1`] = `
         "itemsPerMinute": {
           "15": 240,
         },
-        "optimumOverclock": 2.5,
+        "optimumOverclock": 250,
         "overclock": 100,
       },
       "3": {
@@ -3110,7 +3110,7 @@ exports[`rate calculation (characterization) > fluids, optimize=false 1`] = `
         "itemsPerMinute": {
           "25": 60,
         },
-        "optimumOverclock": 2.5,
+        "optimumOverclock": 250,
         "overclock": 100,
       },
       "7": {
@@ -3197,7 +3197,7 @@ exports[`rate calculation (characterization) > fluids, optimize=false 1`] = `
         "itemsPerMinute": {
           "34": 240,
         },
-        "optimumOverclock": 2.5,
+        "optimumOverclock": 250,
         "overclock": 100,
       },
     },
@@ -3378,7 +3378,7 @@ exports[`rate calculation (characterization) > fluids, optimize=true 1`] = `
         "itemsPerMinute": {
           "138": 72,
         },
-        "optimumOverclock": 2.5,
+        "optimumOverclock": 250,
         "overclock": 100,
       },
       "10": {
@@ -3495,7 +3495,7 @@ exports[`rate calculation (characterization) > fluids, optimize=true 1`] = `
         "itemsPerMinute": {
           "15": 240,
         },
-        "optimumOverclock": 2.5,
+        "optimumOverclock": 250,
         "overclock": 100,
       },
       "3": {
@@ -3603,7 +3603,7 @@ exports[`rate calculation (characterization) > fluids, optimize=true 1`] = `
         "itemsPerMinute": {
           "25": 60,
         },
-        "optimumOverclock": 2.5,
+        "optimumOverclock": 250,
         "overclock": 100,
       },
       "7": {
@@ -3668,7 +3668,7 @@ exports[`rate calculation (characterization) > fluids, optimize=true 1`] = `
         "itemsPerMinute": {
           "34": 240,
         },
-        "optimumOverclock": 2.5,
+        "optimumOverclock": 250,
         "overclock": 100,
       },
     },
@@ -3695,7 +3695,7 @@ exports[`rate calculation (characterization) > fluids, optimize=true 1`] = `
         "itemsPerMinute": {
           "138": 72,
         },
-        "optimumOverclock": 2.5,
+        "optimumOverclock": 250,
         "overclock": 100,
       },
       "10": {
@@ -3834,7 +3834,7 @@ exports[`rate calculation (characterization) > fluids, optimize=true 1`] = `
         "itemsPerMinute": {
           "15": 240,
         },
-        "optimumOverclock": 2.5,
+        "optimumOverclock": 250,
         "overclock": 100,
       },
       "3": {
@@ -3953,7 +3953,7 @@ exports[`rate calculation (characterization) > fluids, optimize=true 1`] = `
         "itemsPerMinute": {
           "25": 60,
         },
-        "optimumOverclock": 2.5,
+        "optimumOverclock": 250,
         "overclock": 100,
       },
       "7": {
@@ -4040,7 +4040,7 @@ exports[`rate calculation (characterization) > fluids, optimize=true 1`] = `
         "itemsPerMinute": {
           "34": 240,
         },
-        "optimumOverclock": 2.5,
+        "optimumOverclock": 250,
         "overclock": 100,
       },
     },
@@ -4610,7 +4610,7 @@ exports[`rate calculation (characterization) > longChain, optimize=false 1`] = `
         "itemsPerMinute": {
           "66": 120,
         },
-        "optimumOverclock": 2.5,
+        "optimumOverclock": 250,
         "overclock": 100,
       },
       "1": {
@@ -5502,7 +5502,7 @@ exports[`rate calculation (characterization) > longChain, optimize=false 1`] = `
         "itemsPerMinute": {
           "66": 120,
         },
-        "optimumOverclock": 2.5,
+        "optimumOverclock": 250,
         "overclock": 100,
       },
       "1": {
@@ -7377,7 +7377,7 @@ exports[`rate calculation (characterization) > longChain, optimize=true 1`] = `
         "itemsPerMinute": {
           "66": 120,
         },
-        "optimumOverclock": 2.5,
+        "optimumOverclock": 250,
         "overclock": 100,
       },
       "1": {
@@ -8269,7 +8269,7 @@ exports[`rate calculation (characterization) > longChain, optimize=true 1`] = `
         "itemsPerMinute": {
           "66": 120,
         },
-        "optimumOverclock": 2.5,
+        "optimumOverclock": 250,
         "overclock": 100,
       },
       "1": {
@@ -9675,7 +9675,7 @@ exports[`rate calculation (characterization) > loop, optimize=false 1`] = `
         "itemsPerMinute": {
           "66": 120,
         },
-        "optimumOverclock": 2.5,
+        "optimumOverclock": 250,
         "overclock": 100,
       },
       "2": {
@@ -9780,7 +9780,7 @@ exports[`rate calculation (characterization) > loop, optimize=false 1`] = `
         "itemsPerMinute": {
           "66": 120,
         },
-        "optimumOverclock": 2.5,
+        "optimumOverclock": 250,
         "overclock": 100,
       },
       "2": {
@@ -9992,7 +9992,7 @@ exports[`rate calculation (characterization) > loop, optimize=true 1`] = `
         "itemsPerMinute": {
           "66": 120,
         },
-        "optimumOverclock": 2.5,
+        "optimumOverclock": 250,
         "overclock": 100,
       },
       "2": {
@@ -10097,7 +10097,7 @@ exports[`rate calculation (characterization) > loop, optimize=true 1`] = `
         "itemsPerMinute": {
           "66": 120,
         },
-        "optimumOverclock": 2.5,
+        "optimumOverclock": 250,
         "overclock": 100,
       },
       "2": {
@@ -10347,7 +10347,7 @@ exports[`rate calculation (characterization) > machineLoop, optimize=false 1`] =
         "itemsPerMinute": {
           "66": 60,
         },
-        "optimumOverclock": 2.5,
+        "optimumOverclock": 250,
         "overclock": 100,
       },
       "2": {
@@ -10498,7 +10498,7 @@ exports[`rate calculation (characterization) > machineLoop, optimize=false 1`] =
         "itemsPerMinute": {
           "66": 60,
         },
-        "optimumOverclock": 2.5,
+        "optimumOverclock": 250,
         "overclock": 100,
       },
       "2": {
@@ -10812,7 +10812,7 @@ exports[`rate calculation (characterization) > machineLoop, optimize=true 1`] = 
         "itemsPerMinute": {
           "66": 60,
         },
-        "optimumOverclock": 2.5,
+        "optimumOverclock": 250,
         "overclock": 100,
       },
       "2": {
@@ -10963,7 +10963,7 @@ exports[`rate calculation (characterization) > machineLoop, optimize=true 1`] = 
         "itemsPerMinute": {
           "66": 60,
         },
-        "optimumOverclock": 2.5,
+        "optimumOverclock": 250,
         "overclock": 100,
       },
       "2": {
@@ -11227,7 +11227,7 @@ exports[`rate calculation (characterization) > overclocked, optimize=false 1`] =
         "itemsPerMinute": {
           "66": 150,
         },
-        "optimumOverclock": 2.5,
+        "optimumOverclock": 250,
         "overclock": 250,
       },
       "2": {
@@ -11350,7 +11350,7 @@ exports[`rate calculation (characterization) > overclocked, optimize=false 1`] =
         "itemsPerMinute": {
           "66": 150,
         },
-        "optimumOverclock": 2.5,
+        "optimumOverclock": 250,
         "overclock": 250,
       },
       "2": {
@@ -11546,7 +11546,7 @@ exports[`rate calculation (characterization) > overclocked, optimize=true 1`] = 
         "itemsPerMinute": {
           "66": 150,
         },
-        "optimumOverclock": 2.5,
+        "optimumOverclock": 250,
         "overclock": 250,
       },
       "2": {
@@ -11669,7 +11669,7 @@ exports[`rate calculation (characterization) > overclocked, optimize=true 1`] = 
         "itemsPerMinute": {
           "66": 150,
         },
-        "optimumOverclock": 2.5,
+        "optimumOverclock": 250,
         "overclock": 250,
       },
       "2": {
@@ -11916,7 +11916,7 @@ exports[`rate calculation (characterization) > resourceLimited, optimize=false 1
         "itemsPerMinute": {
           "66": 30,
         },
-        "optimumOverclock": 2.5,
+        "optimumOverclock": 250,
         "overclock": 100,
       },
       "2": {
@@ -12129,7 +12129,7 @@ exports[`rate calculation (characterization) > resourceLimited, optimize=false 1
         "itemsPerMinute": {
           "66": 30,
         },
-        "optimumOverclock": 2.5,
+        "optimumOverclock": 250,
         "overclock": 100,
       },
       "2": {
@@ -12495,7 +12495,7 @@ exports[`rate calculation (characterization) > resourceLimited, optimize=true 1`
         "itemsPerMinute": {
           "66": 30,
         },
-        "optimumOverclock": 2.5,
+        "optimumOverclock": 250,
         "overclock": 100,
       },
       "2": {
@@ -12708,7 +12708,7 @@ exports[`rate calculation (characterization) > resourceLimited, optimize=true 1`
         "itemsPerMinute": {
           "66": 30,
         },
-        "optimumOverclock": 2.5,
+        "optimumOverclock": 250,
         "overclock": 100,
       },
       "2": {
@@ -13086,7 +13086,7 @@ exports[`rate calculation (characterization) > splitterMerger, optimize=false 1`
         "itemsPerMinute": {
           "66": 240,
         },
-        "optimumOverclock": 2.5,
+        "optimumOverclock": 250,
         "overclock": 100,
       },
       "2": {
@@ -13276,7 +13276,7 @@ exports[`rate calculation (characterization) > splitterMerger, optimize=false 1`
         "itemsPerMinute": {
           "66": 240,
         },
-        "optimumOverclock": 2.5,
+        "optimumOverclock": 250,
         "overclock": 100,
       },
       "2": {
@@ -13638,7 +13638,7 @@ exports[`rate calculation (characterization) > splitterMerger, optimize=true 1`]
         "itemsPerMinute": {
           "66": 240,
         },
-        "optimumOverclock": 2.5,
+        "optimumOverclock": 250,
         "overclock": 100,
       },
       "2": {
@@ -13828,7 +13828,7 @@ exports[`rate calculation (characterization) > splitterMerger, optimize=true 1`]
         "itemsPerMinute": {
           "66": 240,
         },
-        "optimumOverclock": 2.5,
+        "optimumOverclock": 250,
         "overclock": 100,
       },
       "2": {
@@ -14170,7 +14170,7 @@ exports[`rate calculation (characterization) > storage, optimize=false 1`] = `
         "itemsPerMinute": {
           "65": 45,
         },
-        "optimumOverclock": 1,
+        "optimumOverclock": 100,
         "overclock": 100,
       },
       "10": {
@@ -14262,7 +14262,7 @@ exports[`rate calculation (characterization) > storage, optimize=false 1`] = `
         "itemsPerMinute": {
           "65": 200,
         },
-        "optimumOverclock": 1,
+        "optimumOverclock": 100,
         "overclock": 100,
       },
       "5": {
@@ -14333,7 +14333,7 @@ exports[`rate calculation (characterization) > storage, optimize=false 1`] = `
         "itemsPerMinute": {
           "67": 30,
         },
-        "optimumOverclock": 1,
+        "optimumOverclock": 100,
         "overclock": 100,
       },
       "8": {
@@ -14358,7 +14358,7 @@ exports[`rate calculation (characterization) > storage, optimize=false 1`] = `
         "itemsPerMinute": {
           "114": 80,
         },
-        "optimumOverclock": 1,
+        "optimumOverclock": 100,
         "overclock": 100,
       },
       "9": {
@@ -14422,7 +14422,7 @@ exports[`rate calculation (characterization) > storage, optimize=false 1`] = `
         "itemsPerMinute": {
           "65": 45,
         },
-        "optimumOverclock": 1,
+        "optimumOverclock": 100,
         "overclock": 100,
       },
       "10": {
@@ -14541,7 +14541,7 @@ exports[`rate calculation (characterization) > storage, optimize=false 1`] = `
         "itemsPerMinute": {
           "65": 200,
         },
-        "optimumOverclock": 1,
+        "optimumOverclock": 100,
         "overclock": 100,
       },
       "5": {
@@ -14628,7 +14628,7 @@ exports[`rate calculation (characterization) > storage, optimize=false 1`] = `
         "itemsPerMinute": {
           "67": 30,
         },
-        "optimumOverclock": 1,
+        "optimumOverclock": 100,
         "overclock": 100,
       },
       "8": {
@@ -14658,7 +14658,7 @@ exports[`rate calculation (characterization) > storage, optimize=false 1`] = `
         "itemsPerMinute": {
           "114": 80,
         },
-        "optimumOverclock": 1,
+        "optimumOverclock": 100,
         "overclock": 100,
       },
       "9": {
@@ -14820,7 +14820,7 @@ exports[`rate calculation (characterization) > storage, optimize=true 1`] = `
         "itemsPerMinute": {
           "65": 45,
         },
-        "optimumOverclock": 1,
+        "optimumOverclock": 100,
         "overclock": 100,
       },
       "10": {
@@ -14912,7 +14912,7 @@ exports[`rate calculation (characterization) > storage, optimize=true 1`] = `
         "itemsPerMinute": {
           "65": 200,
         },
-        "optimumOverclock": 1,
+        "optimumOverclock": 100,
         "overclock": 100,
       },
       "5": {
@@ -14983,7 +14983,7 @@ exports[`rate calculation (characterization) > storage, optimize=true 1`] = `
         "itemsPerMinute": {
           "67": 30,
         },
-        "optimumOverclock": 1,
+        "optimumOverclock": 100,
         "overclock": 100,
       },
       "8": {
@@ -15008,7 +15008,7 @@ exports[`rate calculation (characterization) > storage, optimize=true 1`] = `
         "itemsPerMinute": {
           "114": 80,
         },
-        "optimumOverclock": 1,
+        "optimumOverclock": 100,
         "overclock": 100,
       },
       "9": {
@@ -15072,7 +15072,7 @@ exports[`rate calculation (characterization) > storage, optimize=true 1`] = `
         "itemsPerMinute": {
           "65": 45,
         },
-        "optimumOverclock": 1,
+        "optimumOverclock": 100,
         "overclock": 100,
       },
       "10": {
@@ -15191,7 +15191,7 @@ exports[`rate calculation (characterization) > storage, optimize=true 1`] = `
         "itemsPerMinute": {
           "65": 200,
         },
-        "optimumOverclock": 1,
+        "optimumOverclock": 100,
         "overclock": 100,
       },
       "5": {
@@ -15278,7 +15278,7 @@ exports[`rate calculation (characterization) > storage, optimize=true 1`] = `
         "itemsPerMinute": {
           "67": 30,
         },
-        "optimumOverclock": 1,
+        "optimumOverclock": 100,
         "overclock": 100,
       },
       "8": {
@@ -15308,7 +15308,7 @@ exports[`rate calculation (characterization) > storage, optimize=true 1`] = `
         "itemsPerMinute": {
           "114": 80,
         },
-        "optimumOverclock": 1,
+        "optimumOverclock": 100,
         "overclock": 100,
       },
       "9": {
