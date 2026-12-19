@@ -1,21 +1,20 @@
 <script setup>
 import { computed } from 'vue';
 import { useExperimentalFeature } from '../graph/util';
+import { useEngine } from '../composables/useEngine';
 
 const nodePhysics = useExperimentalFeature('nodePhysics');
 
-const props = defineProps({
-    engine: { type: Object, required: true },
-});
+const engine = useEngine();
 
 const snapToGrid = computed({
-    get: () => props.engine.state.snapToGrid,
-    set: (value) => props.engine.setState({ snapToGrid: value }),
+    get: () => engine.state.snapToGrid,
+    set: (value) => engine.setState({ snapToGrid: value }),
 });
 
 const showAllBelts = computed({
-    get: () => props.engine.state.showAllBelts !== false,
-    set: (value) => props.engine.setShowAllBelts(value),
+    get: () => engine.state.showAllBelts !== false,
+    set: (value) => engine.setShowAllBelts(value),
 });
 </script>
 

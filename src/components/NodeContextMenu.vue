@@ -1,33 +1,24 @@
 <script setup>
 import { computed } from 'vue';
-import {
-    adjacentTier,
-    can_downgrade_tier,
-    can_upgrade_tier,
-    close_context_menu,
-    delete_node,
-    duplicate_node,
-} from '../graph/nodeActions';
-import { selectNode } from '../graph/selection';
+import { adjacentTier, can_downgrade_tier, can_upgrade_tier } from '../graph/nodeActions';
 import {
     STORAGE_MODE_SINK,
     STORAGE_MODE_SOURCE,
     isStorageNode,
     isStorageSource,
 } from '../graph/storage';
+import { useEngine } from '../composables/useEngine';
 
-const props = defineProps({
-    engine: { type: Object, required: true },
-});
+const engine = useEngine();
 
-const contextMenu = computed(() => props.engine.state.contextMenu);
+const contextMenu = computed(() => engine.state.contextMenu);
 const node = computed(() => contextMenu.value ? contextMenu.value.node : null);
 const target = computed(() => contextMenu.value ? [contextMenu.value.x, contextMenu.value.y] : [0, 0]);
 
 const open = computed({
     get: () => !!contextMenu.value,
     set: (value) => {
-        if (!value) close_context_menu(props.engine);
+        if (!value) engine.closeContextMenu();
     },
 });
 
@@ -36,28 +27,26 @@ const canDowngrade = computed(() => !!node.value && can_downgrade_tier(node.valu
 const isStorage = computed(() => isStorageNode(node.value));
 const isSource = computed(() => isStorageSource(node.value));
 
+// Run `action(node)` on the menu's node, then close the menu.
+function act(action) {
+    action(node.value);
+    engine.closeContextMenu();
+}
+
 function inspect() {
-    selectNode(props.engine, node.value);
-    close_context_menu(props.engine);
+    act(engine.selectNode);
 }
 
 function duplicate() {
-    duplicate_node(props.engine, node.value);
-    close_context_menu(props.engine);
+    act(engine.duplicateNode);
 }
 
 // step: +1 upgrade, -1 downgrade
 function changeTier(step) {
-    const changedNode = node.value;
-    const instance = adjacentTier(changedNode, step);
-    if (instance) {
-        props.engine.setNodeTier(changedNode, instance);
-        if (props.engine.state.selectedNode === changedNode) {
-            // force the (non-deep-reactive) SelectorPanel to re-read the mutated node
-            reselect(changedNode);
-        }
-    }
-    close_context_menu(props.engine);
+    act((changedNode) => {
+        const instance = adjacentTier(changedNode, step);
+        if (instance) engine.setNodeTier(changedNode, instance);
+    });
 }
 
 function upgrade() {
@@ -68,36 +57,21 @@ function downgrade() {
     changeTier(-1);
 }
 
-function reselect(changedNode) {
-    // force the (non-deep-reactive) SelectorPanel to re-read the mutated node
-    props.engine.setState({ selectedNode: null });
-    props.engine.setState({ selectedNode: changedNode });
-}
-
 function storageSettings() {
-    if (props.engine.state.selectedNode === node.value) {
-        reselect(node.value);
-    } else {
-        selectNode(props.engine, node.value);
-    }
-    close_context_menu(props.engine);
+    act((changedNode) => {
+        // the side panel shows the selected node's storage settings
+        if (engine.state.selectedNode !== changedNode) engine.selectNode(changedNode);
+    });
 }
 
 function toggleStorageMode() {
-    const changedNode = node.value;
-    props.engine.setStorageConfig(changedNode, {
+    act((changedNode) => engine.setStorageConfig(changedNode, {
         mode: isSource.value ? STORAGE_MODE_SINK : STORAGE_MODE_SOURCE,
-    });
-    if (props.engine.state.selectedNode === changedNode) {
-        reselect(changedNode);
-    }
-    close_context_menu(props.engine);
+    }));
 }
 
 function remove() {
-    delete_node(props.engine, node.value);
-    props.engine.updateGraphHelper();
-    close_context_menu(props.engine);
+    act(engine.deleteNode);
 }
 </script>
 
