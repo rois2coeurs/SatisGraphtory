@@ -29,11 +29,14 @@ const storageRate = ref(DEFAULT_STORAGE_RATE);
 
 // Show the node's storage config (when selected, or changed elsewhere, e.g.
 // from the context menu); a field being typed in isn't rewritten with its
-// own value.
+// own value, nor by the live analysis while the edit is pending.
+const queueStorage = useDebouncedPatch(applyStorage);
+
 watch(() => [props.node, engine.state.revision], ([node], [previousNode] = []) => {
     const storage = node.storage;
     if (!storage) return;
     const fresh = node !== previousNode;
+    if (!fresh && queueStorage.pending(node)) return;
     storageMode.value = storage.mode;
     storageItem.value = storage.itemId;
     if (fresh || Number(storageRate.value) !== storage.rate) storageRate.value = storage.rate;
@@ -46,8 +49,7 @@ const storageItemEntity = computed(() => {
 
 const storageIsFluid = computed(() => isFluidItem(storageItemEntity.value));
 
-// total items/min flowing into a sink storage, as computed by the last
-// "Analyze" run
+// total items/min flowing into a sink storage, from the live analysis
 const storageInflow = computed(() => {
     engine.state.revision;
     const perMinute = props.node.itemsPerMinute || {};
@@ -67,8 +69,6 @@ function handleStorageModeChange(value) {
 function handleStorageItemChange(value) {
     applyStorage(props.node, { itemId: value ?? null });
 }
-
-const queueStorage = useDebouncedPatch(applyStorage);
 
 function handleStorageRateChange(value) {
     const rate = Number(value);
@@ -166,7 +166,7 @@ function handleStorageRateChange(value) {
                 Emits the chosen item at a fixed rate; it has no inputs.
             </template>
             <template v-else>
-                Collects one item type; it has no outputs. Click Analyze to refresh the incoming rate.
+                Collects one item type; it has no outputs.
             </template>
             <template v-if="storageIsFluid">
                 Fluid item: connects with pipes (fluid buffer).

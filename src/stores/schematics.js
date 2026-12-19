@@ -1,3 +1,4 @@
+import { markRaw } from 'vue';
 import { defineStore } from 'pinia';
 import { loadDefaultGraph } from '../data/defaultGraph';
 import { decodeDocument, encodeDocument, makeDocument } from '../graph/codec';
@@ -107,8 +108,10 @@ export function createSchematicsStore(storage = createSchematicStorage(), storeI
         },
 
         actions: {
-            notify(text, color = 'info') {
-                this.message = { text, color, key: Date.now() };
+            // Shows `text` in the shared snackbar. `action` ({ text, onClick })
+            // adds a button, e.g. Undo; clicking it closes the snackbar.
+            notify(text, color = 'info', action = null) {
+                this.message = { text, color, action: action ? markRaw(action) : null, key: Date.now() };
             },
 
             refreshList() {

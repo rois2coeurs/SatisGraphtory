@@ -18,11 +18,15 @@ const quantity = ref(0);
 const time = ref(1);
 const selectedSource = ref([]);
 
+const queueConfig = useDebouncedPatch(engine.setInfiniteSourceConfig);
+
 // Show the node's values: all of them for a newly selected node, else only
 // those that differ from what the fields mean (so a field being typed in,
-// e.g. emptied, isn't rewritten when the edit lands).
+// e.g. emptied, isn't rewritten when the edit lands, nor by the live
+// analysis while the edit is pending).
 watch(() => [props.node, engine.state.revision], ([node], [previousNode] = []) => {
     const fresh = node !== previousNode;
+    if (!fresh && queueConfig.pending(node)) return;
     const nodeQuantity = node.quantityPerInfinite || 0;
     const nodeTime = node.timePerInfinite || 1;
     const nodeSource = node.allowedOut ? [...node.allowedOut] : [];
@@ -45,8 +49,6 @@ const enabled = computed(() => {
     engine.state.revision;
     return !!props.node.infiniteSource;
 });
-
-const queueConfig = useDebouncedPatch(engine.setInfiniteSourceConfig);
 
 function handleToggle(value) {
     engine.setInfiniteSource(props.node, !!value);
