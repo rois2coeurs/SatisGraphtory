@@ -14,7 +14,7 @@ import { isFluidItemId, transportTypeForItem } from "./fluidItems";
 import { rowById } from "./tableIndex";
 import { compareThroughput, renderThroughputRows } from "./render/throughput";
 import { applyStorageConfig, storageSinkItemId } from "./storage";
-import { isLogisticOrContainer, isMerger, isStorageNode } from "./nodeKinds";
+import { isLogistic, isLogisticOrContainer, isMerger, isStorageNode } from "./nodeKinds";
 
 export const recalculateStorageContainers = (engine) => {
     const nodes = connectedNodes(engine.graphData.nodes, engine.nodeIn, engine.nodeOut);
@@ -206,46 +206,87 @@ export const recalculateStorageContainers = (engine) => {
     }
 };
 
-export const addPath = (engine, source, target) => {
+// Short name of a node for messages: "Smelter", "Splitter", "Storage"...
+export const nodeLabel = (node) => {
+    if (isStorageNode(node)) return "Storage";
+    if (isLogistic(node) && node.instance) return node.instance.name;
+    if (node.machine && node.machine.name) return node.machine.name;
+    return node.instance ? node.instance.name : "node";
+};
+
+// Names of the items with ids `ids`, at most two ("Iron Rod, Screws, ...").
+const itemNames = (engine, ids) => {
+    const items = engine.tables().item;
+    const names = ids.map((id) => {
+        const row = rowById(items, id);
+        return row ? row.name : "?";
+    });
+    return names.length > 2
+        ? names.slice(0, 2).join(", ") + ", ..."
+        : names.join(", ");
+};
+
+const refuse = (reason) => ({ ok: false, reason });
+
+// Whether a link `source` -> `target` can be added, without changing
+// anything. Returns { ok: true, item, carriesItem, transportType } (item:
+// id of the item the link would carry, or null when not known yet), or
+// { ok: false, reason } with a short message for the user.
+export const canLink = (engine, source, target) => {
     if (source.id === target.id) {
-        return;
+        return refuse("Can't connect a node to itself");
+    }
+    const alreadyLinked = engine.graphData.links.some(
+        (l) => l.source.id === source.id && l.target.id === target.id,
+    );
+    if (alreadyLinked) {
+        return refuse(`${nodeLabel(source)} is already connected to ${nodeLabel(target)}`);
+    }
+    if (target.infiniteSource) {
+        return refuse(isStorageNode(target)
+            ? "Storage sources can't receive items"
+            : "Infinite sources can't receive items");
     }
 
+    const usedOut = (engine.nodeOut[source.id] || []).length;
+    if (usedOut >= effectiveOutputSlots(source)) {
+        return refuse(`No free output on ${nodeLabel(source)}`);
+    }
+    const usedIn = (engine.nodeIn[target.id] || []).length;
+    if (usedIn >= target.instance.input_slots) {
+        return refuse(`No free input on ${nodeLabel(target)}`);
+    }
+
+    const sourceOut = source.allowedOut || [];
     const sourceChecker =
-        (source.allowedIn || []).length > 0 ||
-        (source.allowedOut || []).length > 0;
+        (source.allowedIn || []).length > 0 || sourceOut.length > 0;
     const targetChecker =
         (target.allowedIn || []).length > 0 ||
         (target.allowedOut || []).length > 0;
-    const specialSource = isLogisticOrContainer(source);
-    const specialTarget = isLogisticOrContainer(target);
-    const mergerTarget = isMerger(source);
-    const mergerSource = isMerger(target);
 
     // a sink storage restricted to one item only accepts that item
     const sinkItemId = storageSinkItemId(target);
     if (
         sinkItemId !== null &&
-        (source.allowedOut || []).length > 0 &&
-        !(source.allowedOut || []).includes(sinkItemId)
+        sourceOut.length > 0 &&
+        !sourceOut.includes(sinkItemId)
     ) {
-        return;
+        return refuse(`Storage only takes ${itemNames(engine, [sinkItemId])}`);
     }
     const targetAllowedIn =
         sinkItemId !== null ? [sinkItemId] : target.allowedIn || [];
 
-    const allPathTypes = engine.tables().path_type;
     const itemsTable = engine.tables().item;
 
     let carriesItem = null;
-    if ((source.allowedOut || []).length > 1) {
+    if (sourceOut.length > 1) {
         const claimedItems = new Set(
             engine.graphData.links
                 .filter((l) => l.source.id === source.id)
                 .map((l) => l.carriesItem)
                 .filter((item) => item !== null && item !== undefined),
         );
-        const unclaimedOutputs = (source.allowedOut || []).filter(
+        const unclaimedOutputs = sourceOut.filter(
             (itemId) => !claimedItems.has(itemId),
         );
 
@@ -255,7 +296,9 @@ export const addPath = (engine, source, target) => {
             );
             if (sinkItemId !== null && targetWants.length === 0) {
                 // the only item the sink accepts is already claimed
-                return;
+                return refuse(
+                    `${itemNames(engine, [sinkItemId])} of ${nodeLabel(source)} already goes elsewhere`,
+                );
             }
             carriesItem =
                 targetWants.length === 1
@@ -275,13 +318,10 @@ export const addPath = (engine, source, target) => {
                 rowById(itemsTable, carriesItem),
             );
         } else {
-            const hasOverlap =
-                (source.allowedOut || []).length && targetAllowedIn.length;
+            const hasOverlap = sourceOut.length && targetAllowedIn.length;
             const candidateItemIds = hasOverlap
-                ? (source.allowedOut || []).filter((itemId) =>
-                    targetAllowedIn.includes(itemId),
-                )
-                : [...(source.allowedOut || []), ...targetAllowedIn];
+                ? sourceOut.filter((itemId) => targetAllowedIn.includes(itemId))
+                : [...sourceOut, ...targetAllowedIn];
             transportType = candidateItemIds.some((itemId) =>
                 isFluidItemId(itemId, itemsTable),
             )
@@ -292,96 +332,83 @@ export const addPath = (engine, source, target) => {
 
     // a splitter/merger/container already committed to one transport
     // family (belt or pipe) can't also carry the other
-    if (
-        (isLogisticOrContainer(source) &&
-            source.transportType &&
-            source.transportType !== transportType) ||
-        (isLogisticOrContainer(target) &&
-            target.transportType &&
-            target.transportType !== transportType)
-    ) {
-        return;
+    const committedOther = (node) =>
+        isLogisticOrContainer(node) &&
+        node.transportType &&
+        node.transportType !== transportType;
+    if (committedOther(source) || committedOther(target)) {
+        const from = source.transportType || transportType;
+        const to = from === "pipe" ? "belt" : "pipe";
+        return refuse(`Can't connect a ${from} to a ${to}`);
     }
-
-    const upgrades = allPathTypes
-        .filter((path) => path.rank >= 0 && path.transport_type === transportType)
-        .sort((path1, path2) => path1.rank - path2.rank);
-
-    const instance = upgrades[0];
-
-    const newEdge = {
-        source: source,
-        target: target,
-        instance,
-        upgradeTypes: upgrades,
-        carriesItem,
-    };
-
-    const commitTransportType = () => {
-        if (isLogisticOrContainer(source) && !source.transportType) {
-            source.transportType = transportType;
-        }
-        if (isLogisticOrContainer(target) && !target.transportType) {
-            target.transportType = transportType;
-        }
-    };
-
-    // Returns the links that make the new edge redundant (same direction,
-    // or any link when it is a self loop) and removes the reverse edge.
-    // Matches are collected before removing anything: removePath splices
-    // graphData.links, which must not happen while iterating it.
-    const replaceReverseEdge = () => {
-        const links = engine.graphData.links;
-        const reverse = links.filter(
-            (d) =>
-                d.source.id === newEdge.target.id &&
-                d.target.id === newEdge.source.id,
-        );
-        const existing = links.filter(
-            (d) =>
-                (d.source.id === newEdge.source.id &&
-                    d.target.id === newEdge.target.id) ||
-                newEdge.source.id === newEdge.target.id,
-        );
-        reverse.forEach((d) => removePath(engine, d));
-        return existing;
-    };
 
     // Splitters/mergers/containers without items yet, and anything touching
     // a merger, connect without checking items; other nodes need at least
     // one item the source outputs and the target accepts.
     const connectsWithoutItems =
-        (specialSource && !sourceChecker) ||
-        (specialTarget && !targetChecker) ||
-        mergerTarget ||
-        mergerSource;
-    const hasSharedItems = () =>
-        target.allowedIn.filter((value) => source.allowedOut.includes(value))
-            .length > 0;
-
-    if (target.infiniteSource) {
-        return;
+        (isLogisticOrContainer(source) && !sourceChecker) ||
+        (isLogisticOrContainer(target) && !targetChecker) ||
+        isMerger(source) ||
+        isMerger(target);
+    const sharedItems = (target.allowedIn || []).filter((value) =>
+        sourceOut.includes(value),
+    );
+    if (!connectsWithoutItems && sharedItems.length === 0) {
+        if (sourceOut.length === 0) {
+            return refuse(`${nodeLabel(source)} has nothing to send`);
+        }
+        return refuse(`${nodeLabel(target)} doesn't use ${itemNames(engine, sourceOut)}`);
     }
 
-    // check if there are open slots
-    const usedOut = (engine.nodeOut[source.id] || []).length;
-    const usedIn = (engine.nodeIn[target.id] || []).length;
+    const item =
+        carriesItem !== null
+            ? carriesItem
+            : sharedItems.length > 0
+                ? sharedItems[0]
+                : sourceOut.length === 1
+                    ? sourceOut[0]
+                    : null;
+    return { ok: true, item, carriesItem, transportType };
+};
 
-    // return early if we can't do anything with this node
-    if (
-        usedOut >= effectiveOutputSlots(source) ||
-        usedIn >= target.instance.input_slots ||
-        (!connectsWithoutItems && !hasSharedItems())
-    ) {
-        engine.updateGraphHelper();
-        return;
+// Adds the link `source` -> `target` (replacing a reverse link) when
+// canLink allows it. Returns the canLink result.
+export const addPath = (engine, source, target) => {
+    const check = canLink(engine, source, target);
+    if (!check.ok) return check;
+    const { carriesItem, transportType } = check;
+
+    const upgrades = engine
+        .tables()
+        .path_type.filter(
+            (path) => path.rank >= 0 && path.transport_type === transportType,
+        )
+        .sort((path1, path2) => path1.rank - path2.rank);
+
+    const newEdge = {
+        source: source,
+        target: target,
+        instance: upgrades[0],
+        upgradeTypes: upgrades,
+        carriesItem,
+    };
+
+    // The reverse link, if any, is replaced by the new one. Matches are
+    // collected before removing anything: removePath splices
+    // graphData.links, which must not happen while iterating it.
+    engine.graphData.links
+        .filter((d) => d.source.id === target.id && d.target.id === source.id)
+        .forEach((d) => removePath(engine, d));
+
+    engine.graphData.links.push(newEdge);
+    if (isLogisticOrContainer(source) && !source.transportType) {
+        source.transportType = transportType;
     }
-
-    if (replaceReverseEdge().length === 0) {
-        engine.graphData.links.push(newEdge);
-        commitTransportType();
+    if (isLogisticOrContainer(target) && !target.transportType) {
+        target.transportType = transportType;
     }
     engine.updateGraphHelper();
+    return check;
 };
 
 // `element` is the clicked hitbox path.
