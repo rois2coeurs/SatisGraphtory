@@ -68,7 +68,7 @@ const handleModifierShortcut = (event, engine) => {
 };
 
 export const svgKeyUp = (engine) => {
-    engine.setState({ pressedKey: null });
+    engine.interaction.pressedKey = null;
 };
 
 export const svgKeyDown = (engine) => {
@@ -81,8 +81,8 @@ export const svgKeyDown = (engine) => {
     }
 
     // make sure repeated key presses don't register for each keydown
-    if (engine.state.pressedKey) return;
-    engine.setState({ pressedKey: event.keyCode });
+    if (engine.interaction.pressedKey) return;
+    engine.interaction.pressedKey = event.keyCode;
 
     switch (event.keyCode) {
         case constants.BACKSPACE_KEY:

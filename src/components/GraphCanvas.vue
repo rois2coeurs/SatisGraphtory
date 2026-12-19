@@ -1,5 +1,5 @@
 <script setup>
-import { onMounted } from "vue";
+import { onMounted, ref } from "vue";
 import { createGraphEngine } from "../graph/createGraphEngine";
 
 const props = defineProps({
@@ -14,16 +14,19 @@ const engine = createGraphEngine({
     initialGraph: props.initialGraph,
 });
 
+const svgEl = ref(null);
+
 defineExpose({ engine });
 
 onMounted(() => {
-    engine.mount();
+    engine.mount(svgEl.value);
 });
 </script>
 
 <template>
     <svg
         id="mainRender"
+        ref="svgEl"
         class="graph-svg-root"
     />
 </template>

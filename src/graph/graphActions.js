@@ -52,8 +52,8 @@ export const analyzeGraph = (engine, optimize = false) => {
         link.itemIconLookup = itemLookup;
     });
 };
-export const initSimulation = () => {
-    const bodyEl = document.getElementById("svgParent");
+export const initSimulation = (engine) => {
+    const bodyEl = engine.svgElement.parentElement;
     const width = bodyEl.clientWidth;
     const height = bodyEl.clientHeight;
     return (

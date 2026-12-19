@@ -3,12 +3,12 @@ import * as d3 from "d3";
 import constants from "./constants";
 
 export const drag_start = (engine, d, simulation) => {
-    if (engine.state && engine.state.shiftHeld) {
+    if (engine.interaction.shiftHeld) {
         //ignore drag...it's probably not important.
-        engine.setState({ mouseDragSource: d });
+        engine.interaction.mouseDragSource = d;
     } else {
         if (!d3.event.active) simulation.alphaTarget(constants.simulationAlpha).restart();
-        engine.setState({ wasFixed: d.fx !== null && d.fy != null });
+        engine.interaction.wasFixed = d.fx !== null && d.fy != null;
 
         // dragging one node of a multi-selection moves the whole group
         const selection = engine.selection;
@@ -31,7 +31,7 @@ export const drag_start = (engine, d, simulation) => {
 
 //make sure you can't drag the circle outside the box
 export const drag_drag = (engine, d) => {
-    if (engine.state && engine.state.shiftHeld) {
+    if (engine.interaction.shiftHeld) {
         //ignore drag...it's probably not important.
         engine.dragLine
             .classed("hidden", false)
@@ -58,7 +58,7 @@ export const drag_drag = (engine, d) => {
                 item.node.fy = item.y + dy;
             });
         }
-        engine.setState({ wasMoved: true });
+        engine.interaction.wasMoved = true;
     }
 };
 
@@ -67,15 +67,15 @@ const round_up = function (x, factor) {
 };
 
 export const drag_end = (engine, d) => {
-    if (engine.state && engine.state.shiftHeld) {
-        if (engine.state.mouseOverNode) {
-            const source = engine.state.mouseDragSource;
-            const target = engine.state.mouseOverNode;
+    if (engine.interaction.shiftHeld) {
+        if (engine.interaction.mouseOverNode) {
+            const source = engine.interaction.mouseDragSource;
+            const target = engine.interaction.mouseOverNode;
             addPath(engine, source, target);
         }
         engine.dragLine.classed("hidden", true).attr("d", "M0,0L0,0");
     } else {
-        if (engine.state && engine.state.wasMoved) {
+        if (engine.interaction.wasMoved) {
             const moved = [d];
             if (engine.groupDrag) {
                 engine.groupDrag.items.forEach((item) => moved.push(item.node));
@@ -89,7 +89,7 @@ export const drag_end = (engine, d) => {
                 n.y = n.fy;
             });
             engine.markChanged();
-        } else if (engine.state && !engine.state.wasFixed) {
+        } else if (!engine.interaction.wasFixed) {
             d.fx = null;
             d.fy = null;
             engine.markChanged();
@@ -100,5 +100,9 @@ export const drag_end = (engine, d) => {
         false,
     );
     engine.groupDrag = null;
-    engine.setState({ shiftHeld: false, wasMoved: false, wasFixed: false });
+    Object.assign(engine.interaction, {
+        shiftHeld: false,
+        wasMoved: false,
+        wasFixed: false,
+    });
 };

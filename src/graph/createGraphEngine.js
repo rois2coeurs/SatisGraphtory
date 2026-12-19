@@ -39,9 +39,7 @@ export function createGraphEngine({ tables, initialGraph }) {
     const engine = {
         // Reactive UI state read by the Vue components: snapToGrid,
         // showAllBelts, selectedNode / selectedPath / selectedCount
-        // (selection.js), contextMenu, canUndo / canRedo (editorControls.js),
-        // and the transient mouse/keyboard state (shiftHeld, sourceId,
-        // mouseDragSource, mouseOverNode, wasFixed, wasMoved, pressedKey).
+        // (selection.js), contextMenu, canUndo / canRedo (editorControls.js).
         state: shallowReactive({ snapToGrid: true }),
         // Game data tables (database store).
         tables,
@@ -66,7 +64,10 @@ export function createGraphEngine({ tables, initialGraph }) {
         // loaded (the engine then starts empty), else null.
         loadError: null,
 
-        // --- rendering (d3 selections / objects, set by createGraph) ---
+        // --- rendering ---
+        // The <svg> element the graph is drawn in (given to mount()).
+        svgElement: null,
+        // d3 selections / objects, set by createGraph.
         inputSvg: null,
         svgGroup: null,
         graphNodesGroup: null,
@@ -75,7 +76,23 @@ export function createGraphEngine({ tables, initialGraph }) {
         zoom_handler: null,
         simulation: null,
 
-        // --- transient interaction state ---
+        // --- transient interaction state (not reactive) ---
+        // Mouse/keyboard state of the current gesture (nodeActions.js,
+        // mouseEvents.js, keyboardEvents.js).
+        interaction: {
+            // Shift was down on mousedown over a node: dragging draws a link.
+            shiftHeld: false,
+            // Id of the node the link drag started from.
+            sourceId: null,
+            // Node the link drag started from / node under the mouse.
+            mouseDragSource: null,
+            mouseOverNode: null,
+            // The dragged node was pinned before the drag / has moved.
+            wasFixed: false,
+            wasMoved: false,
+            // keyCode of the key held down (ignore key repeat).
+            pressedKey: null,
+        },
         // A node is being dragged (keeps the simulation warm).
         isDraggingNode: false,
         // Nodes moved along with the dragged node of a multi-selection
@@ -301,7 +318,7 @@ export function createGraphEngine({ tables, initialGraph }) {
             .append("g")
             .attr("class", "nodes-g-group");
 
-        const simulation = initSimulation();
+        const simulation = initSimulation(engine);
 
         engine.graphNodesGroup = graphNodesGroup;
         engine.graphLinksGroup = graphLinksGroup;
@@ -315,12 +332,13 @@ export function createGraphEngine({ tables, initialGraph }) {
         engine.markChanged();
     };
 
+    // Empties the svg element (createGraph then redraws into it and
+    // re-registers its listeners and zoom).
     engine.clearGraphDataRaw = () => {
-        const parent = d3.select(d3.select("#mainRender").node().parentElement);
-        d3.select("#mainRender").selectAll("*").remove();
-        d3.select("#mainRender").remove();
-
-        return parent.append("svg").attr("id", "mainRender");
+        const svg = d3.select(engine.svgElement);
+        svg.interrupt();
+        svg.selectAll("*").remove();
+        return svg;
     };
 
     engine.clearGraphData = () => {
@@ -374,7 +392,9 @@ export function createGraphEngine({ tables, initialGraph }) {
         engine.updateGraphHelper();
     };
 
-    engine.mount = () => {
+    // Draws the initial graph into `svgElement`.
+    engine.mount = (svgElement) => {
+        engine.svgElement = svgElement;
         try {
             engine.loadGraphData(initialGraph);
         } catch (e) {

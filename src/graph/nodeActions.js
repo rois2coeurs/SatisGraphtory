@@ -32,11 +32,11 @@ export const effectiveOutputSlots = (node) =>
         : Math.max(node.instance.output_slots, (node.allowedOut || []).length);
 
 export const add_node = (engine, d) => {
-    const zoomData = parseSvg(d3.select("#svgGroup").attr("transform"));
+    const zoomData = parseSvg(engine.svgGroup.attr("transform"));
 
     var viewCenter = [];
 
-    const bodyEl = document.getElementById("svgParent");
+    const bodyEl = engine.svgElement.parentElement;
     const width = bodyEl.clientWidth;
     const height = bodyEl.clientHeight;
 
@@ -155,21 +155,19 @@ export const close_context_menu = (engine) => {
 
 // `element` is the node's <g> element.
 export const node_mouse_over = (engine, d, element) => {
-    engine.setState({ mouseOverNode: d });
+    engine.interaction.mouseOverNode = d;
     d3.select(element).classed(constants.graphNodeHoverClass, true);
 };
 
 export const node_mouse_out = (engine, element) => {
-    engine.setState({ mouseOverNode: null });
+    engine.interaction.mouseOverNode = null;
     d3.select(element).classed(constants.graphNodeHoverClass, false);
 };
 
 export const node_mouse_down = (engine, d, element) => {
     if (d3.event.shiftKey) {
-        engine.setState({
-            shiftHeld: true,
-            sourceId: d.id,
-        });
+        engine.interaction.shiftHeld = true;
+        engine.interaction.sourceId = d.id;
     } else {
         d3.select(element).classed(constants.graphNodeGrabbedClass, true);
     }
@@ -177,7 +175,7 @@ export const node_mouse_down = (engine, d, element) => {
 
 export const node_mouse_up = (engine) => {
     // Only triggered if it's not a drag
-    engine.setState({ shiftHeld: false });
+    engine.interaction.shiftHeld = false;
 };
 
 const overClockCalculation = (d, percentage_metric, offset, endOffsetRaw) => {
