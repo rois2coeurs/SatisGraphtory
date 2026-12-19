@@ -257,7 +257,7 @@ export const addNodeImage = (parent) => {
             if (d.machine && d.machine.icon) {
                 return d.machine.icon;
             }
-            return "https://raw.githubusercontent.com/rhocode/rhocode.github.io/master/img/satoolsfactory_icons/Smelter.png";
+            return constants.fallbackMachineIcon;
         })
         .attr("x", () => -50)
         .attr("y", () => -50)
@@ -317,137 +317,103 @@ export const updateNodeTier = function (textElement) {
     });
 };
 
+// Per side: which adjacency to read, the node's own item list and the
+// matching list of the nodes on that side (`theirs`), where the arrow and
+// the icons go, and how a click on a missing item connects a node.
+const MISSING_ITEM_SIDES = {
+    in: {
+        neighbours: "nodeIn",
+        own: "allowedIn",
+        theirs: "allowedOut",
+        freeSlots: "open_out_slot",
+        arrow: { x: -56 - 25, y: 3 },
+        iconX: (index) => -58 - 28 - 28 - 28 * index,
+        iconY: 3,
+        connect: (t, node, other) => addPath(t, other, node),
+    },
+    out: {
+        neighbours: "nodeOut",
+        own: "allowedOut",
+        theirs: "allowedIn",
+        freeSlots: "open_in_slots",
+        arrow: { x: 58, y: -28 },
+        iconX: (index) => 85 + 28 * index,
+        iconY: -28,
+        connect: (t, node, other) => addPath(t, node, other),
+    },
+};
+
+// Arrow + one icon per distinct missing item on one side of a node: items
+// the node accepts (in) / produces (out) that no connected node provides /
+// takes. Clicking an icon links the node to the first node that can.
+const renderMissingItems = (t, element, d, sideName) => {
+    const side = MISSING_ITEM_SIDES[sideName];
+    const remainingIds = d[side.own].slice();
+    (t[side.neighbours][d.id] || [])
+        .map((node) => node[side.theirs])
+        .flat(1)
+        .forEach((id) => {
+            spliceUtil(remainingIds, id);
+        });
+    if (remainingIds.length === 0) return;
+
+    element
+        .append("svg:image")
+        .attr("xlink:href", () => constants.missingItemsArrowIcon)
+        .classed(constants.nodeRequirementsSubIconClass, true)
+        .attr("x", () => side.arrow.x)
+        .attr("y", () => side.arrow.y)
+        .attr("height", 25)
+        .attr("width", 25);
+
+    const itemAccessor = t.props.parentAccessor.state.recipe.item;
+    const shownIcons = new Set();
+    let index = 0;
+    remainingIds
+        .map((item) => rowById(itemAccessor, item))
+        .forEach((remaining) => {
+            if (shownIcons.has(remaining.icon)) {
+                return;
+            }
+            shownIcons.add(remaining.icon);
+            element
+                .append("svg:image")
+                .classed(constants.nodeRequirementsSubIconClass, true)
+                .on("mousedown", function (_d) {
+                    d3.event.stopImmediatePropagation();
+                })
+                .on("click", function (d) {
+                    const other = t.graphData.nodes.find(
+                        (node) =>
+                            node.id !== d.id &&
+                            node[side.freeSlots] > 0 &&
+                            node[side.theirs].includes(remaining.id),
+                    );
+                    const thisNode = t.graphData.nodes.find(
+                        (node) => node.id === d.id,
+                    );
+                    if (other) {
+                        side.connect(t, thisNode, other);
+                    }
+                    d3.event.stopImmediatePropagation();
+                })
+                .attr("xlink:href", () => remaining.icon)
+                .attr("x", () => side.iconX(index++))
+                .attr("y", () => side.iconY)
+                .attr("height", 25)
+                .attr("width", 25);
+        });
+};
+
 export const updateComponents = function (elementsToUpdate) {
     const t = this;
-    const itemAccessor = t.props.parentAccessor.state.recipe.item;
     elementsToUpdate.each(function (d) {
-        const allowedInRemaining = d.allowedIn.slice();
-        const provided = t.nodeIn[d.id] || [];
-        const actualIn = provided.map((node) => node.allowedOut).flat(1);
-
-        actualIn.forEach((id) => {
-            spliceUtil(allowedInRemaining, id);
-        });
-
         const element = d3.select(this);
-
         element
             .selectAll("." + constants.nodeRequirementsSubIconClass)
             .remove();
-
-        if (allowedInRemaining.length > 0) {
-            element
-                .append("svg:image")
-                .attr(
-                    "xlink:href",
-                    () =>
-                        "https://raw.githubusercontent.com/rhocode/rhocode.github.io/master/img/satoolsfactory_icons/arrow.png",
-                )
-                .classed(constants.nodeRequirementsSubIconClass, true)
-                .attr("x", () => -56 - 25)
-                .attr("y", () => 3)
-                .attr("height", 25)
-                .attr("width", 25);
-            const fetchRemainingIn = allowedInRemaining.map(
-                (item) => rowById(itemAccessor, item),
-            );
-
-            const outputtedItems = new Set();
-
-            let index = 0;
-            fetchRemainingIn.forEach((remaining) => {
-                if (outputtedItems.has(remaining.icon)) {
-                    return;
-                }
-                outputtedItems.add(remaining.icon);
-                element
-                    .append("svg:image")
-                    .classed(constants.nodeRequirementsSubIconClass, true)
-                    .on("mousedown", function (_d) {
-                        d3.event.stopImmediatePropagation();
-                    })
-                    .on("click", function (d) {
-                        const findSuitableSource = t.graphData.nodes.filter(
-                            (node) =>
-                                node.id !== d.id &&
-                                node.open_out_slot > 0 &&
-                                node.allowedOut.includes(remaining.id),
-                        );
-                        const thisNode = t.graphData.nodes.filter(
-                            (node) => node.id === d.id,
-                        );
-                        if (findSuitableSource.length > 0) {
-                            addPath(t, findSuitableSource[0], thisNode[0]);
-                        }
-                        d3.event.stopImmediatePropagation();
-                    })
-                    .attr("xlink:href", () => remaining.icon)
-                    .attr("x", () => -58 - 28 - 28 - 28 * index++)
-                    .attr("y", () => 3)
-                    .attr("height", 25)
-                    .attr("width", 25);
-            });
-        }
-        const allowedOutRemaining = d.allowedOut.slice();
-        const provides = t.nodeOut[d.id] || [];
-        const actualOut = provides.map((node) => node.allowedIn).flat(1);
-        actualOut.forEach((id) => {
-            spliceUtil(allowedOutRemaining, id);
-        });
-
-        if (allowedOutRemaining.length > 0) {
-            element
-                .append("svg:image")
-                .attr(
-                    "xlink:href",
-                    () =>
-                        "https://raw.githubusercontent.com/rhocode/rhocode.github.io/master/img/satoolsfactory_icons/arrow.png",
-                )
-                .classed(constants.nodeRequirementsSubIconClass, true)
-                .attr("x", () => 58)
-                .attr("y", () => -28)
-                .attr("height", 25)
-                .attr("width", 25);
-            const fetchRemainingOut = allowedOutRemaining.map(
-                (item) => rowById(itemAccessor, item),
-            );
-
-            const outputtedItemsIn = new Set();
-
-            let index = 0;
-            fetchRemainingOut.forEach((remaining) => {
-                if (outputtedItemsIn.has(remaining.icon)) {
-                    return;
-                }
-                outputtedItemsIn.add(remaining.icon);
-                element
-                    .append("svg:image")
-                    .classed(constants.nodeRequirementsSubIconClass, true)
-                    .on("mousedown", function (_d) {
-                        d3.event.stopImmediatePropagation();
-                    })
-                    .on("click", function (d) {
-                        const findSuitableTarget = t.graphData.nodes.filter(
-                            (node) =>
-                                node.id !== d.id &&
-                                node.open_in_slots > 0 &&
-                                node.allowedIn.includes(remaining.id),
-                        );
-                        const thisNode = t.graphData.nodes.filter(
-                            (node) => node.id === d.id,
-                        );
-                        if (findSuitableTarget.length > 0) {
-                            addPath(t, thisNode[0], findSuitableTarget[0]);
-                        }
-                        d3.event.stopImmediatePropagation();
-                    })
-                    .attr("xlink:href", () => remaining.icon)
-                    .attr("x", () => 85 + 28 * index++)
-                    .attr("y", () => -28)
-                    .attr("height", 25)
-                    .attr("width", 25);
-            });
-        }
+        renderMissingItems(t, element, d, "in");
+        renderMissingItems(t, element, d, "out");
     });
 };
 
