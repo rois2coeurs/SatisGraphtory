@@ -41,9 +41,10 @@ const constants = {
     resetCameraDurationMs: 750,
     // force simulation alpha used while dragging / when reheating
     simulationAlpha: 0.3,
-    // offset of a duplicated node from its original (context-menu Duplicate);
-    // pasted nodes use editorControls.js's PASTE_OFFSET (100 per paste)
+    // offset of a duplicated node from its original (context-menu Duplicate)
     duplicateOffset: 80,
+    // offset of pasted nodes from the copied ones, per successive paste
+    pasteOffset: 100,
 };
 
 export default constants;

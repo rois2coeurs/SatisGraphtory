@@ -77,6 +77,7 @@ function update() {
         const el = d3.select('#path-parent' + selected.source.id + '-' + selected.target.id);
         updateNodeTierExternal(el);
     }
+    props.engine.markChanged();
 }
 
 const debouncedUpdate = debounce(update, 200);
