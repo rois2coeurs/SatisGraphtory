@@ -8,6 +8,8 @@ import { parseSvg } from "d3-interpolate/src/transform/parse";
 import { isStorageSink } from "./storage";
 import { isLogisticOrContainer } from "./nodeKinds";
 import { rowById } from "./tableIndex";
+import { appendOutlinedText } from "./render/outlinedText";
+import { compareThroughput, renderThroughputRows } from "./render/throughput";
 
 const hasId = (node) => Number.isFinite(node.id);
 
@@ -208,6 +210,22 @@ export const addEfficiencyArc = (
     editEfficiencyArc(percentage_metric, offset, endOffset);
 };
 
+// Red (0%) -> yellow (50%) -> green (100%) hex colour of a percentage.
+const perc2color = (perc) => {
+    let r;
+    let g;
+    const b = 0;
+    if (perc < 50) {
+        r = 255;
+        g = Math.round(5.1 * perc);
+    } else {
+        g = 255;
+        r = Math.round(510 - 5.1 * perc);
+    }
+    const h = r * 0x10000 + g * 0x100 + b * 0x1;
+    return "#" + ("000000" + h.toString(16)).slice(-6);
+};
+
 export const editEfficiencyArc = (percentage_metric, offset, endOffset) => {
     d3.selectAll("." + constants.overclockedArcClass)
         .attr("d", function (d) {
@@ -219,23 +237,7 @@ export const editEfficiencyArc = (percentage_metric, offset, endOffset) => {
             );
         })
         .attr("stroke", function (d) {
-            function perc2color(perc) {
-                var r,
-                    g,
-                    b = 0;
-                if (perc < 50) {
-                    r = 255;
-                    g = Math.round(5.1 * perc);
-                } else {
-                    g = 255;
-                    r = Math.round(510 - 5.1 * perc);
-                }
-                var h = r * 0x10000 + g * 0x100 + b * 0x1;
-                return "#" + ("000000" + h.toString(16)).slice(-6);
-            }
-
-            const p = 100 * (d[percentage_metric] || 0);
-            return perc2color(p);
+            return perc2color(100 * (d[percentage_metric] || 0));
         });
 };
 
@@ -255,7 +257,7 @@ export const addNodeImage = (parent) => {
             if (d.machine && d.machine.icon) {
                 return d.machine.icon;
             }
-            return "https://raw.githubusercontent.com/rhocode/rhocode.github.io/master/img/satoolsfactory_icons/Smelter.png";
+            return constants.fallbackMachineIcon;
         })
         .attr("x", () => -50)
         .attr("y", () => -50)
@@ -267,7 +269,10 @@ export const updateAllOverclockCalculations = () => {
     updateOverclock(d3.selectAll("." + constants.overclockedTextClass));
 };
 
-export const wheelZoomCalculation = function (
+// Mouse wheel on a node (overclockOverride null): +-1 overclock, wrapping
+// within constants.minOverclock..maxOverclock. Otherwise sets the given
+// overclock and refreshes selectedElem's label.
+export const adjustOverclock = function (
     d,
     overclockOverride = null,
     selectedElem = null,
@@ -315,157 +320,138 @@ export const updateNodeTier = function (textElement) {
     });
 };
 
+// Per side: which adjacency to read, the node's own item list and the
+// matching list of the nodes on that side (`theirs`), where the arrow and
+// the icons go, and how a click on a missing item connects a node.
+const MISSING_ITEM_SIDES = {
+    in: {
+        neighbours: "nodeIn",
+        own: "allowedIn",
+        theirs: "allowedOut",
+        freeSlots: "open_out_slot",
+        arrow: { x: -56 - 25, y: 3 },
+        iconX: (index) => -58 - 28 - 28 - 28 * index,
+        iconY: 3,
+        connect: (t, node, other) => addPath(t, other, node),
+    },
+    out: {
+        neighbours: "nodeOut",
+        own: "allowedOut",
+        theirs: "allowedIn",
+        freeSlots: "open_in_slots",
+        arrow: { x: 58, y: -28 },
+        iconX: (index) => 85 + 28 * index,
+        iconY: -28,
+        connect: (t, node, other) => addPath(t, node, other),
+    },
+};
+
+// Arrow + one icon per distinct missing item on one side of a node: items
+// the node accepts (in) / produces (out) that no connected node provides /
+// takes. Clicking an icon links the node to the first node that can.
+const renderMissingItems = (t, element, d, sideName) => {
+    const side = MISSING_ITEM_SIDES[sideName];
+    const remainingIds = d[side.own].slice();
+    (t[side.neighbours][d.id] || [])
+        .map((node) => node[side.theirs])
+        .flat(1)
+        .forEach((id) => {
+            spliceUtil(remainingIds, id);
+        });
+    if (remainingIds.length === 0) return;
+
+    element
+        .append("svg:image")
+        .attr("xlink:href", () => constants.missingItemsArrowIcon)
+        .classed(constants.nodeRequirementsSubIconClass, true)
+        .attr("x", () => side.arrow.x)
+        .attr("y", () => side.arrow.y)
+        .attr("height", 25)
+        .attr("width", 25);
+
+    const itemAccessor = t.props.parentAccessor.state.recipe.item;
+    const shownIcons = new Set();
+    let index = 0;
+    remainingIds
+        .map((item) => rowById(itemAccessor, item))
+        .forEach((remaining) => {
+            if (shownIcons.has(remaining.icon)) {
+                return;
+            }
+            shownIcons.add(remaining.icon);
+            element
+                .append("svg:image")
+                .classed(constants.nodeRequirementsSubIconClass, true)
+                .on("mousedown", function (_d) {
+                    d3.event.stopImmediatePropagation();
+                })
+                .on("click", function (d) {
+                    const other = t.graphData.nodes.find(
+                        (node) =>
+                            node.id !== d.id &&
+                            node[side.freeSlots] > 0 &&
+                            node[side.theirs].includes(remaining.id),
+                    );
+                    const thisNode = t.graphData.nodes.find(
+                        (node) => node.id === d.id,
+                    );
+                    if (other) {
+                        side.connect(t, thisNode, other);
+                    }
+                    d3.event.stopImmediatePropagation();
+                })
+                .attr("xlink:href", () => remaining.icon)
+                .attr("x", () => side.iconX(index++))
+                .attr("y", () => side.iconY)
+                .attr("height", 25)
+                .attr("width", 25);
+        });
+};
+
 export const updateComponents = function (elementsToUpdate) {
     const t = this;
-    const itemAccessor = t.props.parentAccessor.state.recipe.item;
     elementsToUpdate.each(function (d) {
-        const allowedInRemaining = d.allowedIn.slice();
-        const provided = t.nodeIn[d.id] || [];
-        const actualIn = provided.map((node) => node.allowedOut).flat(1);
-
-        actualIn.forEach((id) => {
-            spliceUtil(allowedInRemaining, id);
-        });
-
         const element = d3.select(this);
-
         element
             .selectAll("." + constants.nodeRequirementsSubIconClass)
             .remove();
-
-        if (allowedInRemaining.length > 0) {
-            element
-                .append("svg:image")
-                .attr(
-                    "xlink:href",
-                    () =>
-                        "https://raw.githubusercontent.com/rhocode/rhocode.github.io/master/img/satoolsfactory_icons/arrow.png",
-                )
-                .classed(constants.nodeRequirementsSubIconClass, true)
-                .attr("x", () => -56 - 25)
-                .attr("y", () => 3)
-                .attr("height", 25)
-                .attr("width", 25);
-            const fetchRemainingIn = allowedInRemaining.map(
-                (item) => rowById(itemAccessor, item),
-            );
-
-            const outputtedItems = new Set();
-
-            let index = 0;
-            fetchRemainingIn.forEach((remaining) => {
-                if (outputtedItems.has(remaining.icon)) {
-                    return;
-                }
-                outputtedItems.add(remaining.icon);
-                element
-                    .append("svg:image")
-                    .classed(constants.nodeRequirementsSubIconClass, true)
-                    .on("mousedown", function (_d) {
-                        d3.event.stopImmediatePropagation();
-                    })
-                    .on("click", function (d) {
-                        const findSuitableSource = t.graphData.nodes.filter(
-                            (node) =>
-                                node.id !== d.id &&
-                                node.open_out_slot > 0 &&
-                                node.allowedOut.includes(remaining.id),
-                        );
-                        const thisNode = t.graphData.nodes.filter(
-                            (node) => node.id === d.id,
-                        );
-                        if (findSuitableSource.length > 0) {
-                            addPath(t, findSuitableSource[0], thisNode[0]);
-                        }
-                        d3.event.stopImmediatePropagation();
-                    })
-                    .attr("xlink:href", () => remaining.icon)
-                    .attr("x", () => -58 - 28 - 28 - 28 * index++)
-                    .attr("y", () => 3)
-                    .attr("height", 25)
-                    .attr("width", 25);
-            });
-        }
-        const allowedOutRemaining = d.allowedOut.slice();
-        const provides = t.nodeOut[d.id] || [];
-        const actualOut = provides.map((node) => node.allowedIn).flat(1);
-        actualOut.forEach((id) => {
-            spliceUtil(allowedOutRemaining, id);
-        });
-
-        if (allowedOutRemaining.length > 0) {
-            element
-                .append("svg:image")
-                .attr(
-                    "xlink:href",
-                    () =>
-                        "https://raw.githubusercontent.com/rhocode/rhocode.github.io/master/img/satoolsfactory_icons/arrow.png",
-                )
-                .classed(constants.nodeRequirementsSubIconClass, true)
-                .attr("x", () => 58)
-                .attr("y", () => -28)
-                .attr("height", 25)
-                .attr("width", 25);
-            const fetchRemainingOut = allowedOutRemaining.map(
-                (item) => rowById(itemAccessor, item),
-            );
-
-            const outputtedItemsIn = new Set();
-
-            let index = 0;
-            fetchRemainingOut.forEach((remaining) => {
-                if (outputtedItemsIn.has(remaining.icon)) {
-                    return;
-                }
-                outputtedItemsIn.add(remaining.icon);
-                element
-                    .append("svg:image")
-                    .classed(constants.nodeRequirementsSubIconClass, true)
-                    .on("mousedown", function (_d) {
-                        d3.event.stopImmediatePropagation();
-                    })
-                    .on("click", function (d) {
-                        const findSuitableTarget = t.graphData.nodes.filter(
-                            (node) =>
-                                node.id !== d.id &&
-                                node.open_in_slots > 0 &&
-                                node.allowedIn.includes(remaining.id),
-                        );
-                        const thisNode = t.graphData.nodes.filter(
-                            (node) => node.id === d.id,
-                        );
-                        if (findSuitableTarget.length > 0) {
-                            addPath(t, thisNode[0], findSuitableTarget[0]);
-                        }
-                        d3.event.stopImmediatePropagation();
-                    })
-                    .attr("xlink:href", () => remaining.icon)
-                    .attr("x", () => 85 + 28 * index++)
-                    .attr("y", () => -28)
-                    .attr("height", 25)
-                    .attr("width", 25);
-            });
-        }
+        renderMissingItems(t, element, d, "in");
+        renderMissingItems(t, element, d, "out");
     });
 };
 
-export const forceUpdateComponentLabel = function () {
-    updateComponents.call(
-        this,
-        d3.selectAll("." + constants.nodeRequirementsIconClass),
-    );
+// Items/min label above a node: its main product, or the sum of everything
+// it outputs when it has no recipe product (containers, splitters...).
+const producedPerMinuteLabel = (d) => {
+    let combinedSum = 0;
+    const mainItem = d.data && d.data.recipe && d.data.recipe.item;
+    if (mainItem) {
+        combinedSum = (d.itemsPerMinute || {})[mainItem.id] || 0;
+    } else {
+        Object.keys(d.itemsPerMinute || {}).forEach((item) => {
+            combinedSum += d.itemsPerMinute[item];
+        });
+    }
+    return (Math.round(combinedSum * 100) / 100 || 0) + "/m";
 };
 
-export const insertComponents = function (parentElement) {
-    const el1 = parentElement
-        .append("g")
-        .classed(constants.nodeRequirementsIconClass, true);
+// Node rows: white when balanced, gold below max, light coral above.
+const nodeThroughputStatus = (item) => {
+    const cmp = compareThroughput(item);
+    if (cmp === 0) return { color: "white", problem: false };
+    return { color: cmp < 0 ? "gold" : "LightCoral", problem: true };
+};
 
-    el1.each(function (d) {
-        if (isLogisticOrContainer(d)) {
-            // save this for later...
-        } else {
-            d3.select(this)
+// Enter: label groups and the static recipe icons of newly added nodes,
+// then refreshes the labels of every node (updateNodeLabels).
+export const insertComponents = function (parentElement) {
+    parentElement
+        .append("g")
+        .classed(constants.nodeRequirementsIconClass, true)
+        .each(function (d) {
+            if (isLogisticOrContainer(d)) return; // icons set by updateNodeLabels
+            const group = d3.select(this);
+            group
                 .append("svg:image")
                 .classed(constants.nodeProducesClass, true)
                 .attr("xlink:href", (d) => d.data.recipe.item.icon)
@@ -475,7 +461,7 @@ export const insertComponents = function (parentElement) {
                 .attr("width", 40);
 
             (d.data.recipe.byproducts || []).forEach((byproduct, index) => {
-                d3.select(this)
+                group
                     .append("svg:image")
                     .classed(constants.nodeProducesClass, true)
                     .classed(constants.nodeByproductIconClass, true)
@@ -485,11 +471,25 @@ export const insertComponents = function (parentElement) {
                     .attr("height", 24)
                     .attr("width", 24);
             });
-        }
-    });
+        });
+    parentElement.append("g").classed(constants.nodeSurplusIconClass, true);
+    parentElement
+        .append("g")
+        .classed(constants.nodeLimitingThroughputClass, true);
 
-    d3.selectAll("." + constants.nodeRequirementsIconClass).each(function (d) {
-        if (isLogisticOrContainer(d)) {
+    updateNodeLabels(this);
+};
+
+// Update: the labels of every node of the graph that depend on its links
+// and the last analysis (contained items of splitters/mergers/containers,
+// items/min, throughput rows, missing-item icons).
+const updateNodeLabels = (t) => {
+    const nodesGroup = t.graphNodesGroup;
+
+    nodesGroup
+        .selectAll("." + constants.nodeRequirementsIconClass)
+        .filter((d) => isLogisticOrContainer(d))
+        .each(function (d) {
             const nodeThis = d3.select(this);
             nodeThis.selectAll("." + constants.nodeProducesClass).remove();
             const outputtedItems = new Set();
@@ -508,186 +508,67 @@ export const insertComponents = function (parentElement) {
                     .attr("height", 40)
                     .attr("width", 40);
             });
-        }
-    });
+        });
 
-    parentElement.append("g").classed(constants.nodeSurplusIconClass, true);
+    nodesGroup
+        .selectAll("." + constants.nodeSurplusIconClass)
+        .each(function (d) {
+            const nodeThis = d3.select(this);
+            nodeThis.selectAll("." + constants.nodeProducesPerMinText).remove();
 
-    d3.selectAll("." + constants.nodeSurplusIconClass).each(function (d) {
-        const nodeThis = d3.select(this);
-        nodeThis.selectAll("." + constants.nodeProducesPerMinText).remove();
-
-        nodeThis
-            .append("text")
-            .attr("fill", "white")
-            .attr("class", "overclockFont")
-            .classed(constants.nodeProducesPerMinText, true)
-            .style("text-anchor", "end")
-            .style("dominant-baseline", "central")
-            .attr("stroke", "black")
-            .attr("stroke-width", 4)
-            .attr("x", -5)
-            .attr("y", -37)
-            .attr("font-size", 30)
-            .text(function (_d) {
-                let combinedSum = 0;
-                const mainItem =
-                    d.data && d.data.recipe && d.data.recipe.item;
-                if (mainItem) {
-                    combinedSum = (d.itemsPerMinute || {})[mainItem.id] || 0;
-                } else {
-                    Object.keys(d.itemsPerMinute || {}).forEach((item) => {
-                        combinedSum += d.itemsPerMinute[item];
-                    });
-                }
-
-                return (Math.round(combinedSum * 100) / 100 || 0) + "/m";
+            appendOutlinedText(nodeThis, {
+                className: constants.nodeProducesPerMinText,
+                anchor: "end",
+                fill: "white",
+                attrs: { x: -5, y: -37, "font-size": 30 },
+                text: producedPerMinuteLabel(d),
             });
+        });
 
-        nodeThis
-            .append("text")
-            .attr("fill", "white")
-            .attr("class", "overclockFont")
-            .classed(constants.nodeProducesPerMinText, true)
-            .style("text-anchor", "end")
-            .style("dominant-baseline", "central")
-            .attr("x", -5)
-            .attr("y", -37)
-            .attr("font-size", 30)
-            .text(function (_d) {
-                let combinedSum = 0;
-                const mainItem =
-                    d.data && d.data.recipe && d.data.recipe.item;
-                if (mainItem) {
-                    combinedSum = (d.itemsPerMinute || {})[mainItem.id] || 0;
-                } else {
-                    Object.keys(d.itemsPerMinute || {}).forEach((item) => {
-                        combinedSum += d.itemsPerMinute[item];
-                    });
-                }
-
-                return (Math.round(combinedSum * 100) / 100 || 0) + "/m";
-            });
-    });
-
-    parentElement
-        .append("g")
-        .classed(constants.nodeLimitingThroughputClass, true);
-
-    d3.selectAll("." + constants.nodeLimitingThroughputClass).each(
-        function (d) {
+    nodesGroup
+        .selectAll("." + constants.nodeLimitingThroughputClass)
+        .each(function (d) {
             const nodeThis = d3.select(this);
             nodeThis
                 .selectAll("." + constants.nodeLimitingThroughputText)
                 .remove();
 
-            Object.keys(d.itemThroughPut || {}).forEach((key, index) => {
-                const item = d.itemThroughPut[key] || { actual: 0, max: 0 };
-                if (!d.itemIconLookup) return;
-
-                let definedColor = "LightCoral";
-                let nodeClass = "node-has-problems";
-
-                if (
-                    Math.round(item.actual * 1000) ===
-                    Math.round(item.max * 1000)
-                ) {
-                    definedColor = "white";
-                    nodeClass = "";
-                } else if (
-                    Math.round(item.actual * 1000) < Math.round(item.max * 1000)
-                ) {
-                    definedColor = "gold";
-                }
-
-                const icon = d.itemIconLookup[key];
-
-                nodeThis.classed("node-has-problems", false);
-                nodeThis.classed("node-has-no-problems", true);
-                if (nodeClass.length) {
-                    nodeThis.classed("node-has-problems", true);
-                    nodeThis.classed("node-has-no-problems", false);
-                }
-
-                nodeThis
-                    .append("svg:image")
-                    .classed(constants.nodeLimitingThroughputText, true)
-                    .attr("xlink:href", () => icon)
-                    .attr("x", -49 + 35)
-                    .attr("y", 59 + index * 20)
-                    .attr("height", 20)
-                    .attr("width", 20);
-
-                nodeThis
-                    .append("text")
-                    .attr("fill", "black")
-                    .attr("class", "overclockFont")
-                    .classed(constants.nodeLimitingThroughputText, true)
-                    .style("text-anchor", "start")
-                    .style("dominant-baseline", "central")
-                    .attr("stroke", "black")
-                    .attr("stroke-width", 4)
-                    .attr("x", -25 + 35)
-                    .attr("y", 68 + index * 20)
-                    .attr("font-size", 20)
-                    .text(() => (
-                        Math.round(item.actual * 100) / 100 +
-                        "/" +
-                        Math.round(item.max * 100) / 100
-                    ));
-
-                nodeThis
-                    .append("text")
-                    .attr("fill", definedColor)
-                    .attr("class", "overclockFont")
-                    .classed(constants.nodeLimitingThroughputText, true)
-                    .style("text-anchor", "start")
-                    .style("dominant-baseline", "central")
-                    .attr("x", -25 + 35)
-                    .attr("y", 68 + index * 20)
-                    .attr("font-size", 20)
-                    .text(() => (
-                        Math.round(item.actual * 100) / 100 +
-                        "/" +
-                        Math.round(item.max * 100) / 100
-                    ));
+            renderThroughputRows(nodeThis, d, {
+                status: nodeThroughputStatus,
+                problemPrefix: "node",
+                imageClass: constants.nodeLimitingThroughputText,
+                textClass: constants.nodeLimitingThroughputText,
+                imageAttrs: (key, index) => ({
+                    x: -49 + 35,
+                    y: 59 + index * 20,
+                    height: 20,
+                    width: 20,
+                }),
+                textAttrs: (key, index) => ({
+                    x: -25 + 35,
+                    y: 68 + index * 20,
+                    "font-size": 20,
+                }),
             });
-        },
-    );
+        });
 
-    forceUpdateComponentLabel.call(this);
+    updateComponents.call(
+        t,
+        nodesGroup.selectAll("." + constants.nodeRequirementsIconClass),
+    );
 };
 
 export const updateNodeTierExternal = function (el, x = 35, y = 35) {
     el.selectAll("." + constants.nodeVersionTextClass).remove();
 
-    const backgroundText = el
-        .append("text")
-        .attr("fill", "white")
-        .attr("class", "overclockFont")
-        .classed(constants.nodeVersionTextClass, true)
-        .style("text-anchor", "middle")
-        .style("dominant-baseline", "central")
-        .attr("stroke", "black")
-        .attr("stroke-width", 4)
-        .attr("x", x)
-        .attr("y", y)
-        .attr("font-size", 30);
-
-    updateNodeTier(backgroundText);
-
-    const tspan = el
-        .append("text")
-        .attr("fill", "white")
-        .attr("class", "overclockFont")
-        .classed(constants.nodeVersionTextClass, true)
-        .style("text-anchor", "middle")
-        .style("dominant-baseline", "central")
-        .attr("x", x)
-        .attr("y", y)
-        .attr("font-size", 30);
-
-    updateNodeTier(tspan);
+    const { outline, fill } = appendOutlinedText(el, {
+        className: constants.nodeVersionTextClass,
+        anchor: "middle",
+        fill: "white",
+        attrs: { x, y, "font-size": 30 },
+    });
+    updateNodeTier(outline);
+    updateNodeTier(fill);
 };
 
 export const insertNodeTier = (gEl) => {
