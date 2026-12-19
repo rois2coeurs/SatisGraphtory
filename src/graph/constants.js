@@ -42,6 +42,8 @@ const constants = {
     maxOverclock: 250,
     // snap-to-grid cell size, in graph units
     gridSize: 100,
+    // a new node is placed at least this far (along x or y) from every node
+    placementSpacing: 200,
     // d3 zoom scale limits [min, max]
     zoomExtent: [0.1, 6],
     resetCameraDurationMs: 750,
