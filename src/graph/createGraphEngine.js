@@ -130,8 +130,9 @@ export function createGraphEngine({ tables, initialGraph }) {
     //                one snapshot ({ compact, key }) once edits pause.
     //                Consumed by undo history and autosave.
     //  - "loadError" (error): mount() couldn't load the initial graph and
-    //                started empty (also kept in engine.loadError for
-    //                listeners attached after mount).
+    //                started empty, or (error.partial) loaded it without
+    //                the nodes listed in error.problems (also kept in
+    //                engine.loadError for listeners attached after mount).
     const listeners = { change: new Set(), loadError: new Set() };
 
     engine.on = (event, listener) => {
@@ -369,31 +370,38 @@ export function createGraphEngine({ tables, initialGraph }) {
         engine.createGraph(svg);
     };
 
+    // Loads a document; returns the list of nodes/links skipped because the
+    // rows they reference are missing (see snapshot.js fromDocument).
     engine.loadGraphData = (data) => {
         // Decode before touching the SVG so a bad payload leaves the current
         // graph intact.
-        const { nodes, links } = fromDocument(
+        const { nodes, links, problems } = fromDocument(
             data,
             engine.tables(),
         );
+        if (problems.length) console.warn("Skipped while loading graph:", problems);
         const svg = engine.clearGraphDataRaw();
         engine.createGraph(svg, nodes, links);
+        return problems;
     };
 
     // { compact, key } of the current graph (see snapshot.js).
-    engine.snapshot = () => takeSnapshot(engine.graphData);
+    engine.snapshot = () => takeSnapshot(engine.graphData, engine.tables());
 
-    // Replace the whole graph (e.g. when switching schematics).
+    // Replace the whole graph (e.g. when switching schematics). Returns the
+    // skipped nodes/links, like loadGraphData.
     engine.replaceGraphData = (data) => {
         deselectAll(engine);
-        engine.loadGraphData(data);
+        const problems = engine.loadGraphData(data);
         engine.analyze();
         // Undo must not cross schematics: history belongs to the old graph.
         engine.resetHistory();
+        return problems;
     };
 
     // Share code for the current graph (the part of a share link after '#').
-    engine.buildShareCode = () => buildShareCode(toCompact(engine.graphData));
+    engine.buildShareCode = () =>
+        buildShareCode(toCompact(engine.graphData, engine.tables()));
 
     engine.analyze = () => {
         rebuildAdjacency(engine);
@@ -468,7 +476,14 @@ export function createGraphEngine({ tables, initialGraph }) {
     engine.mount = (svgElement) => {
         engine.svgElement = svgElement;
         try {
-            engine.loadGraphData(initialGraph);
+            const problems = engine.loadGraphData(initialGraph);
+            if (problems.length) {
+                const e = new Error(`Skipped ${problems.length} part(s) of the graph`);
+                e.partial = true;
+                e.problems = problems;
+                engine.loadError = e;
+                emit("loadError", e);
+            }
         } catch (e) {
             console.error("Failed to load graph, starting empty", e);
             engine.loadError = e;

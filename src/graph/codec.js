@@ -8,7 +8,10 @@
 import { parse, stringify } from 'flatted';
 import { deflate, inflate } from 'pako';
 
-export const FORMAT_VERSION = 0.02;
+// 0.03: rows referenced by stable key. 0.02: by positional id (still
+// loaded, see snapshot.js fromDocument). Older: nodes embed their rows.
+export const FORMAT_VERSION = 0.03;
+export const IDS_FORMAT_VERSION = 0.02;
 
 export const documentVersion = (doc) =>
     (doc && doc.satisgraphtory && doc.satisgraphtory.version) || 0;

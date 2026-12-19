@@ -49,6 +49,17 @@ function readIndex(storage) {
     }
 }
 
+// "2 nodes skipped" style summary of a load's skipped parts (see
+// graph/snapshot.js fromDocument).
+function skippedSummary(problems) {
+    const nodes = problems.filter(p => p.startsWith('node ')).length;
+    const other = problems.length - nodes;
+    const parts = [];
+    if (nodes) parts.push(`${nodes} node${nodes === 1 ? '' : 's'} skipped`);
+    if (other) parts.push(`${other} link problem${other === 1 ? '' : 's'}`);
+    return parts.join(', ');
+}
+
 function newId() {
     return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 }
@@ -199,13 +210,25 @@ export function createSchematicsStore(storage = createSchematicStorage(), storeI
                 if (unsubscribeChange) unsubscribeChange();
                 unsubscribeChange = engine.on('change', (snapshot) => this.saveNow(snapshot));
                 if (engine.loadError) {
-                    // Stored data inflated but could not be rebuilt into a graph:
-                    // keep it untouched and continue in a fresh schematic.
+                    // Stored data inflated but could not be (fully) rebuilt into
+                    // a graph: keep it untouched and continue in a fresh
+                    // schematic, holding what could be read if anything.
                     const name = this.active ? this.active.name : 'schematic';
-                    this.notify(startedFromShareLink
-                        ? 'Could not open the share link (unreadable data). Started a new schematic.'
-                        : `Could not restore "${name}" (unreadable data). Started a new schematic.`, 'warning');
-                    this.setActive(this.addEntry('Untitled'));
+                    const skipped = engine.loadError.partial
+                        ? skippedSummary(engine.loadError.problems) : null;
+                    if (skipped && startedFromShareLink) {
+                        // the share link has no stored copy to protect
+                        this.notify(`Part of the share link could not be opened (${skipped}). Opened the rest.`, 'warning');
+                    } else {
+                        if (skipped) {
+                            this.notify(`Part of "${name}" could not be restored (${skipped}). Opened the rest in a new schematic; the saved data is left untouched.`, 'warning');
+                        } else {
+                            this.notify(startedFromShareLink
+                                ? 'Could not open the share link (unreadable data). Started a new schematic.'
+                                : `Could not restore "${name}" (unreadable data). Started a new schematic.`, 'warning');
+                        }
+                        this.setActive(this.addEntry(skipped ? `${name} (recovered)` : 'Untitled'));
+                    }
                     initialSaveNeeded = true;
                 }
                 if (initialSaveNeeded) this.saveNow();
@@ -327,13 +350,25 @@ export function createSchematicsStore(storage = createSchematicStorage(), storeI
                     return 'corrupt';
                 }
                 if (!data) return 'missing';
+                let problems;
                 try {
-                    engine.replaceGraphData(data);
+                    problems = engine.replaceGraphData(data);
                 } catch (err) {
                     console.error('Failed to load schematic', err);
                     return 'unreadable';
                 }
                 this.conflict = false;
+                if (problems.length) {
+                    // Some nodes reference rows this version doesn't have:
+                    // keep the stored data untouched, continue in a copy.
+                    const entry = this.list.find(s => s.id === id);
+                    const name = entry ? entry.name : 'schematic';
+                    this.setActive(this.addEntry(`${name} (recovered)`));
+                    lastSavedKey = null;
+                    this.saveNow();
+                    this.notify(`Part of "${name}" could not be restored (${skippedSummary(problems)}). Opened the rest as a copy; the saved data is left untouched.`, 'warning');
+                    return null;
+                }
                 if (id !== this.activeId) this.setActive(id);
                 lastSavedKey = engine.snapshot().key;
                 return null;

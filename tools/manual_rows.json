@@ -1,0 +1,564 @@
+{
+  "_comment": "Hand-typed rows of src/data/globalData.js, read by tools/extract_game_data.py (see tools/README.md). Ids are positional only inside the data file; saves reference rows by key.",
+  "machine_display_names": {
+    "Build_SmelterMk1_C": [
+      "Smelter",
+      "Smelters"
+    ],
+    "Build_FoundryMk1_C": [
+      "Foundry",
+      "Foundries"
+    ],
+    "Build_ConstructorMk1_C": [
+      "Constructor",
+      "Constructors"
+    ],
+    "Build_AssemblerMk1_C": [
+      "Assembler",
+      "Assemblers"
+    ],
+    "Build_ManufacturerMk1_C": [
+      "Manufacturer",
+      "Manufacturers"
+    ],
+    "Build_OilRefinery_C": [
+      "Refinery",
+      "Refineries"
+    ],
+    "Build_Blender_C": [
+      "Blender",
+      "Blenders"
+    ],
+    "Build_Packager_C": [
+      "Packager",
+      "Packagers"
+    ],
+    "Build_HadronCollider_C": [
+      "Particle Accelerator",
+      "Particle Accelerators"
+    ],
+    "Build_QuantumEncoder_C": [
+      "Quantum Encoder",
+      "Quantum Encoders"
+    ],
+    "Build_Converter_C": [
+      "Converter",
+      "Converters"
+    ]
+  },
+  "non_recipe_machines": [
+    {
+      "name": "Miner",
+      "plural": "Miners",
+      "node_type_id": 1,
+      "icon_class": "Desc_MinerMk1_C"
+    },
+    {
+      "name": "Oil Extractor",
+      "plural": "Oil Extractors",
+      "node_type_id": 1,
+      "icon_class": "Desc_OilPump_C"
+    },
+    {
+      "name": "Water Extractor",
+      "plural": "Water Extractors",
+      "node_type_id": 1,
+      "icon_class": "Desc_WaterPump_C"
+    },
+    {
+      "name": "Resource Well Pressurizer",
+      "plural": "Resource Well Pressurizers",
+      "node_type_id": 1,
+      "icon_class": "Desc_FrackingSmasher_C"
+    },
+    {
+      "name": "Generator",
+      "plural": "Generators",
+      "node_type_id": 0,
+      "icon_class": "Desc_GeneratorCoal_C"
+    },
+    {
+      "name": "Container",
+      "plural": "Containers",
+      "node_type_id": 0,
+      "icon_class": "Desc_StorageContainerMk1_C"
+    },
+    {
+      "name": "Logistic",
+      "plural": "Logistics",
+      "node_type_id": 0,
+      "icon_class": "Desc_ConveyorAttachmentSplitter_C"
+    }
+  ],
+  "purity_type": [
+    {
+      "name": "Impure",
+      "quantity": 30,
+      "hidden": false,
+      "id": 0
+    },
+    {
+      "name": "Normal",
+      "quantity": 60,
+      "hidden": false,
+      "id": 1
+    },
+    {
+      "name": "Pure",
+      "quantity": 120,
+      "hidden": false,
+      "id": 2
+    }
+  ],
+  "node_type": [
+    {
+      "name": "Machine Node",
+      "hidden": false,
+      "id": 0
+    },
+    {
+      "name": "Resource Node",
+      "hidden": false,
+      "id": 1
+    }
+  ],
+  "spring_type": [
+    {
+      "name": "Miner",
+      "hidden": false,
+      "id": 0
+    },
+    {
+      "name": "Container",
+      "hidden": false,
+      "id": 1
+    }
+  ],
+  "machine_version": [
+    {
+      "name": "internal",
+      "representation": "",
+      "hidden": false,
+      "id": 0
+    },
+    {
+      "name": "Mk.1",
+      "rank": 0,
+      "representation": "I",
+      "hidden": false,
+      "id": 1
+    },
+    {
+      "name": "Mk.2",
+      "rank": 1,
+      "representation": "II",
+      "hidden": false,
+      "id": 2
+    },
+    {
+      "name": "Mk.3",
+      "rank": 2,
+      "representation": "III",
+      "hidden": false,
+      "id": 3
+    },
+    {
+      "name": "S",
+      "rank": 3,
+      "representation": "S",
+      "hidden": false,
+      "id": 7
+    },
+    {
+      "name": "M",
+      "rank": 4,
+      "representation": "M",
+      "hidden": false,
+      "id": 8
+    }
+  ],
+  "path_type": [
+    {
+      "name": "Item Belt Mk 1",
+      "speed": 60,
+      "machine_version_id": 1,
+      "rank": 0,
+      "transport_type": "belt",
+      "hidden": false,
+      "key": "Build_ConveyorBeltMk1_C",
+      "id": 0
+    },
+    {
+      "name": "Item Belt Mk 2",
+      "speed": 120,
+      "machine_version_id": 2,
+      "rank": 1,
+      "transport_type": "belt",
+      "hidden": false,
+      "key": "Build_ConveyorBeltMk2_C",
+      "id": 1
+    },
+    {
+      "name": "Item Belt Mk 3",
+      "speed": 270,
+      "machine_version_id": 3,
+      "rank": 2,
+      "transport_type": "belt",
+      "hidden": false,
+      "key": "Build_ConveyorBeltMk3_C",
+      "id": 2
+    },
+    {
+      "name": "Pipeline Mk.1",
+      "speed": 300,
+      "machine_version_id": 1,
+      "rank": 0,
+      "transport_type": "pipe",
+      "hidden": false,
+      "key": "Build_Pipeline_C",
+      "id": 3
+    },
+    {
+      "name": "Pipeline Mk.2",
+      "speed": 600,
+      "machine_version_id": 2,
+      "rank": 1,
+      "transport_type": "pipe",
+      "hidden": false,
+      "key": "Build_PipelineMK2_C",
+      "id": 4
+    }
+  ],
+  "machine_node": [
+    {
+      "name": "Container Mk.1",
+      "machine_class": "Container",
+      "machine_version_id": 1,
+      "speed": 999999,
+      "input_slots": 1,
+      "output_slots": 1,
+      "icon_class": "Desc_StorageContainerMk1_C"
+    },
+    {
+      "name": "Container Mk.2",
+      "machine_class": "Container",
+      "machine_version_id": 2,
+      "speed": 999999,
+      "input_slots": 1,
+      "output_slots": 1,
+      "icon_class": "Desc_StorageContainerMk2_C"
+    },
+    {
+      "name": "Splitter",
+      "machine_class": "Logistic",
+      "machine_version_id": 7,
+      "speed": 999999,
+      "input_slots": 1,
+      "output_slots": 3,
+      "icon_class": "Desc_ConveyorAttachmentSplitter_C"
+    },
+    {
+      "name": "Merger",
+      "machine_class": "Logistic",
+      "machine_version_id": 8,
+      "speed": 999999,
+      "input_slots": 3,
+      "output_slots": 1,
+      "icon_class": "Desc_ConveyorAttachmentMerger_C"
+    },
+    {
+      "name": "Miner Mk.1",
+      "machine_class": "Miner",
+      "machine_version_id": 1,
+      "speed": 100,
+      "input_slots": 0,
+      "output_slots": 1,
+      "power": 5,
+      "icon_class": "Desc_MinerMk1_C"
+    },
+    {
+      "name": "Miner Mk.2",
+      "machine_class": "Miner",
+      "machine_version_id": 2,
+      "speed": 200,
+      "input_slots": 0,
+      "output_slots": 1,
+      "power": 12,
+      "hidden": true,
+      "icon_class": "Desc_MinerMk2_C"
+    },
+    {
+      "name": "Miner Mk.3",
+      "machine_class": "Miner",
+      "machine_version_id": 3,
+      "speed": 300,
+      "input_slots": 0,
+      "output_slots": 1,
+      "power": 30,
+      "hidden": true,
+      "icon_class": "Desc_MinerMk3_C"
+    },
+    {
+      "name": "Oil Extractor",
+      "machine_class": "Oil Extractor",
+      "machine_version_id": 1,
+      "speed": 200,
+      "input_slots": 0,
+      "output_slots": 1,
+      "power": 40,
+      "icon_class": "Desc_OilPump_C"
+    },
+    {
+      "name": "Water Extractor",
+      "machine_class": "Water Extractor",
+      "machine_version_id": 1,
+      "speed": 120,
+      "input_slots": 0,
+      "output_slots": 1,
+      "power": 20,
+      "icon_class": "Desc_WaterPump_C"
+    },
+    {
+      "name": "Resource Well Pressurizer",
+      "machine_class": "Resource Well Pressurizer",
+      "machine_version_id": 1,
+      "speed": 100,
+      "input_slots": 0,
+      "output_slots": 1,
+      "power": 150,
+      "icon_class": "Desc_FrackingSmasher_C"
+    },
+    {
+      "name": "Smelter Mk.1",
+      "machine_class": "Smelter",
+      "machine_version_id": 1,
+      "speed": 100,
+      "input_slots": 1,
+      "output_slots": 1,
+      "power": 4,
+      "icon_class": "Desc_SmelterMk1_C"
+    },
+    {
+      "name": "Foundry Mk.1",
+      "machine_class": "Foundry",
+      "machine_version_id": 1,
+      "speed": 100,
+      "input_slots": 2,
+      "output_slots": 1,
+      "power": 16,
+      "icon_class": "Desc_FoundryMk1_C"
+    },
+    {
+      "name": "Constructor Mk.1",
+      "machine_class": "Constructor",
+      "machine_version_id": 1,
+      "speed": 100,
+      "input_slots": 1,
+      "output_slots": 1,
+      "power": 4,
+      "icon_class": "Desc_ConstructorMk1_C"
+    },
+    {
+      "name": "Assembler Mk.1",
+      "machine_class": "Assembler",
+      "machine_version_id": 1,
+      "speed": 100,
+      "input_slots": 2,
+      "output_slots": 1,
+      "power": 15,
+      "icon_class": "Desc_AssemblerMk1_C"
+    },
+    {
+      "name": "Manufacturer Mk.1",
+      "machine_class": "Manufacturer",
+      "machine_version_id": 1,
+      "speed": 100,
+      "input_slots": 4,
+      "output_slots": 1,
+      "power": 55,
+      "icon_class": "Desc_ManufacturerMk1_C"
+    },
+    {
+      "name": "Oil Refinery",
+      "machine_class": "Refinery",
+      "machine_version_id": 1,
+      "speed": 100,
+      "input_slots": 2,
+      "output_slots": 1,
+      "power": 30,
+      "icon_class": "Desc_OilRefinery_C"
+    },
+    {
+      "name": "Blender",
+      "machine_class": "Blender",
+      "machine_version_id": 1,
+      "speed": 100,
+      "input_slots": 4,
+      "output_slots": 2,
+      "power": 75,
+      "icon_class": "Desc_Blender_C"
+    },
+    {
+      "name": "Packager",
+      "machine_class": "Packager",
+      "machine_version_id": 1,
+      "speed": 100,
+      "input_slots": 2,
+      "output_slots": 2,
+      "power": 10,
+      "icon_class": "Desc_Packager_C"
+    },
+    {
+      "name": "Particle Accelerator",
+      "machine_class": "Particle Accelerator",
+      "machine_version_id": 1,
+      "speed": 100,
+      "input_slots": 2,
+      "output_slots": 1,
+      "power": 250,
+      "icon_class": "Desc_HadronCollider_C"
+    },
+    {
+      "name": "Quantum Encoder",
+      "machine_class": "Quantum Encoder",
+      "machine_version_id": 1,
+      "speed": 100,
+      "input_slots": 3,
+      "output_slots": 2,
+      "power": 1000,
+      "icon_class": "Desc_QuantumEncoder_C"
+    },
+    {
+      "name": "Converter",
+      "machine_class": "Converter",
+      "machine_version_id": 1,
+      "speed": 100,
+      "input_slots": 2,
+      "output_slots": 1,
+      "power": 250,
+      "icon_class": "Desc_Converter_C"
+    },
+    {
+      "name": "Coal Generator",
+      "machine_class": "Generator",
+      "machine_version_id": 1,
+      "speed": 100,
+      "input_slots": 1,
+      "output_slots": 0,
+      "power": -75,
+      "hidden": true,
+      "icon_class": "Desc_GeneratorCoal_C"
+    },
+    {
+      "name": "Fuel Generator",
+      "machine_class": "Generator",
+      "machine_version_id": 1,
+      "speed": 100,
+      "input_slots": 1,
+      "output_slots": 0,
+      "power": -150,
+      "hidden": true,
+      "icon_class": "Desc_GeneratorFuel_C"
+    },
+    {
+      "name": "Biomass Burner",
+      "machine_class": "Generator",
+      "machine_version_id": 1,
+      "speed": 100,
+      "input_slots": 1,
+      "output_slots": 0,
+      "power": -30,
+      "hidden": true,
+      "icon_class": "Desc_GeneratorBiomass_Automated_C"
+    },
+    {
+      "name": "Geothermal Generator",
+      "machine_class": "Generator",
+      "machine_version_id": 1,
+      "speed": 100,
+      "input_slots": 0,
+      "output_slots": 0,
+      "power": -100,
+      "hidden": true,
+      "icon_class": "Desc_GeneratorGeoThermal_C"
+    },
+    {
+      "name": "Nuclear Power Plant",
+      "machine_class": "Generator",
+      "machine_version_id": 1,
+      "speed": 100,
+      "input_slots": 1,
+      "output_slots": 0,
+      "power": -2500,
+      "hidden": true,
+      "icon_class": "Desc_GeneratorNuclear_C"
+    }
+  ],
+  "spring": [
+    {
+      "item": "Coal",
+      "machine_class": "Miner",
+      "spring_type_id": 0
+    },
+    {
+      "item": "Iron Ore",
+      "machine_class": "Miner",
+      "spring_type_id": 0
+    },
+    {
+      "item": "Limestone",
+      "machine_class": "Miner",
+      "spring_type_id": 0
+    },
+    {
+      "item": "Copper Ore",
+      "machine_class": "Miner",
+      "spring_type_id": 0
+    },
+    {
+      "item": "Caterium Ore",
+      "machine_class": "Miner",
+      "spring_type_id": 0
+    },
+    {
+      "item": "Raw Quartz",
+      "machine_class": "Miner",
+      "spring_type_id": 0
+    },
+    {
+      "item": "Sulfur",
+      "machine_class": "Miner",
+      "spring_type_id": 0
+    },
+    {
+      "item": "Bauxite",
+      "machine_class": "Miner",
+      "spring_type_id": 0
+    },
+    {
+      "item": "SAM",
+      "machine_class": "Miner",
+      "spring_type_id": 0
+    },
+    {
+      "item": "Uranium",
+      "machine_class": "Miner",
+      "spring_type_id": 0
+    },
+    {
+      "item": "Crude Oil",
+      "machine_class": "Oil Extractor",
+      "spring_type_id": 0
+    },
+    {
+      "item": "Water",
+      "machine_class": "Water Extractor",
+      "spring_type_id": 0
+    },
+    {
+      "item": "Nitrogen Gas",
+      "machine_class": "Resource Well Pressurizer",
+      "spring_type_id": 0
+    }
+  ]
+}

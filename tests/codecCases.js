@@ -1,13 +1,15 @@
 // Inputs for tests/codec.test.js. The encoded strings for these inputs were
 // recorded with the pre-T11 dependencies (Base64 1.1, pako 1, flatted 2) in
 // tests/fixtures/codec.json.
-import { loadDefaultGraph } from '../src/data/defaultGraph.js';
+// The default graph as shipped in format 0.02 (src/data/defaultGraph.js is
+// 0.03 since T12), so these inputs stay the ones the fixtures were made from.
+import defaultGraph02 from './fixtures/defaultGraph-0.02.json';
 
 const shared = { name: 'shared object', list: [1, 2, 3] };
 
 export const documentCases = () => ({
-    // The graph first-time visitors see (format 0.02).
-    defaultGraph: loadDefaultGraph(),
+    // The graph first-time visitors saw (format 0.02).
+    defaultGraph: JSON.parse(JSON.stringify(defaultGraph02)),
     empty: {
         satisgraphtory: { version: 0.02 },
         graphData: { nodes: [], links: [] },

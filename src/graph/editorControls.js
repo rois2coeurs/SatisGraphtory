@@ -79,7 +79,7 @@ export function installEditorControls(engine) {
         const links = engine.graphData.links.filter(
             (l) => ids.has(l.source.id) && ids.has(l.target.id),
         );
-        engine.clipboard = JSON.stringify(toCompact({ nodes, links }));
+        engine.clipboard = JSON.stringify(toCompact({ nodes, links }, engine.tables()));
         engine.pasteCount = 0;
         return true;
     };

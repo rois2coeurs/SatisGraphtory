@@ -16,26 +16,45 @@ import fixtures from './fixtures/codec.json';
 
 const cases = Object.entries(documentCases());
 
+// The share fixtures were made when makeDocument wrote format 0.02; since
+// T12 it writes 0.03. Old codes must still decode to exactly the 0.02
+// document they were made from.
+const makeDocument02 = (graphData) => ({
+    ...makeDocument(graphData),
+    satisgraphtory: { version: 0.02 },
+});
+
+// Share-code alphabet of codec.js (URL-safe base64, no padding).
+const toBase64Url = (base64) =>
+    base64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+
 describe('codec compatibility', () => {
     it.each(cases)('decodes the stored autosave of %s', (name, doc) => {
         expect(decodeDocument(fixtures.autosave[name])).toEqual(doc);
     });
 
     it.each(cases)('decodes the stored share code of %s', (name, doc) => {
-        expect(decodeShareCode(fixtures.share[name])).toEqual(makeDocument(doc.graphData));
+        expect(decodeShareCode(fixtures.share[name])).toEqual(makeDocument02(doc.graphData));
     });
 
     it.each(cases)('decodes a percent-encoded share code of %s', (name, doc) => {
         expect(decodeShareCode(encodeURIComponent(fixtures.share[name])))
-            .toEqual(makeDocument(doc.graphData));
+            .toEqual(makeDocument02(doc.graphData));
     });
 
     it.each(cases)('encodes %s to the same autosave string', (name, doc) => {
         expect(encodeDocument(doc)).toBe(fixtures.autosave[name]);
     });
 
+    // buildShareCode now writes version 0.03, so its output can't match the
+    // 0.02 fixtures: the byte-identity check encodes the 0.02 document the
+    // way buildShareCode does, and buildShareCode itself is checked to only
+    // differ in the version.
     it.each(cases)('encodes %s to the same share code', (name, doc) => {
-        expect(buildShareCode(doc.graphData)).toBe(fixtures.share[name]);
+        expect(toBase64Url(encodeDocument(makeDocument02(doc.graphData))))
+            .toBe(fixtures.share[name]);
+        expect(decodeShareCode(buildShareCode(doc.graphData)))
+            .toEqual(makeDocument(doc.graphData));
     });
 
     it.each(cases)('round-trips %s', (name, doc) => {
