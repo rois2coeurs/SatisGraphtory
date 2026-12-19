@@ -15,7 +15,6 @@
   "dependencies": {
     "@mdi/font": "^7.4.0",
     "d3": "^5.9.2",
-    "d3-interpolate": "^1.3.2",
     "flatted": "^3.6.1",
     "pako": "^2.2.0",
     "pinia": "^2.1.0",

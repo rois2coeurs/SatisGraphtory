@@ -4,7 +4,6 @@ import * as d3 from "d3";
 import { spliceUtil } from "./util";
 import { selectNode, toggleNodeSelection, unselectNode } from "./selection";
 
-import { parseSvg } from "d3-interpolate/src/transform/parse";
 import { isStorageSink } from "./storage";
 import { isLogisticOrContainer } from "./nodeKinds";
 import { rowById } from "./tableIndex";
@@ -32,19 +31,17 @@ export const effectiveOutputSlots = (node) =>
         : Math.max(node.instance.output_slots, (node.allowedOut || []).length);
 
 export const add_node = (engine, d) => {
-    const zoomData = parseSvg(engine.svgGroup.attr("transform"));
-
-    var viewCenter = [];
+    // Pan/zoom currently drawn: zoom_actions sets svgGroup's transform to
+    // "translate(x,y) scale(k)" (no transform yet on a fresh graph).
+    const transform = engine.svgGroup.node().transform.baseVal.consolidate();
+    const { a: k = 1, e: tx = 0, f: ty = 0 } = transform ? transform.matrix : {};
 
     const bodyEl = engine.svgElement.parentElement;
     const width = bodyEl.clientWidth;
     const height = bodyEl.clientHeight;
 
-    viewCenter[0] =
-        0.5 * (width / zoomData.scaleX) - zoomData.translateX / zoomData.scaleX;
-    viewCenter[1] =
-        0.5 * (height / zoomData.scaleY) -
-        zoomData.translateY / zoomData.scaleY;
+    // Canvas coordinates of the middle of the view.
+    const viewCenter = [(0.5 * width - tx) / k, (0.5 * height - ty) / k];
 
     if (!hasId(d)) d.id = engine.id++;
     d.x = d.x || 0;
