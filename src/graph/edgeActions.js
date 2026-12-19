@@ -371,6 +371,29 @@ export const canLink = (engine, source, target) => {
     return { ok: true, item, carriesItem, transportType };
 };
 
+// Nodes that could be linked to `node` for item `itemId`: on side "in",
+// nodes that output the item and can feed `node`; on side "out", nodes that
+// take it and can be fed by `node`. Returns [{ node, distance }] (distance
+// in graph units), nearest first.
+export const linkCandidates = (engine, node, itemId, side) =>
+    engine.graphData.nodes
+        .filter((other) => {
+            if (other === node) return false;
+            const list = side === "in" ? other.allowedOut : other.allowedIn;
+            if (!(list || []).includes(itemId)) return false;
+            return side === "in"
+                ? canLink(engine, other, node).ok
+                : canLink(engine, node, other).ok;
+        })
+        .map((other) => ({
+            node: other,
+            distance: Math.hypot(
+                (other.x || 0) - (node.x || 0),
+                (other.y || 0) - (node.y || 0),
+            ),
+        }))
+        .sort((a, b) => a.distance - b.distance);
+
 // Adds the link `source` -> `target` (replacing a reverse link) when
 // canLink allows it. Returns the canLink result.
 export const addPath = (engine, source, target) => {

@@ -1,5 +1,5 @@
 import constants from "./constants";
-import { addPath, removePath } from "./edgeActions";
+import { removePath } from "./edgeActions";
 import * as d3 from "d3";
 import { spliceUtil } from "./util";
 import { selectNode, toggleNodeSelection, unselectNode } from "./selection";
@@ -326,33 +326,32 @@ export const updateNodeTier = function (textElement) {
 
 // Per side: which adjacency to read, the node's own item list and the
 // matching list of the nodes on that side (`theirs`), where the arrow and
-// the icons go, and how a click on a missing item connects a node.
+// the icons go, and the tooltip of an icon.
 const MISSING_ITEM_SIDES = {
     in: {
         neighbours: "nodeIn",
         own: "allowedIn",
         theirs: "allowedOut",
-        freeSlots: "open_out_slot",
         arrow: { x: -56 - 25, y: 3 },
         iconX: (index) => -58 - 28 - 28 - 28 * index,
         iconY: 3,
-        connect: (engine, node, other) => addPath(engine, other, node),
+        tooltip: (name) => `Needs ${name}: click to connect`,
     },
     out: {
         neighbours: "nodeOut",
         own: "allowedOut",
         theirs: "allowedIn",
-        freeSlots: "open_in_slots",
         arrow: { x: 58, y: -28 },
         iconX: (index) => 85 + 28 * index,
         iconY: -28,
-        connect: (engine, node, other) => addPath(engine, node, other),
+        tooltip: (name) => `Produces ${name}: click to connect`,
     },
 };
 
 // Arrow + one icon per distinct missing item on one side of a node: items
 // the node accepts (in) / produces (out) that no connected node provides /
-// takes. Clicking an icon links the node to the first node that can.
+// takes. Clicking an icon opens the missing-item menu (MissingItemMenu.vue)
+// listing the nodes it can be linked to.
 const renderMissingItems = (engine, element, d, sideName) => {
     const side = MISSING_ITEM_SIDES[sideName];
     const remainingIds = d[side.own].slice();
@@ -386,30 +385,37 @@ const renderMissingItems = (engine, element, d, sideName) => {
             element
                 .append("svg:image")
                 .classed(constants.nodeRequirementsSubIconClass, true)
+                .style("cursor", "pointer")
                 .on("mousedown", function (event) {
                     event.stopImmediatePropagation();
                 })
                 .on("click", function (event, d) {
-                    const other = engine.graphData.nodes.find(
-                        (node) =>
-                            node.id !== d.id &&
-                            node[side.freeSlots] > 0 &&
-                            node[side.theirs].includes(remaining.id),
-                    );
-                    const thisNode = engine.graphData.nodes.find(
-                        (node) => node.id === d.id,
-                    );
-                    if (other) {
-                        side.connect(engine, thisNode, other);
-                    }
                     event.stopImmediatePropagation();
+                    open_missing_item_menu(engine, d, remaining.id, sideName, event);
                 })
                 .attr("xlink:href", () => remaining.icon)
                 .attr("x", () => side.iconX(index++))
                 .attr("y", () => side.iconY)
                 .attr("height", 25)
-                .attr("width", 25);
+                .attr("width", 25)
+                .append("title")
+                .text(side.tooltip(remaining.name));
         });
+};
+
+// Opens the menu of nodes `node` can be linked to for item `itemId`
+// (side "in": it needs the item, "out": it produces it).
+export const open_missing_item_menu = (engine, node, itemId, side, event) => {
+    engine.setState({
+        contextMenu: null,
+        missingItemMenu: {
+            node,
+            itemId,
+            side,
+            x: event.clientX,
+            y: event.clientY,
+        },
+    });
 };
 
 export const updateComponents = (engine, elementsToUpdate) => {

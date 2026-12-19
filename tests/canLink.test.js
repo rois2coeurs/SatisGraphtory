@@ -2,7 +2,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { createPinia, setActivePinia } from 'pinia';
 import { useDatabaseStore } from '../src/stores/database.js';
-import { addPath, canLink, recalculateStorageContainers } from '../src/graph/edgeActions.js';
+import { addPath, canLink, linkCandidates, recalculateStorageContainers } from '../src/graph/edgeActions.js';
 import { rebuildAdjacency } from '../src/graph/algorithms.js';
 import {
     buildLogisticNodePayload,
@@ -149,5 +149,31 @@ describe('canLink', () => {
         addPath(e, a, b);
         expect(addPath(e, b, a).ok).toBe(true);
         expect(e.graphData.links.map((l) => [l.source.id, l.target.id])).toEqual([[b.id, a.id]]);
+    });
+});
+
+describe('linkCandidates', () => {
+    it('lists the nodes that can feed a missing input, nearest first', () => {
+        const e = makeEngine();
+        const rods = e.recipe('Iron Rod');
+        Object.assign(rods, { x: 0, y: 0 });
+        const far = Object.assign(e.recipe('Iron Ingot'), { x: 500, y: 0 });
+        const near = Object.assign(e.recipe('Iron Ingot'), { x: 100, y: 0 });
+        const busy = Object.assign(e.recipe('Iron Ingot'), { x: 50, y: 0 });
+        addPath(e, busy, e.recipe('Iron Plate')); // no free output left
+        e.recipe('Copper Ingot');
+
+        const found = linkCandidates(e, rods, itemId('Iron Ingot'), 'in');
+        expect(found.map((c) => c.node)).toEqual([near, far]);
+        expect(found[0].distance).toBe(100);
+    });
+
+    it('lists the nodes that can take a missing output', () => {
+        const e = makeEngine();
+        const ingots = e.recipe('Iron Ingot');
+        const plates = e.recipe('Iron Plate');
+        e.recipe('Wire');
+        expect(linkCandidates(e, ingots, itemId('Iron Ingot'), 'out').map((c) => c.node))
+            .toEqual([plates]);
     });
 });

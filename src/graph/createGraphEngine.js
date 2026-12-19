@@ -24,6 +24,7 @@ import {
     updateNodeTierExternal,
 } from "./nodeActions";
 import { setStorageConfig } from "./storage";
+import { addPath, linkCandidates } from "./edgeActions";
 import { setInfiniteSource, setInfiniteSourceConfig } from "./infiniteSource";
 import { buildShareCode } from "./codec";
 import constants from "./constants";
@@ -49,7 +50,8 @@ export function createGraphEngine({ tables, initialGraph }) {
     const engine = {
         // Reactive UI state read by the Vue components: snapToGrid,
         // showAllBelts, selectedNode / selectedPath / selectedCount
-        // (selection.js), contextMenu, canUndo / canRedo (editorControls.js).
+        // (selection.js), contextMenu, missingItemMenu (nodeActions.js),
+        // canUndo / canRedo (editorControls.js).
         // `revision` counts model changes (every markChanged(), so every
         // redraw, set* method and mouse edit): read it in a computed / watch
         // to re-evaluate when a node changes (nodes themselves aren't
@@ -130,6 +132,19 @@ export function createGraphEngine({ tables, initialGraph }) {
     // Plain-click selection of one node (toggles off if it is the only one).
     engine.selectNode = (node) => selectNode(engine, node);
     engine.closeContextMenu = () => close_context_menu(engine);
+    engine.closeMissingItemMenu = () => engine.setState({ missingItemMenu: null });
+
+    // Nodes `node` could be linked to for item `itemId` (see linkCandidates).
+    engine.linkCandidates = (node, itemId, side) =>
+        linkCandidates(engine, node, itemId, side);
+
+    // Link `source` -> `target`; tells the user why when refused. Returns
+    // whether the link was added.
+    engine.connect = (source, target) => {
+        const result = addPath(engine, source, target);
+        if (!result.ok) engine.notify(result.reason, "warning");
+        return result.ok;
+    };
 
     // Events (engine.on(name, listener) returns an unsubscribe function):
     //  - "change"    (snapshot): the graph was edited. Debounced: anything
