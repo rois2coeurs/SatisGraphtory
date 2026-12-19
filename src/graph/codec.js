@@ -7,7 +7,6 @@
 // URL-safe base64 alphabet without padding; autosaves use plain base64.
 import { parse, stringify } from 'flatted/esm';
 import pako from 'pako';
-import Base64 from 'Base64';
 
 export const FORMAT_VERSION = 0.02;
 
@@ -34,11 +33,11 @@ const fromBase64Url = (base64url) => {
 
 // Document -> stored string (autosave format).
 export const encodeDocument = (doc) =>
-    Base64.btoa(pako.deflate(stringify(doc), { to: 'string' }));
+    btoa(pako.deflate(stringify(doc), { to: 'string' }));
 
 // Stored string -> document. Throws on malformed input.
 export const decodeDocument = (encoded) =>
-    parse(pako.inflate(Base64.atob(encoded), { to: 'string' }));
+    parse(pako.inflate(atob(encoded), { to: 'string' }));
 
 // Compact graph -> share code (the part of a share link after '#').
 export const buildShareCode = (compact) =>
