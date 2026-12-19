@@ -31,6 +31,13 @@ const constants = {
     beltColor: "#000000",
     nodeByproductIconClass: "nodeByproductIconClass",
 
+    // Shift-drag link feedback (temporary colours, restyled by U08): the
+    // drag line and the hovered target turn green when the drop would
+    // link, red when it would be refused.
+    linkValidColor: "#2e7d32",
+    linkInvalidColor: "#c62828",
+    linkDragColor: "#000000",
+
     // remote icons
     missingItemsArrowIcon:
         "https://raw.githubusercontent.com/rhocode/rhocode.github.io/master/img/satoolsfactory_icons/arrow.png",

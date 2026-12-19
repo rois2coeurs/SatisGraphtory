@@ -87,6 +87,9 @@ export function createGraphEngine({ tables, initialGraph }) {
         graphNodesGroup: null,
         graphLinksGroup: null,
         dragLine: null,
+        // Label near the cursor saying why a Shift-drag drop would be
+        // refused (mouseEvents.js); outside the zoomed group.
+        dragLabel: null,
         zoom_handler: null,
         simulation: null,
 
@@ -101,6 +104,10 @@ export function createGraphEngine({ tables, initialGraph }) {
             // Node the link drag started from / node under the mouse.
             mouseDragSource: null,
             mouseOverNode: null,
+            // Node highlighted as the link drag's drop target, and the
+            // canLink result for it (mouseEvents.js).
+            linkTarget: null,
+            linkCheck: null,
             // The dragged node was pinned before the drag / has moved.
             wasFixed: false,
             wasMoved: false,
@@ -288,6 +295,16 @@ export function createGraphEngine({ tables, initialGraph }) {
                 .attr("id", "dragged-end-arrow")
                 .attr("refX", 7),
         );
+        [["valid", constants.linkValidColor], ["invalid", constants.linkInvalidColor]]
+            .forEach(([name, color]) => {
+                appendMarkerAttributes(
+                    defs
+                        .append("svg:marker")
+                        .attr("id", "dragged-end-arrow-" + name)
+                        .attr("fill", color)
+                        .attr("refX", 7),
+                );
+            });
 
         const filter = defs
             .append("filter")
@@ -330,7 +347,8 @@ export function createGraphEngine({ tables, initialGraph }) {
             .append("svg:path")
             .attr("class", "link dragline line-object hidden")
             .attr("d", "M0,0L0,0")
-            .attr("stroke", () => d3.color("#000000"))
+            .attr("stroke", constants.linkDragColor)
+            .style("pointer-events", "none")
             .style("marker-end", "url(#dragged-end-arrow)");
 
         const graphLinksGroup = graphObjects
@@ -340,6 +358,23 @@ export function createGraphEngine({ tables, initialGraph }) {
         const graphNodesGroup = graphObjects
             .append("g")
             .attr("class", "nodes-g-group");
+
+        // drawn last, in screen coordinates (not zoomed)
+        engine.dragLabel = inputSvg
+            .append("g")
+            .attr("class", "drag-label")
+            .attr("display", "none")
+            .style("pointer-events", "none");
+        engine.dragLabel
+            .append("rect")
+            .attr("rx", 4)
+            .attr("fill", constants.linkInvalidColor);
+        engine.dragLabel
+            .append("text")
+            .attr("fill", "white")
+            .attr("font-family", "Roboto, sans-serif")
+            .attr("font-size", 13)
+            .style("dominant-baseline", "central");
 
         const simulation = initSimulation(engine);
 
