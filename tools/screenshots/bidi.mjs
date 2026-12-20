@@ -41,8 +41,14 @@ async function connect(port) {
     throw new Error(`Firefox did not open its BiDi port ${port}`);
 }
 
-export async function launch({ width = 1440, height = 900, port = 9333 } = {}) {
+// `prefs`: extra Firefox preferences for the temporary profile, e.g.
+// { 'privacy.reduceTimerPrecision': false } for finer performance.now().
+export async function launch({ width = 1440, height = 900, port = 9333, prefs = {} } = {}) {
     const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'sg-ffprof-'));
+    const userJs = Object.entries(prefs)
+        .map(([name, value]) => `user_pref(${JSON.stringify(name)}, ${JSON.stringify(value)});`)
+        .join('\n');
+    if (userJs) fs.writeFileSync(path.join(profile, 'user.js'), userJs + '\n');
     const ff = spawn('firefox', [
         '--headless', '--no-remote', '-profile', profile,
         '--remote-debugging-port', String(port),

@@ -34,6 +34,9 @@ const statusVars = Object.fromEntries(
 
 defineExpose({ engine });
 
+// dev builds only: lets tools/bench/render-bench.mjs drive the engine
+if (import.meta.env.DEV) window.__sgEngine = engine;
+
 onMounted(() => {
     engine.mount(svgEl.value);
 });
