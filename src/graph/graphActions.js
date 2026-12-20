@@ -4,6 +4,7 @@ import {
     effectiveOutputSlots,
     node_clicked,
     node_mouse_down,
+    node_pointer_down,
     node_mouse_out,
     node_mouse_over,
     node_mouse_up,
@@ -11,6 +12,8 @@ import {
     adjustOverclock,
 } from "./nodeActions";
 import { drag_drag, drag_end, drag_start } from "./mouseEvents";
+import { attachLongPress } from "./touchGestures";
+import { nodeBlurred, nodeFocused, nodeKeyDown, syncTabStop } from "./nodeFocus";
 import { clearNodeSelection } from "./selection";
 import {
     recalculateStorageContainers,
@@ -109,6 +112,9 @@ const refreshModel = (engine) => {
 // Node / link datum -> its element (.node-data-class / .link-data-class).
 const nodeElements = new WeakMap();
 const linkElements = new WeakMap();
+
+// The <g> of node `node` (or undefined before it is drawn).
+export const elementOfNode = (node) => nodeElements.get(node);
 
 // engine.linksByNodeId: node id -> links touching it, rebuilt by every join.
 const indexLinks = (engine, links) => {
@@ -218,7 +224,7 @@ export const updateGraph = (engine) => {
             drag_drag(engine, d, event);
         })
         .on("end", function (event, d) {
-            drag_end(engine, d);
+            drag_end(engine, d, event);
             engine.isDraggingNode = false;
             // let the simulation cool down and stop instead of ticking
             // forever; at once when every node is pinned
@@ -238,6 +244,18 @@ export const updateGraph = (engine) => {
         .append("g")
         .classed("node-data-class", true)
         .attr("id", (d) => d.id || null)
+        // keyboard access (nodeFocus.js); the label is set by renderNodeLabel
+        .attr("tabindex", "-1")
+        .attr("role", "button")
+        .on("keydown", function (event, d) {
+            nodeKeyDown(engine, d, this, event);
+        })
+        .on("focus", function (_event, d) {
+            nodeFocused(engine, d, this);
+        })
+        .on("blur", function (_event, d) {
+            nodeBlurred(engine, d);
+        })
         .on("contextmenu", function (event, d) {
             event.preventDefault();
             event.stopImmediatePropagation();
@@ -281,13 +299,21 @@ export const updateGraph = (engine) => {
         .on("mouseout", function () {
             node_mouse_out(engine, this);
         })
+        .on("pointerdown", function (event, d) {
+            node_pointer_down(engine, d, event);
+        })
         .on("mousedown", function (event, d) {
             node_mouse_down(engine, d, this, event);
         })
         .on("mouseup", () => {
             node_mouse_up(engine);
         })
-        .call(drag);
+        .call(drag)
+        // touch: a long-press opens the node menu
+        .call(attachLongPress, (d, point) => {
+            engine.interaction.longPressed = true;
+            open_context_menu(engine, d, point);
+        });
 
     graphNodesData.exit().remove();
 
@@ -303,6 +329,7 @@ export const updateGraph = (engine) => {
         d._layoutDirty = true;
     });
     renderNodeLabels(engine);
+    syncTabStop(engine);
 
     // links
     let graphLinksData = graphLinksGroup
@@ -325,6 +352,10 @@ export const updateGraph = (engine) => {
         .classed(constants.lineParentObjectClass, true);
 
     buildLinks(engine, linkFullObject);
+    // touch: a long-press on a belt opens its menu
+    linkFullObject
+        .select("." + constants.lineHitboxObjectClass)
+        .call(attachLongPress, (d, point) => open_context_menu(engine, d, point, true));
 
     // merge
     graphLinksData = graphLinksEnter.merge(graphLinksData);

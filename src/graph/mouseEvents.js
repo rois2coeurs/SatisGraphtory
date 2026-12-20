@@ -4,8 +4,7 @@ import constants from "./constants";
 import { nodeBox } from "./render/nodeView";
 
 export const drag_start = (engine, d, simulation, event) => {
-    if (engine.interaction.shiftHeld) {
-        //ignore drag...it's probably not important.
+    if (engine.interaction.linkDrag) {
         engine.interaction.mouseDragSource = d;
     } else {
         if (!event.active) simulation.alphaTarget(constants.simulationAlpha).restart();
@@ -91,11 +90,29 @@ const showDragLabel = (engine, reason, screen) => {
     }
 };
 
+// The mouse event or the touch (both have clientX / clientY) behind d3
+// drag event `event`.
+const pointerOf = (event) => {
+    const source = event.sourceEvent || event;
+    const touches = source.changedTouches;
+    if (touches && touches.length) {
+        return [...touches].find((t) => t.identifier === event.identifier) || touches[0];
+    }
+    return source;
+};
+
+// The node under `pointer` (from pointerOf), or null. Read from the DOM
+// rather than from mouseover, which touch doesn't fire.
+const nodeUnderPointer = (pointer) => {
+    const element = document.elementFromPoint(pointer.clientX, pointer.clientY);
+    const g = element && element.closest && element.closest(".node-data-class");
+    return g ? d3.select(g).datum() : null;
+};
+
 // Colours the drag line and the hovered node by whether dropping there
 // would link (canLink), and says why not.
-const updateLinkFeedback = (engine, event) => {
+const updateLinkFeedback = (engine, hovered, pointer) => {
     const source = engine.interaction.mouseDragSource;
-    const hovered = engine.interaction.mouseOverNode;
     const check =
         source && hovered && hovered !== source
             ? canLink(engine, source, hovered)
@@ -115,7 +132,7 @@ const updateLinkFeedback = (engine, event) => {
     showDragLabel(
         engine,
         check && !check.ok ? check.reason : null,
-        d3.pointer(event, engine.svgElement),
+        d3.pointer(pointer, engine.svgElement),
     );
 };
 
@@ -131,10 +148,14 @@ const clearLinkFeedback = (engine) => {
 
 //make sure you can't drag the circle outside the box
 export const drag_drag = (engine, d, event) => {
-    if (engine.interaction.shiftHeld) {
-        //ignore drag...it's probably not important.
-        const mouse = d3.pointer(event, engine.svgGroup.node());
-        updateLinkFeedback(engine, event);
+    // a long-press opened the node's menu: the finger moving on does nothing
+    if (engine.interaction.longPressed) return;
+    if (engine.interaction.linkDrag) {
+        // a link drag (Shift, or from the connect handle): the line follows
+        // the pointer, the node stays put
+        const pointer = pointerOf(event);
+        const mouse = d3.pointer(pointer, engine.svgGroup.node());
+        updateLinkFeedback(engine, nodeUnderPointer(pointer), pointer);
         engine.dragLine
             .classed("hidden", false)
             .attr(
@@ -168,11 +189,13 @@ const round_up = function (x, factor) {
     return Math.round(x / factor) * factor;
 };
 
-export const drag_end = (engine, d) => {
-    if (engine.interaction.shiftHeld) {
-        if (engine.interaction.mouseOverNode) {
+export const drag_end = (engine, d, event) => {
+    if (engine.interaction.linkDrag) {
+        const target = event && !engine.interaction.longPressed
+            ? nodeUnderPointer(pointerOf(event))
+            : null;
+        if (target) {
             const source = engine.interaction.mouseDragSource;
-            const target = engine.interaction.mouseOverNode;
             // a drop back on the source just cancels the link
             if (target !== source) {
                 const result = addPath(engine, source, target);
@@ -209,7 +232,8 @@ export const drag_end = (engine, d) => {
     );
     engine.groupDrag = null;
     Object.assign(engine.interaction, {
-        shiftHeld: false,
+        linkDrag: false,
+        longPressed: false,
         wasMoved: false,
         wasFixed: false,
     });

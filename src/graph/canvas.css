@@ -3,6 +3,14 @@
    The status palette comes from constants.status as --status-* variables
    set on .graph-canvas (GraphCanvas.vue). */
 
+/* drags and long-presses on the canvas must not select text or open the
+   iOS callout; the rest of the UI keeps normal text selection */
+.graph-canvas {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
 .graph-canvas {
     --sg-text: #1f1f1f;
     --sg-muted: #5c5c5c;
@@ -242,4 +250,96 @@
 .graph-canvas .zoom-far .line-object-hitbox {
     vector-effect: non-scaling-stroke;
     stroke-width: 12px;
+}
+
+/* --- connect handle (render/nodeView.js) ---
+   On the right edge of a hovered or selected node; dragging it draws a
+   link. Bigger at the lower zoom levels so it stays grabbable. */
+.graph-canvas .connect-handle {
+    display: none;
+    cursor: crosshair;
+}
+.graph-canvas .graphNodeHoverClass .connect-handle,
+.graph-canvas .selected-node .connect-handle {
+    display: inline;
+}
+.graph-canvas .no-outputs .connect-handle {
+    display: none;
+}
+.graph-canvas .connect-handle-hit {
+    fill: transparent;
+}
+.graph-canvas .connect-handle-dot {
+    fill: var(--sg-accent);
+    stroke: var(--sg-card);
+    stroke-width: 2px;
+    vector-effect: non-scaling-stroke;
+}
+.graph-canvas .connect-handle-glyph {
+    fill: none;
+    stroke: #fff;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    pointer-events: none;
+}
+.dark .graph-canvas .connect-handle-glyph {
+    stroke: #1f1f1f;
+}
+.graph-canvas .connect-handle:hover .connect-handle-dot {
+    stroke: var(--sg-text);
+}
+.graph-canvas .connect-handle-body {
+    transition: transform 0.1s;
+}
+.graph-canvas .connect-handle:hover .connect-handle-body {
+    transform: scale(1.2);
+}
+.graph-canvas .zoom-mid .connect-handle-body {
+    transform: scale(1.6);
+}
+.graph-canvas .zoom-mid .connect-handle:hover .connect-handle-body {
+    transform: scale(1.9);
+}
+.graph-canvas .zoom-far .connect-handle-body {
+    transform: scale(2.6);
+}
+.graph-canvas .zoom-far .connect-handle:hover .connect-handle-body {
+    transform: scale(3);
+}
+
+/* --- connect mode (connectMode.js) ---
+   The picked source is ringed in the accent colour; the nodes it can be
+   linked to get a dashed accent ring. */
+.graph-canvas .connect-mode .node-data-class {
+    cursor: crosshair;
+}
+.graph-canvas .connect-source .node-outline {
+    stroke: var(--sg-accent);
+    stroke-opacity: 1;
+    stroke-width: 4px;
+}
+.graph-canvas .connect-candidate .node-outline {
+    stroke: var(--sg-accent);
+    stroke-opacity: 1;
+    stroke-width: 2.5px;
+    stroke-dasharray: 7 4;
+}
+
+/* --- keyboard focus (nodeFocus.js) ---
+   A dashed ring further out than the solid selection outline, in the text
+   colour, so focus and selection read apart (and both can show). */
+.graph-canvas .node-data-class:focus {
+    outline: none;
+}
+.graph-canvas .node-focus-ring {
+    fill: none;
+    stroke: none;
+    pointer-events: none;
+    vector-effect: non-scaling-stroke;
+}
+.graph-canvas .node-data-class:focus-visible .node-focus-ring {
+    stroke: var(--sg-text);
+    stroke-width: 2px;
+    stroke-dasharray: 5 3;
 }

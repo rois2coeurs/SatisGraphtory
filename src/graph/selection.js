@@ -25,7 +25,8 @@ export const syncSelectionClasses = (engine) => {
     if (!engine.graphNodesGroup) return;
     engine.graphNodesGroup
         .selectAll(".node-data-class")
-        .classed(constants.selectedNodeClass, (d) => engine.selection.has(d));
+        .classed(constants.selectedNodeClass, (d) => engine.selection.has(d))
+        .attr("aria-pressed", (d) => (engine.selection.has(d) ? "true" : "false"));
 };
 
 const hidePathHighlights = (engine) => {
@@ -45,7 +46,8 @@ export const clearNodeSelection = (engine) => {
         engine.graphNodesGroup
             .selectAll("." + constants.selectedNodeClass)
             .classed(constants.selectedNodeClass, false)
-            .classed(constants.graphNodeGrabbedClass, false);
+            .classed(constants.graphNodeGrabbedClass, false)
+            .attr("aria-pressed", "false");
     }
     engine.selection.clear();
     engine.setState({

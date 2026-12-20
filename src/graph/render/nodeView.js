@@ -23,10 +23,11 @@ import constants from "../constants";
 import { isLogisticOrContainer } from "../nodeKinds";
 import { rowById } from "../tableIndex";
 import { spliceUtil } from "../util";
-import { open_missing_item_menu } from "../nodeActions";
+import { effectiveOutputSlots, open_missing_item_menu } from "../nodeActions";
 import { formatThroughput } from "./throughput";
 import { efficiencyStatus, nodeItemStatus, statusGlyph } from "./status";
 import { appendText, estimateWidth, formatRate, tierLabel } from "./text";
+import { nodeAriaLabel } from "./describe";
 
 // Geometry, in graph units.
 export const NODE = {
@@ -56,6 +57,14 @@ const COMPACT = {
     rateSize: 20,
     rateIconSize: 22,
     bottomPadding: 8,
+};
+
+// The connect handle: a dot with an arrow, and a larger invisible hit area
+// for fingers.
+const HANDLE = {
+    radius: 9,
+    hitRadius: 17,
+    glyph: "M-4,0H4M1,-3.5L4.5,0L1,3.5",
 };
 
 // Card of the far zoom level: the plate only.
@@ -93,6 +102,8 @@ export const buildNodes = (engine, enter) => {
     enter.append("rect").attr("class", "node-card").attr("rx", NODE.cornerRadius);
     // hover / selection outline (CSS shows it), same box as the card
     enter.append("rect").attr("class", "node-outline").attr("rx", NODE.cornerRadius + 3);
+    // keyboard focus ring (CSS shows it on :focus-visible), further out
+    enter.append("rect").attr("class", "node-focus-ring").attr("rx", NODE.cornerRadius + 6);
 
     enter
         .append("circle")
@@ -144,6 +155,19 @@ export const buildNodes = (engine, enter) => {
         .attr("id", (d) => "node-level-accessor-" + d.id);
     enter.append("g").attr("class", "node-label-compact");
     enter.append("g").classed(constants.nodeRequirementsIconClass, true);
+
+    // connect handle on the right (output) edge, shown on hover and
+    // selection (canvas.css): dragging it draws a link like Shift-drag
+    // (nodeActions.js node_pointer_down). The body is scaled up at the
+    // lower zoom levels so it keeps a usable size on screen.
+    const handle = enter
+        .append("g")
+        .attr("class", "connect-handle")
+        .attr("transform", "translate(" + NODE.halfWidth + ",0)");
+    const body = handle.append("g").attr("class", "connect-handle-body");
+    body.append("circle").attr("class", "connect-handle-hit").attr("r", HANDLE.hitRadius);
+    body.append("circle").attr("class", "connect-handle-dot").attr("r", HANDLE.radius);
+    body.append("path").attr("class", "connect-handle-glyph").attr("d", HANDLE.glyph);
 };
 
 // --- efficiency arc -----------------------------------------------------
@@ -237,8 +261,13 @@ const renderCompactLabel = (label, vm) => {
     return Math.max(bottom, FAR_BOX_BOTTOM);
 };
 
-// Sizes the card and outline of a node to `box`.
-const setCardBox = (g, { x0, y0, x1, y1 }) => {
+// Gap between the card and the focus ring, per zoom level (graph units):
+// about 6px on screen, clear of the selection outline.
+const FOCUS_RING_GAP = { far: 22, mid: 12, full: 8 };
+
+// Sizes the card, outline and focus ring of a node to `box` (zoom level
+// `level`).
+const setCardBox = (g, { x0, y0, x1, y1 }, level) => {
     g.select(".node-card")
         .attr("x", x0)
         .attr("y", y0)
@@ -249,6 +278,12 @@ const setCardBox = (g, { x0, y0, x1, y1 }) => {
         .attr("y", y0 - 4)
         .attr("width", x1 - x0 + 8)
         .attr("height", y1 - y0 + 8);
+    const gap = FOCUS_RING_GAP[level] || FOCUS_RING_GAP.full;
+    g.select(".node-focus-ring")
+        .attr("x", x0 - gap)
+        .attr("y", y0 - gap)
+        .attr("width", x1 - x0 + 2 * gap)
+        .attr("height", y1 - y0 + 2 * gap);
 };
 
 // Current box of a node for the zoom level, from its d._boxes.
@@ -263,7 +298,7 @@ export const applyNodeBoxes = (engine) => {
         if (box === d._box) return;
         d._box = box;
         d._layoutDirty = true;
-        setCardBox(d3.select(this), box);
+        setCardBox(d3.select(this), box, engine.zoomLevel);
     });
 };
 
@@ -420,6 +455,12 @@ export const nodeViewModel = (engine, d) => ({
     missingIn: missingItemsOf(engine, d, "in"),
     missingOut: missingItemsOf(engine, d, "out"),
     fluid: d.transportType === "pipe",
+    // nothing can leave it (a sink storage): no connect handle
+    noOutputs: !!d.instance && effectiveOutputSlots(d) === 0,
+    aria: nodeAriaLabel(d, (id) => {
+        const row = rowById(engine.tables().item, Number(id));
+        return row ? row.name : "item";
+    }),
 });
 
 // Last view model drawn into a node's <g> (element -> { datum, key }).
@@ -444,6 +485,8 @@ export const renderNodeLabel = (engine, g, d) => {
     // an underfed input row, for the card's border when the rows are
     // hidden (mid / far zoom)
     g.classed("node-rows-under", vm.rows.some((row) => row.status === "under"));
+    g.classed("no-outputs", vm.noOutputs);
+    g.attr("aria-label", vm.aria);
 
     const label = g.select(".node-label");
     label.selectAll("*").remove();
@@ -478,7 +521,7 @@ export const renderNodeLabel = (engine, g, d) => {
     // positionGraph)
     if (!d._box || d._box.y1 !== box.y1) d._layoutDirty = true;
     d._box = box;
-    setCardBox(g, box);
+    setCardBox(g, box, engine.zoomLevel);
 
     const missing = g.select("." + constants.nodeRequirementsIconClass);
     missing.selectAll("*").remove();

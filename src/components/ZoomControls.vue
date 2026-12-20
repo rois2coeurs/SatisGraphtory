@@ -19,6 +19,26 @@ const buttons = [
         elevation="3"
         rounded
     >
+        <!-- connect mode (graph/connectMode.js): tap a source, then a target -->
+        <v-tooltip location="top">
+            <template #activator="{ props: tooltipProps }">
+                <v-btn
+                    v-bind="tooltipProps"
+                    icon="mdi-vector-polyline-plus"
+                    aria-label="Connect mode"
+                    :aria-pressed="engine.state.connectMode ? 'true' : 'false'"
+                    :variant="engine.state.connectMode ? 'flat' : 'text'"
+                    :color="engine.state.connectMode ? 'primary' : undefined"
+                    size="small"
+                    @click="engine.toggleConnectMode()"
+                />
+            </template>
+            Connect mode: tap two machines <span class="key">C</span>
+        </v-tooltip>
+        <v-divider
+            vertical
+            class="my-1"
+        />
         <v-tooltip
             v-for="button in buttons"
             :key="button.label"

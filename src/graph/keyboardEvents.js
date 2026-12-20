@@ -2,6 +2,7 @@ import constants from "./constants";
 import { delete_node } from "./nodeActions";
 import { removePath } from "./edgeActions";
 import { getSelectedNodes } from "./selection";
+import { setConnectSource } from "./connectMode";
 
 
 const typingInField = () => {
@@ -21,7 +22,8 @@ export const shortcutsBlocked = () => {
 };
 
 // Escape closes the context menu or the missing-item menu if open, else
-// clears the selection; dialogs and fields keep Escape for themselves.
+// drops the connect source / leaves connect mode, else clears the
+// selection; dialogs and fields keep Escape for themselves.
 const handleEscape = (engine) => {
     if (typingInField() || dialogOpen()) return;
     if (engine.state.contextMenu) {
@@ -35,6 +37,15 @@ const handleEscape = (engine) => {
     // a menu/overlay with focus (it closes itself on Escape)
     const el = document.activeElement;
     if (el && el.closest && el.closest(".v-overlay")) return;
+    // connect mode: drop the picked source, else leave the mode
+    if (engine.state.connectSource) {
+        setConnectSource(engine, null);
+        return;
+    }
+    if (engine.state.connectMode) {
+        engine.setConnectMode(false);
+        return;
+    }
     if (engine.selection.size || engine.state.selectedPath) engine.deselectAll();
 };
 
@@ -121,6 +132,11 @@ export const svgKeyDown = (engine, event) => {
         case "f":
         case "F":
             if (!event.repeat) engine.fitToGraph(undefined, { duration: constants.fitDurationMs });
+            event.preventDefault();
+            return;
+        case "c":
+        case "C":
+            if (!event.repeat) engine.toggleConnectMode();
             event.preventDefault();
             return;
     }

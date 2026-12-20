@@ -34,6 +34,8 @@ import constants from "./constants";
 import { findFreeSpot } from "./placement";
 import { fromDocument, takeSnapshot, toCompact } from "./snapshot";
 import { installEditorControls } from "./editorControls";
+import { markConnectCandidates, setConnectMode, setConnectSource } from "./connectMode";
+import { focusNode } from "./nodeFocus";
 import { rebuildAdjacency } from "./algorithms";
 import {
     deselectAll,
@@ -61,12 +63,19 @@ export function createGraphEngine({ tables, initialGraph }) {
         // showAllBelts, selectedNode / selectedPath / selectedCount /
         // selectionVersion (selection.js), contextMenu, missingItemMenu,
         // hover (nodeActions.js),
-        // canUndo / canRedo (editorControls.js).
+        // canUndo / canRedo (editorControls.js),
+        // connectMode / connectSource (connectMode.js).
         // `revision` counts model changes (every markChanged(), so every
         // redraw, set* method and mouse edit) and analyses: read it in a
         // computed / watch to re-evaluate when a node or its rates change
         // (nodes themselves aren't reactive).
-        state: shallowReactive({ snapToGrid: true, revision: 0, selectionVersion: 0 }),
+        state: shallowReactive({
+            snapToGrid: true,
+            revision: 0,
+            selectionVersion: 0,
+            connectMode: false,
+            connectSource: null,
+        }),
         // Game data tables (database store).
         tables,
 
@@ -109,13 +118,16 @@ export function createGraphEngine({ tables, initialGraph }) {
         linksByNodeId: null,
         // Semantic zoom level, "far" | "mid" | "full" (render/semanticZoom.js).
         zoomLevel: null,
+        // Node holding the canvas' tab stop (nodeFocus.js), or null.
+        tabStopNode: null,
 
         // --- transient interaction state (not reactive) ---
         // Mouse/keyboard state of the current gesture (nodeActions.js,
         // mouseEvents.js, keyboardEvents.js).
         interaction: {
-            // Shift was down on mousedown over a node: dragging draws a link.
-            shiftHeld: false,
+            // The press on a node started a link drag (Shift held, or the
+            // press was on its connect handle): dragging draws a link.
+            linkDrag: false,
             // Id of the node the link drag started from.
             sourceId: null,
             // Node the link drag started from / node under the mouse.
@@ -130,6 +142,9 @@ export function createGraphEngine({ tables, initialGraph }) {
             wasMoved: false,
             // keyCode of the key held down (ignore key repeat).
             pressedKey: null,
+            // A long-press opened the node's menu during this drag: the
+            // rest of the gesture does nothing (touchGestures.js).
+            longPressed: false,
         },
         // A node is being dragged (keeps the simulation warm).
         isDraggingNode: false,
@@ -149,6 +164,13 @@ export function createGraphEngine({ tables, initialGraph }) {
     // Select one belt or pipe (and nothing else).
     engine.selectLink = (link) => selectPath(engine, link);
     engine.closeContextMenu = () => close_context_menu(engine);
+    // Give node `node` the keyboard focus, panning to it (nodeFocus.js).
+    engine.focusNode = (node) => {
+        if (node && engine.graphData && engine.graphData.nodes.includes(node)) focusNode(engine, node);
+    };
+    // Connect mode (connectMode.js): tap a source node, then a target.
+    engine.setConnectMode = (on) => setConnectMode(engine, on);
+    engine.toggleConnectMode = () => setConnectMode(engine, !engine.state.connectMode);
     engine.closeMissingItemMenu = () => engine.setState({ missingItemMenu: null });
 
     // Nodes `node` could be linked to for item `itemId` (see linkCandidates).
@@ -414,7 +436,8 @@ export function createGraphEngine({ tables, initialGraph }) {
         engine.svgGroup = inputSvg
             .append("g")
             .attr("class", "objects")
-            .attr("id", "svgGroup");
+            .attr("id", "svgGroup")
+            .classed("connect-mode", !!engine.state.connectMode);
 
         const graphObjects = engine.svgGroup;
 
@@ -424,6 +447,7 @@ export function createGraphEngine({ tables, initialGraph }) {
 
         inputSvg.on("click", function () {
             if (engine.suppressCanvasClick) return;
+            if (engine.state.connectSource) setConnectSource(engine, null);
             deselectAll(engine);
         });
 
@@ -592,6 +616,7 @@ export function createGraphEngine({ tables, initialGraph }) {
         }
         updateGraph(engine);
         syncSelectionClasses(engine);
+        if (engine.state.connectSource) markConnectCandidates(engine);
         engine.markChanged();
     };
 

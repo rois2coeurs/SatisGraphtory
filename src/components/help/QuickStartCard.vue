@@ -14,7 +14,7 @@ const steps = [
     {
         icon: 'mdi-ray-start-arrow',
         title: 'Connect',
-        text: 'Hold Shift and drag from one machine to another to add a belt.',
+        text: 'Drag the green arrow on a machine\'s right edge to another machine to add a belt.',
     },
     {
         icon: 'mdi-tune-variant',
