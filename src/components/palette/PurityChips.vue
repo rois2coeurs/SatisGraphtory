@@ -30,6 +30,7 @@ function onDragStart(event, purity) {
             label
             draggable="true"
             :aria-label="`${purity.name} ${spring.item.name} node`"
+            :title="`${purity.name}: ${purity.quantity}/min with a Mk.1 miner`"
             @click.stop="addMiner(spring, purity.name)"
             @keydown.enter.stop
             @dragstart="onDragStart($event, purity)"
