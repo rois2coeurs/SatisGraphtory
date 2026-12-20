@@ -7,7 +7,9 @@ import { FORMAT_LEGEND, STATUS_LEGEND } from "../../graph/render/legend";
 import { localStore, safeGet, safeSet } from "../../safeStorage";
 import { LEGEND_COLLAPSED_KEY } from "../../storageKeys";
 
-const collapsed = ref(safeGet(localStore, LEGEND_COLLAPSED_KEY) === "1");
+// Collapsed until the user opens it once: expanded, it covers a large part of
+// the canvas (and the zoom controls on phones).
+const collapsed = ref(safeGet(localStore, LEGEND_COLLAPSED_KEY) !== "0");
 
 const toggle = () => {
     collapsed.value = !collapsed.value;
@@ -82,7 +84,10 @@ const toggle = () => {
     bottom: 12px;
     z-index: 5;
     width: 300px;
-    max-width: calc(100% - 24px);
+    /* leave room for the zoom controls in the bottom-right corner */
+    max-width: calc(100% - 180px);
+    max-height: calc(100% - 24px);
+    overflow-y: auto;
     font-size: 0.75rem;
     line-height: 1.3;
     font-variant-numeric: tabular-nums;
