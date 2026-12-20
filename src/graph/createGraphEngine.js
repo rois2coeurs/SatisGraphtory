@@ -5,6 +5,8 @@ import { svgKeyDown, svgKeyUp } from "./keyboardEvents";
 import {
     analyzeGraph,
     initSimulation,
+    positionGraph,
+    refreshGraph,
     updateGraph,
     zoom_actions,
 } from "./graphActions";
@@ -23,6 +25,7 @@ import {
 } from "./nodeActions";
 import { nodeElement, renderNodeLabel } from "./render/nodeView";
 import { setStorageConfig } from "./storage";
+import { applyZoomLevel } from "./render/semanticZoom";
 import { addPath, linkCandidates, removePath } from "./edgeActions";
 import { renderLinkLabel, renderLinkLabels } from "./render/linkView";
 import { setInfiniteSource, setInfiniteSourceConfig } from "./infiniteSource";
@@ -101,6 +104,11 @@ export function createGraphEngine({ tables, initialGraph }) {
         dragLabel: null,
         zoom_handler: null,
         simulation: null,
+        // node id -> links touching it, for moving only what moved
+        // (graphActions.js positionGraph).
+        linksByNodeId: null,
+        // Semantic zoom level, "far" | "mid" | "full" (render/semanticZoom.js).
+        zoomLevel: null,
 
         // --- transient interaction state (not reactive) ---
         // Mouse/keyboard state of the current gesture (nodeActions.js,
@@ -204,8 +212,9 @@ export function createGraphEngine({ tables, initialGraph }) {
         if (!engine.graphData || !engine.graphNodesGroup) return;
         rebuildAdjacency(engine);
         analyzeGraph(engine);
-        // analyzeGraph only computes; redraw the labels from its results.
-        updateGraph(engine);
+        // analyzeGraph only computes; redraw the labels that changed (no
+        // join, no simulation reheat: the analysis adds and removes nothing).
+        refreshGraph(engine);
         syncSelectionClasses(engine);
         engine.state.revision += 1;
     };
@@ -437,6 +446,10 @@ export function createGraphEngine({ tables, initialGraph }) {
             .zoom()
             .on("zoom", (event) => {
                 zoom_actions(graphObjects, event);
+                // cards change size with the level: re-place the belts
+                if (applyZoomLevel(engine, event.transform.k) && engine.graphData) {
+                    positionGraph(engine);
+                }
                 setHover(engine, null);
             })
             // d3's default filter drops every ctrl-modified event, which left
@@ -562,6 +575,9 @@ export function createGraphEngine({ tables, initialGraph }) {
         engine.graphNodesGroup = graphNodesGroup;
         engine.graphLinksGroup = graphLinksGroup;
         engine.simulation = simulation;
+        // level class of the new root <g>, for the current zoom
+        engine.zoomLevel = null;
+        applyZoomLevel(engine, d3.zoomTransform(inputSvg.node()).k);
         engine.updateGraphHelper();
     };
 
