@@ -283,3 +283,21 @@
 .graph-canvas .zoom-far .connect-handle:hover .connect-handle-body {
     transform: scale(3);
 }
+
+/* --- connect mode (connectMode.js) ---
+   The picked source is ringed in the accent colour; the nodes it can be
+   linked to get a dashed accent ring. */
+.graph-canvas .connect-mode .node-data-class {
+    cursor: crosshair;
+}
+.graph-canvas .connect-source .node-outline {
+    stroke: var(--sg-accent);
+    stroke-opacity: 1;
+    stroke-width: 4px;
+}
+.graph-canvas .connect-candidate .node-outline {
+    stroke: var(--sg-accent);
+    stroke-opacity: 1;
+    stroke-width: 2.5px;
+    stroke-dasharray: 7 4;
+}

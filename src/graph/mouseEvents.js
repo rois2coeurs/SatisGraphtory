@@ -148,6 +148,8 @@ const clearLinkFeedback = (engine) => {
 
 //make sure you can't drag the circle outside the box
 export const drag_drag = (engine, d, event) => {
+    // a long-press opened the node's menu: the finger moving on does nothing
+    if (engine.interaction.longPressed) return;
     if (engine.interaction.linkDrag) {
         // a link drag (Shift, or from the connect handle): the line follows
         // the pointer, the node stays put
@@ -189,7 +191,9 @@ const round_up = function (x, factor) {
 
 export const drag_end = (engine, d, event) => {
     if (engine.interaction.linkDrag) {
-        const target = event ? nodeUnderPointer(pointerOf(event)) : null;
+        const target = event && !engine.interaction.longPressed
+            ? nodeUnderPointer(pointerOf(event))
+            : null;
         if (target) {
             const source = engine.interaction.mouseDragSource;
             // a drop back on the source just cancels the link
@@ -229,6 +233,7 @@ export const drag_end = (engine, d, event) => {
     engine.groupDrag = null;
     Object.assign(engine.interaction, {
         linkDrag: false,
+        longPressed: false,
         wasMoved: false,
         wasFixed: false,
     });

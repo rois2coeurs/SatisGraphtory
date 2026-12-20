@@ -5,6 +5,7 @@ import { createGraphEngine } from "../graph/createGraphEngine";
 import constants from "../graph/constants";
 import CanvasLegend from "./canvas/CanvasLegend.vue";
 import CanvasTooltip from "./canvas/CanvasTooltip.vue";
+import ConnectModeHint from "./canvas/ConnectModeHint.vue";
 import "../graph/canvas.css";
 
 const props = defineProps({
@@ -54,6 +55,7 @@ onMounted(() => {
         />
         <CanvasLegend />
         <CanvasTooltip :engine="engine" />
+        <ConnectModeHint :engine="engine" />
     </div>
 </template>
 

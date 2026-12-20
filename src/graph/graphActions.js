@@ -12,6 +12,7 @@ import {
     adjustOverclock,
 } from "./nodeActions";
 import { drag_drag, drag_end, drag_start } from "./mouseEvents";
+import { attachLongPress } from "./touchGestures";
 import { clearNodeSelection } from "./selection";
 import {
     recalculateStorageContainers,
@@ -291,7 +292,12 @@ export const updateGraph = (engine) => {
         .on("mouseup", () => {
             node_mouse_up(engine);
         })
-        .call(drag);
+        .call(drag)
+        // touch: a long-press opens the node menu
+        .call(attachLongPress, (d, point) => {
+            engine.interaction.longPressed = true;
+            open_context_menu(engine, d, point);
+        });
 
     graphNodesData.exit().remove();
 
@@ -329,6 +335,10 @@ export const updateGraph = (engine) => {
         .classed(constants.lineParentObjectClass, true);
 
     buildLinks(engine, linkFullObject);
+    // touch: a long-press on a belt opens its menu
+    linkFullObject
+        .select("." + constants.lineHitboxObjectClass)
+        .call(attachLongPress, (d, point) => open_context_menu(engine, d, point, true));
 
     // merge
     graphLinksData = graphLinksEnter.merge(graphLinksData);

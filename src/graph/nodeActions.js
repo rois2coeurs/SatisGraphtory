@@ -6,6 +6,7 @@ import { selectNode, toggleNodeSelection, unselectNode } from "./selection";
 
 import { isStorageSink } from "./storage";
 import { findFreeSpot } from "./placement";
+import { connectTap } from "./connectMode";
 
 const hasId = (node) => Number.isFinite(node.id);
 
@@ -124,6 +125,10 @@ export const can_downgrade_tier = (node) =>
     !!node.upgradeTypes && node.upgradeTypes.indexOf(node.instance) > 0;
 
 export const node_clicked = (engine, d, event) => {
+    if (engine.state.connectMode) {
+        connectTap(engine, d);
+        return;
+    }
     const ev = event;
     if (ev && (ev.ctrlKey || ev.metaKey || ev.shiftKey)) {
         toggleNodeSelection(engine, d);
@@ -180,13 +185,15 @@ export const node_mouse_out = (engine, element) => {
     setHover(engine, null);
 };
 
-// A press on a node's connect handle (nodeView.js) starts a link drag, like
-// Shift. Pointer events come before the mouse / touch events d3.drag
-// listens to, so this works for the mouse, pens and touch alike.
+// A press on a node's connect handle (nodeView.js), or on any node in
+// connect mode, starts a link drag, like Shift. Pointer events come before
+// the mouse / touch events d3.drag listens to, so this works for the mouse,
+// pens and touch alike.
 export const node_pointer_down = (engine, d, event) => {
     if (event.button !== 0 || !event.isPrimary) return;
     const target = event.target;
-    if (!(target && target.closest && target.closest(".connect-handle"))) return;
+    const onHandle = !!(target && target.closest && target.closest(".connect-handle"));
+    if (!onHandle && !engine.state.connectMode) return;
     engine.interaction.linkDrag = true;
     engine.interaction.sourceId = d.id;
 };
