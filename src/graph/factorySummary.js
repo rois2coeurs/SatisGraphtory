@@ -14,6 +14,9 @@
 //  - Problems: underfed machines (and machines missing an input), belts
 //    over capacity, nodes without any link, splitters / mergers missing an
 //    input or output, storage sinks receiving nothing.
+//  - Problem groups: problems of the same kind about the same thing (same
+//    recipe, miner, splitter / merger type, or belt tier into the same
+//    recipe) and the same items, e.g. 22 underfed Iron Rod constructors.
 import { isContainer, isLogistic } from "./nodeKinds";
 import { efficiencyStatus, isApproximate, linkItemStatus } from "./render/status";
 
@@ -42,6 +45,17 @@ const category = (node) => {
 };
 const CATEGORY_ORDER = ["extractor", "machine", "logistic", "storage"];
 
+// What a problem is about, for grouping: same recipe (any tier), same
+// miner resource and purity, same splitter / merger type, or storage.
+const subjectOf = (node) => {
+    const data = node.data || {};
+    if (node.storage) return "storage";
+    if (isExtractor(node)) return `extractor:${data.recipe?.id}:${data.purity}`;
+    if (isLogistic(node) || isContainer(node)) return `logistic:${node.instance?.id}`;
+    if (data.recipe) return `recipe:${data.recipe.id}`;
+    return `instance:${node.instance?.id}`;
+};
+
 // Problem kinds, in the order they are listed.
 const KIND_ORDER = [
     "missingInput",
@@ -58,9 +72,10 @@ const KIND_ORDER = [
 //   inputs:   [{ item, rate, used }]     supplied and used items/min
 //   machines: [{ key, instance, category, count }]
 //   machineCount: number of nodes that aren't splitters / mergers / storage
-//   problems: [{ key, kind, status, nodeId, link, items, efficiency,
-//                actual, max }]  (link only for overCapacity; nodeId of
-//                the node to show, the belt's target for a belt)
+//   problems: [{ key, kind, status, nodeId, subject, link, items,
+//                efficiency, actual, max }]  (link only for overCapacity;
+//                nodeId of the node to show, the belt's target for a belt)
+//   problemGroups: groupProblems(problems)
 export function summarizeFactory(graphData) {
     const nodes = (graphData && graphData.nodes) || [];
     const links = (graphData && graphData.links) || [];
@@ -88,6 +103,7 @@ export function summarizeFactory(graphData) {
             kind,
             status,
             nodeId: node.id,
+            subject: subjectOf(node),
             link: null,
             items: [],
             ...extra,
@@ -177,6 +193,7 @@ export function summarizeFactory(graphData) {
             kind: "overCapacity",
             status: "over",
             nodeId: link.target.id,
+            subject: `${link.instance?.id}>${subjectOf(link.target)}`,
             link,
             items: over.map(Number),
             actual: first.actual,
@@ -206,5 +223,43 @@ export function summarizeFactory(graphData) {
             .filter((group) => group.category === "machine" || group.category === "extractor")
             .reduce((total, group) => total + group.count, 0),
         problems,
+        problemGroups: groupProblems(problems),
     };
+}
+
+// { min, max } of a numeric field over problems (undefined when none has it).
+const range = (problems, field) => {
+    const values = problems.map((p) => p[field]).filter((v) => typeof v === "number");
+    if (!values.length) return undefined;
+    return { min: Math.min(...values), max: Math.max(...values) };
+};
+
+// Problems (as summarizeFactory lists them) -> groups of alike problems,
+// in kind order, biggest group first within a kind:
+//   [{ key, kind, status, subject, items, count, problems,
+//      efficiency, actual, max }]
+// where efficiency / actual / max are { min, max } over the group.
+export function groupProblems(problems) {
+    const groups = new Map();
+    problems.forEach((p) => {
+        const key = `${p.kind}|${p.status}|${p.subject}|${p.items.join(",")}`;
+        let group = groups.get(key);
+        if (!group) {
+            group = { key, kind: p.kind, status: p.status, subject: p.subject, items: p.items, problems: [] };
+            groups.set(key, group);
+        }
+        group.problems.push(p);
+    });
+    return [...groups.values()]
+        .map((group) => ({
+            ...group,
+            count: group.problems.length,
+            efficiency: range(group.problems, "efficiency"),
+            actual: range(group.problems, "actual"),
+            max: range(group.problems, "max"),
+        }))
+        .sort(
+            (a, b) =>
+                KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind) || b.count - a.count,
+        );
 }

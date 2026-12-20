@@ -84,6 +84,18 @@ const MEASURE = `(async () => {
     }
     out.editFrame = median(frames);
 
+    // a bare revision bump (no edit, no analysis) until the next frame:
+    // what the Vue side (inspector, factory summary) costs per change
+    const bumps = [];
+    for (let i = 0; i < 8; i++) {
+        const t0 = performance.now();
+        engine.state.revision += 1;
+        await frame();
+        bumps.push(performance.now() - t0);
+        await settle();
+    }
+    out.revisionFrame = median(bumps);
+
     // ticks the simulation runs after one edit
     let ticks = 0;
     engine.simulation.on('tick.bench', () => { ticks += 1; });
