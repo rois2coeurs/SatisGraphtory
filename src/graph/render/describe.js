@@ -96,3 +96,27 @@ export const describeLink = (d, itemName) => {
     });
     return { title, lines };
 };
+
+// Accessible name of a node's <g> (aria-label), e.g. "Constructor Mk.1,
+// Iron Rod, 134%", with ", underfed (54%)" or ", not running" when the
+// machine doesn't run at full speed. Logistics give their name only.
+export const nodeAriaLabel = (d, itemName) => {
+    const name = machineName(d);
+    if (isLogisticOrContainer(d)) return name;
+    const recipe = d.data && d.data.recipe;
+    const isExtractor = !!(d.data && d.data.node);
+    const firstOutput = Object.keys(d.itemsPerMinute || {})[0];
+    const product = recipe && !isExtractor
+        ? recipe.name
+        : firstOutput !== undefined ? itemName(firstOutput) : null;
+    const parts = [name];
+    if (product) parts.push(product);
+    parts.push(Math.round(d.overclock ?? 100) + "%");
+    const status = efficiencyStatus(d.efficiency);
+    if (status === "under") {
+        parts.push(`underfed (${Math.round(100 * Math.max(0, Math.min(1, d.efficiency)))}%)`);
+    } else if (status === "idle") {
+        parts.push("not running");
+    }
+    return parts.join(", ");
+};

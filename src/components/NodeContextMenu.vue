@@ -1,5 +1,5 @@
 <script setup>
-import { computed } from 'vue';
+import { computed, nextTick, watch } from 'vue';
 import { adjacentTier, can_downgrade_tier, can_upgrade_tier } from '../graph/nodeActions';
 import {
     STORAGE_MODE_SINK,
@@ -26,6 +26,22 @@ const open = computed({
     set: (value) => {
         if (!value) engine.closeContextMenu();
     },
+});
+
+// Opened from the keyboard (Menu key, Shift+F10 on a focused node): the
+// first item takes the focus (arrows move through the items), and the
+// node gets it back when the menu closes.
+watch(contextMenu, async (menu, previous) => {
+    if (menu && menu.keyboard) {
+        await nextTick();
+        // the menu content is teleported and appears on the next frame
+        setTimeout(() => {
+            const item = document.querySelector('.node-context-menu .v-list-item:not(.v-list-item--disabled)');
+            if (item) item.focus();
+        }, 50);
+    } else if (!menu && previous && previous.keyboard && previous.node) {
+        engine.focusNode(previous.node);
+    }
 });
 
 const canUpgrade = computed(() => !!subject.value && can_upgrade_tier(subject.value));
@@ -87,6 +103,7 @@ function remove() {
         :target="target"
         location-strategy="connected"
         location="bottom start"
+        content-class="node-context-menu"
     >
         <v-list
             v-if="subject"

@@ -52,6 +52,8 @@ onMounted(() => {
             id="mainRender"
             ref="svgEl"
             class="graph-svg-root"
+            role="group"
+            aria-label="Factory canvas: Tab to the machines, arrows to follow belts, Enter to select"
         />
         <CanvasLegend />
         <CanvasTooltip :engine="engine" />

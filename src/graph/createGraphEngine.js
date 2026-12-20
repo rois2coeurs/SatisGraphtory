@@ -35,6 +35,7 @@ import { findFreeSpot } from "./placement";
 import { fromDocument, takeSnapshot, toCompact } from "./snapshot";
 import { installEditorControls } from "./editorControls";
 import { markConnectCandidates, setConnectMode, setConnectSource } from "./connectMode";
+import { focusNode } from "./nodeFocus";
 import { rebuildAdjacency } from "./algorithms";
 import {
     deselectAll,
@@ -117,6 +118,8 @@ export function createGraphEngine({ tables, initialGraph }) {
         linksByNodeId: null,
         // Semantic zoom level, "far" | "mid" | "full" (render/semanticZoom.js).
         zoomLevel: null,
+        // Node holding the canvas' tab stop (nodeFocus.js), or null.
+        tabStopNode: null,
 
         // --- transient interaction state (not reactive) ---
         // Mouse/keyboard state of the current gesture (nodeActions.js,
@@ -161,6 +164,10 @@ export function createGraphEngine({ tables, initialGraph }) {
     // Select one belt or pipe (and nothing else).
     engine.selectLink = (link) => selectPath(engine, link);
     engine.closeContextMenu = () => close_context_menu(engine);
+    // Give node `node` the keyboard focus, panning to it (nodeFocus.js).
+    engine.focusNode = (node) => {
+        if (node && engine.graphData && engine.graphData.nodes.includes(node)) focusNode(engine, node);
+    };
     // Connect mode (connectMode.js): tap a source node, then a target.
     engine.setConnectMode = (on) => setConnectMode(engine, on);
     engine.toggleConnectMode = () => setConnectMode(engine, !engine.state.connectMode);

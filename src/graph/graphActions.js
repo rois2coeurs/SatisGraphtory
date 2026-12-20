@@ -13,6 +13,7 @@ import {
 } from "./nodeActions";
 import { drag_drag, drag_end, drag_start } from "./mouseEvents";
 import { attachLongPress } from "./touchGestures";
+import { nodeBlurred, nodeFocused, nodeKeyDown, syncTabStop } from "./nodeFocus";
 import { clearNodeSelection } from "./selection";
 import {
     recalculateStorageContainers,
@@ -111,6 +112,9 @@ const refreshModel = (engine) => {
 // Node / link datum -> its element (.node-data-class / .link-data-class).
 const nodeElements = new WeakMap();
 const linkElements = new WeakMap();
+
+// The <g> of node `node` (or undefined before it is drawn).
+export const elementOfNode = (node) => nodeElements.get(node);
 
 // engine.linksByNodeId: node id -> links touching it, rebuilt by every join.
 const indexLinks = (engine, links) => {
@@ -240,6 +244,18 @@ export const updateGraph = (engine) => {
         .append("g")
         .classed("node-data-class", true)
         .attr("id", (d) => d.id || null)
+        // keyboard access (nodeFocus.js); the label is set by renderNodeLabel
+        .attr("tabindex", "-1")
+        .attr("role", "button")
+        .on("keydown", function (event, d) {
+            nodeKeyDown(engine, d, this, event);
+        })
+        .on("focus", function (_event, d) {
+            nodeFocused(engine, d, this);
+        })
+        .on("blur", function (_event, d) {
+            nodeBlurred(engine, d);
+        })
         .on("contextmenu", function (event, d) {
             event.preventDefault();
             event.stopImmediatePropagation();
@@ -313,6 +329,7 @@ export const updateGraph = (engine) => {
         d._layoutDirty = true;
     });
     renderNodeLabels(engine);
+    syncTabStop(engine);
 
     // links
     let graphLinksData = graphLinksGroup

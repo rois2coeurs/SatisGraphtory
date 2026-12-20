@@ -138,7 +138,9 @@ export const node_clicked = (engine, d, event) => {
 };
 
 // Context menu of a node, or of a link (belt / pipe) when `link` is true.
-export const open_context_menu = (engine, target, event, link = false) => {
+// `keyboard`: opened from the keyboard, so the menu takes the focus and
+// gives it back to the node when it closes (NodeContextMenu.vue).
+export const open_context_menu = (engine, target, event, link = false, { keyboard = false } = {}) => {
     engine.setState({
         missingItemMenu: null,
         contextMenu: {
@@ -146,6 +148,7 @@ export const open_context_menu = (engine, target, event, link = false) => {
             link: link ? target : null,
             x: event.clientX,
             y: event.clientY,
+            keyboard,
         },
     });
 };
@@ -167,16 +170,23 @@ export const setHover = (engine, hover) => {
     engine.setState({ hover });
 };
 
+// The hover (see setHover) of node `d` (its <g> element `element`): the
+// tooltip goes right of the card, clear of the connect handle when shown.
+export const nodeHover = (d, element) => {
+    const card = d3.select(element).select(".node-card").node() || element;
+    const rect = card.getBoundingClientRect();
+    const handle = d3.select(element).select(".connect-handle").node();
+    const handleRight = handle ? handle.getBoundingClientRect().right : 0;
+    const right = Math.max(rect.right, handleRight);
+    return { kind: "node", target: d, x: right + 8, y: rect.top, left: rect.left - 8 };
+};
+
 // `element` is the node's <g> element.
 export const node_mouse_over = (engine, d, element) => {
     engine.interaction.mouseOverNode = d;
+    // shows the connect handle, before nodeHover measures it
     d3.select(element).classed(constants.graphNodeHoverClass, true);
-    const card = d3.select(element).select(".node-card").node() || element;
-    const rect = card.getBoundingClientRect();
-    // clear of the connect handle (shown now, by the hover class)
-    const handle = d3.select(element).select(".connect-handle").node();
-    const right = Math.max(rect.right, handle ? handle.getBoundingClientRect().right : 0);
-    setHover(engine, { kind: "node", target: d, x: right + 8, y: rect.top, left: rect.left - 8 });
+    setHover(engine, nodeHover(d, element));
 };
 
 export const node_mouse_out = (engine, element) => {

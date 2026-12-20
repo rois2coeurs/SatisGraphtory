@@ -27,6 +27,7 @@ import { effectiveOutputSlots, open_missing_item_menu } from "../nodeActions";
 import { formatThroughput } from "./throughput";
 import { efficiencyStatus, nodeItemStatus, statusGlyph } from "./status";
 import { appendText, estimateWidth, formatRate, tierLabel } from "./text";
+import { nodeAriaLabel } from "./describe";
 
 // Geometry, in graph units.
 export const NODE = {
@@ -101,6 +102,8 @@ export const buildNodes = (engine, enter) => {
     enter.append("rect").attr("class", "node-card").attr("rx", NODE.cornerRadius);
     // hover / selection outline (CSS shows it), same box as the card
     enter.append("rect").attr("class", "node-outline").attr("rx", NODE.cornerRadius + 3);
+    // keyboard focus ring (CSS shows it on :focus-visible), further out
+    enter.append("rect").attr("class", "node-focus-ring").attr("rx", NODE.cornerRadius + 6);
 
     enter
         .append("circle")
@@ -258,8 +261,13 @@ const renderCompactLabel = (label, vm) => {
     return Math.max(bottom, FAR_BOX_BOTTOM);
 };
 
-// Sizes the card and outline of a node to `box`.
-const setCardBox = (g, { x0, y0, x1, y1 }) => {
+// Gap between the card and the focus ring, per zoom level (graph units):
+// about 6px on screen, clear of the selection outline.
+const FOCUS_RING_GAP = { far: 22, mid: 12, full: 8 };
+
+// Sizes the card, outline and focus ring of a node to `box` (zoom level
+// `level`).
+const setCardBox = (g, { x0, y0, x1, y1 }, level) => {
     g.select(".node-card")
         .attr("x", x0)
         .attr("y", y0)
@@ -270,6 +278,12 @@ const setCardBox = (g, { x0, y0, x1, y1 }) => {
         .attr("y", y0 - 4)
         .attr("width", x1 - x0 + 8)
         .attr("height", y1 - y0 + 8);
+    const gap = FOCUS_RING_GAP[level] || FOCUS_RING_GAP.full;
+    g.select(".node-focus-ring")
+        .attr("x", x0 - gap)
+        .attr("y", y0 - gap)
+        .attr("width", x1 - x0 + 2 * gap)
+        .attr("height", y1 - y0 + 2 * gap);
 };
 
 // Current box of a node for the zoom level, from its d._boxes.
@@ -284,7 +298,7 @@ export const applyNodeBoxes = (engine) => {
         if (box === d._box) return;
         d._box = box;
         d._layoutDirty = true;
-        setCardBox(d3.select(this), box);
+        setCardBox(d3.select(this), box, engine.zoomLevel);
     });
 };
 
@@ -443,6 +457,10 @@ export const nodeViewModel = (engine, d) => ({
     fluid: d.transportType === "pipe",
     // nothing can leave it (a sink storage): no connect handle
     noOutputs: !!d.instance && effectiveOutputSlots(d) === 0,
+    aria: nodeAriaLabel(d, (id) => {
+        const row = rowById(engine.tables().item, Number(id));
+        return row ? row.name : "item";
+    }),
 });
 
 // Last view model drawn into a node's <g> (element -> { datum, key }).
@@ -468,6 +486,7 @@ export const renderNodeLabel = (engine, g, d) => {
     // hidden (mid / far zoom)
     g.classed("node-rows-under", vm.rows.some((row) => row.status === "under"));
     g.classed("no-outputs", vm.noOutputs);
+    g.attr("aria-label", vm.aria);
 
     const label = g.select(".node-label");
     label.selectAll("*").remove();
@@ -502,7 +521,7 @@ export const renderNodeLabel = (engine, g, d) => {
     // positionGraph)
     if (!d._box || d._box.y1 !== box.y1) d._layoutDirty = true;
     d._box = box;
-    setCardBox(g, box);
+    setCardBox(g, box, engine.zoomLevel);
 
     const missing = g.select("." + constants.nodeRequirementsIconClass);
     missing.selectAll("*").remove();

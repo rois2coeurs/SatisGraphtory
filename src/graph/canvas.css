@@ -301,3 +301,21 @@
     stroke-width: 2.5px;
     stroke-dasharray: 7 4;
 }
+
+/* --- keyboard focus (nodeFocus.js) ---
+   A dashed ring further out than the solid selection outline, in the text
+   colour, so focus and selection read apart (and both can show). */
+.graph-canvas .node-data-class:focus {
+    outline: none;
+}
+.graph-canvas .node-focus-ring {
+    fill: none;
+    stroke: none;
+    pointer-events: none;
+    vector-effect: non-scaling-stroke;
+}
+.graph-canvas .node-data-class:focus-visible .node-focus-ring {
+    stroke: var(--sg-text);
+    stroke-width: 2px;
+    stroke-dasharray: 5 3;
+}
