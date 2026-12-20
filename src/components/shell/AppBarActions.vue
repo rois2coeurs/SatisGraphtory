@@ -7,15 +7,17 @@ import SchematicMenu from '../SchematicMenu.vue';
 import ShareDialog from '../ShareDialog.vue';
 import ConfirmDialog from '../common/ConfirmDialog.vue';
 import AppMenu from './AppMenu.vue';
+import { useInspector } from '../../composables/useInspector';
 
 // App bar contents once the graph engine exists: schematic menu, undo/redo,
-// search, Optimize, Share and the ⋮ menu. Below md only the schematic, undo,
-// a search icon and ⋮ stay; the rest moves into ⋮.
+// search, Optimize, Share, the inspector toggle and the ⋮ menu. Below md only the schematic, undo,
+// a search icon, the inspector toggle and ⋮ stay; the rest moves into ⋮.
 const emit = defineEmits(['search']);
 
 const engine = useEngine();
 const schematics = useSchematicsStore();
 const { mdAndUp } = useDisplay();
+const { inspectorOpen, inspectorAsSheet, toggleInspector } = useInspector();
 
 const shareOpen = ref(false);
 const clearDialogOpen = ref(false);
@@ -146,6 +148,20 @@ function confirmClear() {
             Share
         </v-btn>
     </template>
+
+    <v-tooltip location="bottom">
+        <template #activator="{ props: tooltip }">
+            <v-btn
+                v-bind="tooltip"
+                :icon="inspectorAsSheet ? 'mdi-dock-bottom' : 'mdi-dock-right'"
+                :active="inspectorOpen"
+                :aria-pressed="inspectorOpen ? 'true' : 'false'"
+                aria-label="Inspector"
+                @click="toggleInspector"
+            />
+        </template>
+        {{ inspectorOpen ? 'Hide inspector' : 'Show inspector' }}
+    </v-tooltip>
 
     <AppMenu
         :compact="!mdAndUp"

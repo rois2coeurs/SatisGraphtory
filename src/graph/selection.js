@@ -6,7 +6,8 @@ import constants from "./constants";
 // Nodes: `engine.selection` (a Set of node objects) is the single source of truth;
 // `engine.state.selectedNode` mirrors it when exactly one node is selected so the
 // single-node side panels keep working, and `engine.state.selectedCount` mirrors
-// its size.
+// its size. `engine.state.selectionVersion` changes on every change of the
+// node selection (e.g. a box select of as many other nodes).
 // Path: `engine.state.selectedPath` holds the one selected link (paths and nodes
 // are never selected at the same time).
 
@@ -15,6 +16,7 @@ const updateSelectionState = (engine) => {
     engine.setState({
         selectedNode: size === 1 ? engine.selection.values().next().value : null,
         selectedCount: size,
+        selectionVersion: engine.state.selectionVersion + 1,
     });
     syncSelectionClasses(engine);
 };
@@ -46,7 +48,11 @@ export const clearNodeSelection = (engine) => {
             .classed(constants.graphNodeGrabbedClass, false);
     }
     engine.selection.clear();
-    engine.setState({ selectedNode: null, selectedCount: 0 });
+    engine.setState({
+        selectedNode: null,
+        selectedCount: 0,
+        selectionVersion: engine.state.selectionVersion + 1,
+    });
 };
 
 export const deselectAll = (engine) => {
