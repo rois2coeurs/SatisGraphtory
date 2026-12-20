@@ -28,6 +28,7 @@ import { renderLinkLabel, renderLinkLabels } from "./render/linkView";
 import { setInfiniteSource, setInfiniteSourceConfig } from "./infiniteSource";
 import { buildShareCode } from "./codec";
 import constants from "./constants";
+import { findFreeSpot } from "./placement";
 import { fromDocument, takeSnapshot, toCompact } from "./snapshot";
 import { installEditorControls } from "./editorControls";
 import { rebuildAdjacency } from "./algorithms";
@@ -237,6 +238,31 @@ export function createGraphEngine({ tables, initialGraph }) {
 
     engine.addNode = (nodeData) => {
         add_node(engine, nodeData);
+    };
+
+    // Canvas coordinates of a point given in client (window) pixels.
+    engine.clientToCanvas = ([clientX, clientY]) => {
+        const rect = engine.svgElement.getBoundingClientRect();
+        return d3.zoomTransform(engine.inputSvg.node())
+            .invert([clientX - rect.left, clientY - rect.top]);
+    };
+
+    // Adds a node on the free spot nearest to `clientPoint` ([x, y] in
+    // client pixels, e.g. where a palette entry was dropped): one undo step.
+    engine.addNodeAt = (nodeData, clientPoint) => {
+        const at = engine.clientToCanvas(clientPoint);
+        engine.batch(() => {
+            add_node(engine, nodeData);
+            const others = engine.graphData.nodes.filter((node) => node !== nodeData);
+            const [x, y] = findFreeSpot(others, at, {
+                step: constants.gridSize,
+                spacing: constants.placementSpacing,
+                snap: engine.state.snapToGrid,
+            });
+            nodeData.x = nodeData.fx = x;
+            nodeData.y = nodeData.fy = y;
+            engine.updateGraphHelper();
+        });
     };
 
     engine.resetCamera = () => {
