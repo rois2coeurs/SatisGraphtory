@@ -1,4 +1,5 @@
 <script setup>
+import { FORMAT_LEGEND, STATUS_LEGEND } from "../../graph/render/legend";
 import TitledDialog from "../common/TitledDialog.vue";
 import { useHelp } from "../../composables/useHelp";
 
@@ -40,20 +41,8 @@ const basics = [
     },
 ];
 
-const legend = [
-    {
-        color: "gold",
-        text: "A machine or belt isn't receiving enough input to run at its target rate.",
-    },
-    {
-        color: "LightCoral",
-        text: "A machine or belt is asked to carry more than it can handle.",
-    },
-    {
-        color: "LightBlue",
-        text: "A belt's throughput is an approximation (only in factories with a loop).",
-    },
-];
+// status colours and glyphs of the canvas (shared with its legend card)
+const legend = [...STATUS_LEGEND, ...FORMAT_LEGEND];
 
 const credits = [
     { name: "Alex", sub: "Original creator", username: "tehalexf" },
@@ -141,7 +130,7 @@ function showQuickStart() {
 
                 <v-window-item value="legend">
                     <p class="text-body-2 text-medium-emphasis mb-2">
-                        Rings around machines and belt colours show problems:
+                        Colours, glyphs and numbers on the canvas:
                     </p>
                     <v-list
                         density="compact"
@@ -152,9 +141,10 @@ function showQuickStart() {
                             :key="entry.text"
                         >
                             <template #prepend>
-                                <v-icon :style="{ color: entry.color }">
-                                    mdi-circle
-                                </v-icon>
+                                <span
+                                    class="legend-symbol"
+                                    :style="entry.color ? { color: entry.color } : null"
+                                >{{ entry.color ? (entry.glyph || "●") : entry.symbol }}</span>
                             </template>
                             {{ entry.text }}
                         </v-list-item>
@@ -263,6 +253,13 @@ function showQuickStart() {
 </template>
 
 <style scoped>
+.legend-symbol {
+    display: inline-block;
+    min-width: 56px;
+    margin-right: 8px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
 /* four tabs must fit a phone */
 .help-tabs :deep(.v-tab.v-tab.v-btn) {
     min-width: 0;

@@ -1,6 +1,11 @@
 <script setup>
 import { onMounted, ref } from "vue";
+import * as d3 from "d3";
 import { createGraphEngine } from "../graph/createGraphEngine";
+import constants from "../graph/constants";
+import CanvasLegend from "./canvas/CanvasLegend.vue";
+import CanvasTooltip from "./canvas/CanvasTooltip.vue";
+import "../graph/canvas.css";
 
 const props = defineProps({
     // returns the game data tables
@@ -16,6 +21,17 @@ const engine = createGraphEngine({
 
 const svgEl = ref(null);
 
+// The status palette (constants.status) as CSS variables for canvas.css:
+// --status-<name> is the palette colour; --status-<name>-day / -night a
+// tint of it readable as text on the day / night canvas.
+const statusVars = Object.fromEntries(
+    Object.entries(constants.status).flatMap(([name, { color }]) => [
+        [`--status-${name}`, color],
+        [`--status-${name}-day`, d3.color(color).darker(name === "ok" ? 0.3 : 1.1).formatHex()],
+        [`--status-${name}-night`, d3.color(color).brighter(name === "ok" ? 0.8 : 0.3).formatHex()],
+    ]),
+);
+
 defineExpose({ engine });
 
 onMounted(() => {
@@ -24,14 +40,28 @@ onMounted(() => {
 </script>
 
 <template>
-    <svg
-        id="mainRender"
-        ref="svgEl"
-        class="graph-svg-root"
-    />
+    <div
+        class="graph-canvas"
+        :style="statusVars"
+    >
+        <svg
+            id="mainRender"
+            ref="svgEl"
+            class="graph-svg-root"
+        />
+        <CanvasLegend />
+        <CanvasTooltip :engine="engine" />
+    </div>
 </template>
 
 <style scoped>
+.graph-canvas {
+    position: relative;
+    flex: 1 1 auto;
+    display: flex;
+    min-width: 0;
+    min-height: 0;
+}
 .graph-svg-root {
     width: 100%;
     height: 100%;

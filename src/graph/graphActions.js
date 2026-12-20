@@ -1,12 +1,7 @@
 import constants from "./constants";
 import * as d3 from "d3";
 import {
-    addEfficiencyArc,
-    addNodeImage,
     effectiveOutputSlots,
-    insertComponents,
-    insertNodeOverclock,
-    insertNodeTier,
     node_clicked,
     node_mouse_down,
     node_mouse_out,
@@ -18,15 +13,14 @@ import {
 import { drag_drag, drag_end, drag_start } from "./mouseEvents";
 import { clearNodeSelection } from "./selection";
 import {
-    calculateLabelPositions,
-    insertEdgeLabel,
-    pathMouseClick,
     recalculateStorageContainers,
 } from "./edgeActions";
 import { solveRates } from "./rateSolver";
 import { rebuildAdjacency } from "./algorithms";
 import { useExperimentalFeature } from "./util";
 import { isLogisticOrContainer } from "./nodeKinds";
+import { buildNodes, renderNodeLabels } from "./render/nodeView";
+import { buildLinks, positionLinks, renderLinkLabels } from "./render/linkView";
 
 // Recomputes the rates of the whole graph (see rateSolver.js). The caller
 // repaints (efficiency arcs, labels) afterwards.
@@ -193,20 +187,11 @@ export const updateGraph = (engine) => {
 
     graphNodesData.exit().remove();
 
-    graphNodesEnter
-        .append("circle")
-        .classed(constants.graphNodeClass, true)
-        .attr("cursor", "pointer")
-        .attr("r", () => 50);
-
-    addEfficiencyArc(engine, graphNodesEnter);
-    addNodeImage(graphNodesEnter);
-    insertNodeOverclock(graphNodesEnter);
-    insertNodeTier(graphNodesEnter);
-    insertComponents(engine, graphNodesEnter);
+    buildNodes(engine, graphNodesEnter);
 
     // merge
     graphNodesData = graphNodesEnter.merge(graphNodesData);
+    renderNodeLabels(engine);
 
     // tint splitters/mergers/containers that have committed to carrying
     // fluid, so it's visually obvious they're pipe-only
@@ -237,61 +222,16 @@ export const updateGraph = (engine) => {
         })
         .classed(constants.lineParentObjectClass, true);
 
-    // apply styling to each selected line
-    linkFullObject
-        .append("path")
-        .classed(constants.lineStylingPathClass, true)
-        .classed(constants.lineStylingFullClass, true)
-        .attr("display", "none")
-        .attr("stroke", "orange")
-        .attr("stroke-width", 10);
-    linkFullObject
-        .append("path")
-        .classed(constants.lineStylingArrowClass, true)
-        .classed(constants.lineStylingFullClass, true)
-        .attr("display", "none")
-        .attr("stroke", null)
-        .attr("marker-end", "url(#highlight-path-arrow-orange)")
-        .attr("stroke-width", 3);
-
-    linkFullObject
-        .append("path")
-        .classed(constants.lineObjectClass, true)
-        .attr("stroke", (d) =>
-            d3.color(
-                d.instance.transport_type === "pipe"
-                    ? constants.pipeColor
-                    : constants.beltColor,
-            ),
-        )
-        .attr("marker-end", (d) =>
-            d.instance.transport_type === "pipe"
-                ? "url(#pipe-path-arrow)"
-                : "url(#default-path-arrow)",
-        );
-
-    insertEdgeLabel(engine, linkFullObject);
-
-    // apply styling to each selected line
-    linkFullObject
-        .append("path")
-        .classed(constants.lineHitboxObjectClass, true)
-        .on("click", function (event, d) {
-            pathMouseClick(engine, d, this, event);
-        })
-        .on("contextmenu", function (event, d) {
-            event.preventDefault();
-            event.stopImmediatePropagation();
-            open_context_menu(engine, d, event, true);
-        });
+    buildLinks(engine, linkFullObject);
 
     // merge
     graphLinksData = graphLinksEnter.merge(graphLinksData);
+    renderLinkLabels(engine);
 
     simulation
         .nodes(nodes)
         .on("tick", () => {
-            handleTick(graphNodesData, graphLinksData, simulation);
+            handleTick(engine, graphNodesData, graphLinksData, simulation);
         });
 
     simulation.force("link").links(links);
@@ -308,7 +248,7 @@ export const zoom_actions = (graphObjects, event) => {
     graphObjects.attr("transform", event.transform);
 };
 
-export const handleTick = (graphNodesData, graphLinksData, simulation) => {
+export const handleTick = (engine, graphNodesData, graphLinksData, simulation) => {
     //update circle positions each tick of the simulation
     const k = 100 * simulation.alpha();
     graphNodesData
@@ -316,21 +256,8 @@ export const handleTick = (graphNodesData, graphLinksData, simulation) => {
             return "translate(" + d.x + "," + d.y + ")";
         });
 
-    //update link positions
-    graphLinksData.selectAll("path").attr("d", function (d) {
-        return (
-            "M " +
-            d.source.x +
-            " " +
-            d.source.y +
-            " L " +
-            d.target.x +
-            " " +
-            d.target.y
-        );
-    });
-
-    calculateLabelPositions(graphLinksData);
+    // lines from card edge to card edge, labels at their middle
+    positionLinks(engine, graphLinksData);
 
     graphLinksData
         .selectAll("." + constants.lineObjectClass)

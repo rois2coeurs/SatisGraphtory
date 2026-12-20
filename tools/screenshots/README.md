@@ -16,7 +16,7 @@ node tools/screenshots/baseline.mjs /abs/out/dir [http://localhost:5173/]
 5. search
 6. mobile (390×844)
 
-To script other states, import `launch` and `Keys` from `bidi.mjs`. The object `launch` returns provides `navigate`, `eval`, `shot`, `rect`, `click`, `drag`, `wheel`, `key`, `type`, `setViewport` and `close`.
+To script other states, import `launch` and `Keys` from `bidi.mjs`. The object `launch` returns provides `navigate`, `eval`, `shot`, `rect`, `click`, `hover`, `drag`, `wheel`, `key`, `type`, `setViewport` and `close`.
 
 Two practical notes:
 

@@ -33,12 +33,31 @@ const constants = {
     beltColor: "#000000",
     nodeByproductIconClass: "nodeByproductIconClass",
 
-    // Shift-drag link feedback (temporary colours, restyled by U08): the
-    // drag line and the hovered target turn green when the drop would
-    // link, red when it would be refused.
-    linkValidColor: "#2e7d32",
-    linkInvalidColor: "#c62828",
-    linkDragColor: "#000000",
+    // Shift-drag link feedback: the drag line and the hovered target's
+    // outline turn bluish green when the drop would link, vermillion (and
+    // dashed) when it would be refused. The selection accent of the canvas
+    // (canvas.css --sg-accent) is the same green.
+    linkValidColor: "#009E73",
+    linkInvalidColor: "#D55E00",
+    linkDragColor: "#607078",
+
+    // Status palette (Okabe-Ito, colour-blind safe), shared by the canvas,
+    // its legend and tooltips. Every status has a glyph so it never relies
+    // on colour alone (OK rows show no glyph on the canvas).
+    //   ok     balanced: a machine gets what it needs, a belt is within its
+    //          capacity
+    //   under  underfed: receives less than it needs
+    //   over   surplus (receives more than it uses) or over capacity (a
+    //          belt asked to carry more than its max)
+    //   idle   unconnected / not running
+    status: {
+        ok: { color: "#0072B2", glyph: "✓", label: "Balanced" },
+        under: { color: "#E69F00", glyph: "▼", label: "Underfed" },
+        over: { color: "#CC79A7", glyph: "▲", label: "Surplus / over capacity" },
+        idle: { color: "#9E9E9E", glyph: "", label: "Idle / unconnected" },
+    },
+    // prefix of a belt value that is only an approximation (belts in a loop)
+    approximateGlyph: "≈",
 
     // arrow next to the missing-item icons (bundled, works offline)
     missingItemsArrowIcon,

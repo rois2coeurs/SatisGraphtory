@@ -14,17 +14,17 @@ import {
     applyOverclock,
     assignMissingIds,
     close_context_menu,
+    setHover,
     delete_node,
     duplicate_node,
     nextFreeId,
     overclockLabelElement,
-    repaintEfficiencyArcs,
-    tierLabelElement,
     updateAllOverclockCalculations,
-    updateNodeTierExternal,
 } from "./nodeActions";
+import { nodeElement, renderNodeLabel } from "./render/nodeView";
 import { setStorageConfig } from "./storage";
 import { addPath, linkCandidates, removePath } from "./edgeActions";
+import { renderLinkLabel, renderLinkLabels } from "./render/linkView";
 import { setInfiniteSource, setInfiniteSourceConfig } from "./infiniteSource";
 import { buildShareCode } from "./codec";
 import constants from "./constants";
@@ -54,7 +54,8 @@ export function createGraphEngine({ tables, initialGraph }) {
     const engine = {
         // Reactive UI state read by the Vue components: snapToGrid,
         // showAllBelts, selectedNode / selectedPath / selectedCount /
-        // selectionVersion (selection.js), contextMenu, missingItemMenu (nodeActions.js),
+        // selectionVersion (selection.js), contextMenu, missingItemMenu,
+        // hover (nodeActions.js),
         // canUndo / canRedo (editorControls.js).
         // `revision` counts model changes (every markChanged(), so every
         // redraw, set* method and mouse edit) and analyses: read it in a
@@ -199,9 +200,7 @@ export function createGraphEngine({ tables, initialGraph }) {
         if (!engine.graphData || !engine.graphNodesGroup) return;
         rebuildAdjacency(engine);
         analyzeGraph(engine);
-        // analyzeGraph only computes; repaint the arcs and labels from its
-        // results.
-        repaintEfficiencyArcs(engine);
+        // analyzeGraph only computes; redraw the labels from its results.
         updateGraph(engine);
         syncSelectionClasses(engine);
         engine.state.revision += 1;
@@ -367,6 +366,10 @@ export function createGraphEngine({ tables, initialGraph }) {
 
         const graphObjects = engine.svgGroup;
 
+        // the tooltip hides on any press (drags, box selection) and while
+        // the view moves
+        inputSvg.on("mousedown.hover", () => setHover(engine, null), true);
+
         inputSvg.on("click", function () {
             if (engine.suppressCanvasClick) return;
             deselectAll(engine);
@@ -389,7 +392,10 @@ export function createGraphEngine({ tables, initialGraph }) {
 
         engine.zoom_handler = d3
             .zoom()
-            .on("zoom", (event) => zoom_actions(graphObjects, event))
+            .on("zoom", (event) => {
+                zoom_actions(graphObjects, event);
+                setHover(engine, null);
+            })
             // d3's default filter drops every ctrl-modified event, which left
             // Ctrl+wheel to the browser's page zoom. Accept wheel events with
             // any modifier; keep modified mousedowns for selection/linking.
@@ -406,28 +412,20 @@ export function createGraphEngine({ tables, initialGraph }) {
         inputSvg.on("dblclick.zoom", null);
 
         const defs = graphObjects.append("defs");
-        appendMarkerAttributes(
-            defs
-                .append("svg:marker")
-                .attr("id", "default-path-arrow")
-                .attr("refX", 35),
-        );
-
-        appendMarkerAttributes(
-            defs
-                .append("svg:marker")
-                .attr("id", "highlight-path-arrow-orange")
-                .attr("fill", "orange")
-                .attr("refX", 24),
-        );
-
-        appendMarkerAttributes(
-            defs
-                .append("svg:marker")
-                .attr("id", "pipe-path-arrow")
-                .attr("fill", constants.pipeColor)
-                .attr("refX", 35),
-        );
+        // arrowheads of belts, pipes and the selected link: tip at the end
+        // of the line (which stops at the target's card), fixed size,
+        // coloured by canvas.css
+        ["default-path-arrow", "pipe-path-arrow", "selected-path-arrow"].forEach((id) => {
+            appendMarkerAttributes(
+                defs
+                    .append("svg:marker")
+                    .attr("id", id)
+                    .attr("class", "link-arrow")
+                    .attr("markerUnits", "userSpaceOnUse")
+                    .attr("refX", 10),
+                12,
+            );
+        });
 
         appendMarkerAttributes(
             defs
@@ -636,7 +634,17 @@ export function createGraphEngine({ tables, initialGraph }) {
     // Switch a node or link to `instance` (one of its upgradeTypes).
     engine.setNodeTier = (nodeOrLink, instance) => {
         nodeOrLink.instance = instance;
-        updateNodeTierExternal(tierLabelElement(engine, nodeOrLink));
+        if (nodeOrLink.source) {
+            renderLinkLabel(
+                engine,
+                engine.graphLinksGroup.select(
+                    "#path-parent" + nodeOrLink.source.id + "-" + nodeOrLink.target.id + " .link-label",
+                ),
+                nodeOrLink,
+            );
+        } else {
+            renderNodeLabel(engine, nodeElement(engine, nodeOrLink), nodeOrLink);
+        }
         engine.updateGraphHelper();
     };
 
@@ -679,12 +687,7 @@ export function createGraphEngine({ tables, initialGraph }) {
     // problem.
     engine.setShowAllBelts = (value) => {
         engine.setState({ showAllBelts: value });
-        engine.graphLinksGroup
-            .selectAll(".link-has-no-problems")
-            .classed("hiddenGraphElement", !value);
-        engine.graphLinksGroup
-            .selectAll(".link-has-problems")
-            .classed("hiddenGraphElement", false);
+        renderLinkLabels(engine);
     };
 
     // Change a storage node's mode / item / rate (see storage.js).

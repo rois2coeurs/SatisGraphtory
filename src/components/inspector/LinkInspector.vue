@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue';
 import { compareThroughput } from '../../graph/render/throughput';
+import constants from '../../graph/constants';
 import { rowById } from '../../graph/tableIndex';
 import { round2 } from '../../graph/util';
 import { useEngine } from '../../composables/useEngine';
@@ -10,9 +11,9 @@ import TierSwitcher from '../selector/TierSwitcher.vue';
 import InspectorHeader from './InspectorHeader.vue';
 import { linkKind, linkTitle, nodeTitle } from './labels';
 
-// Over-capacity colour of the shared status palette (PLAN.md), always shown
-// with its ▲ glyph.
-const OVER_CAPACITY_COLOR = '#CC79A7';
+// Over-capacity colour and glyph of the shared status palette (constants.js).
+const OVER_CAPACITY_COLOR = constants.status.over.color;
+const OVER_CAPACITY_GLYPH = constants.status.over.glyph;
 
 // Inspector of the selected belt or pipe: its ends, what it carries
 // (actual / max per minute, from the live analysis), its tier and Delete.
@@ -124,7 +125,7 @@ function remove() {
                 class="text-caption mt-1"
                 :style="{ color: OVER_CAPACITY_COLOR }"
             >
-                ▲ Over capacity: needs a faster {{ linkKind(link).toLowerCase() }}.
+                {{ OVER_CAPACITY_GLYPH }} Over capacity: needs a faster {{ linkKind(link).toLowerCase() }}.
             </div>
         </div>
     </div>

@@ -1,6 +1,7 @@
 import { addPath, canLink } from "./edgeActions";
 import * as d3 from "d3";
 import constants from "./constants";
+import { nodeBox } from "./render/nodeView";
 
 export const drag_start = (engine, d, simulation, event) => {
     if (engine.interaction.shiftHeld) {
@@ -35,9 +36,10 @@ const nodeElement = (engine, node) =>
         .selectAll(".node-data-class")
         .filter((d) => d === node);
 
-// Rings `node` (or nothing, for null) as the link drop target in `color`,
-// removing the ring of the previous target.
-const highlightLinkTarget = (engine, node, color) => {
+// Outlines `node`'s card (or nothing, for null) as the link drop target in
+// `color`, dashed when the drop would be refused, removing the outline of
+// the previous target.
+const highlightLinkTarget = (engine, node, color, refused = false) => {
     const previous = engine.interaction.linkTarget;
     if (previous && previous !== node) {
         nodeElement(engine, previous).select(".link-target-ring").remove();
@@ -47,15 +49,22 @@ const highlightLinkTarget = (engine, node, color) => {
     const element = nodeElement(engine, node);
     let ring = element.select(".link-target-ring");
     if (ring.empty()) {
+        const { x0, y0, x1, y1 } = nodeBox(node);
+        const pad = 7;
         ring = element
-            .insert("circle", ":first-child")
+            .insert("rect", ":first-child")
             .attr("class", "link-target-ring")
-            .attr("r", 64)
+            .attr("x", x0 - pad)
+            .attr("y", y0 - pad)
+            .attr("width", x1 - x0 + 2 * pad)
+            .attr("height", y1 - y0 + 2 * pad)
+            .attr("rx", 18)
             .attr("fill", "none")
-            .attr("stroke-width", 10)
+            .attr("stroke-width", 4)
+            .attr("vector-effect", "non-scaling-stroke")
             .style("pointer-events", "none");
     }
-    ring.attr("stroke", color);
+    ring.attr("stroke", color).attr("stroke-dasharray", refused ? "8 5" : null);
 };
 
 // Shows `reason` next to the cursor (`screen`: [x, y] in svg pixels), or
@@ -96,7 +105,7 @@ const updateLinkFeedback = (engine, event) => {
     const color = state
         ? check.ok ? constants.linkValidColor : constants.linkInvalidColor
         : constants.linkDragColor;
-    highlightLinkTarget(engine, check ? hovered : null, color);
+    highlightLinkTarget(engine, check ? hovered : null, color, state === "invalid");
     engine.dragLine
         .attr("stroke", color)
         .style(
