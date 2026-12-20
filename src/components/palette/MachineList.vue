@@ -1,73 +1,116 @@
 <script setup>
 import { computed } from 'vue';
 import { useDatabaseStore } from '../../stores/database';
-import RecipeSummary from '../RecipeSummary.vue';
 import ItemIcon from '../common/ItemIcon.vue';
-import { useAddNode } from '../../composables/useAddNode';
+import PaletteEntry from './PaletteEntry.vue';
+import { groupRecipes } from './recipeGroups';
+import { usePalette } from '../../composables/usePalette';
 
+// Machines of the palette: one expandable group per machine, its standard
+// recipes first, then the alternates, then (behind a toggle) the event and
+// alien ones.
 const db = useDatabaseStore();
-const machineGroups = computed(() => db.machinesByClass);
+const { openGroups, specialShown } = usePalette();
 
-const { addRecipe } = useAddNode();
+const machineGroups = computed(() => db.machinesByClass.map((group) => ({
+    ...group,
+    ...groupRecipes(group.recipes),
+})));
+
+function toggleSpecial(name) {
+    const shown = specialShown.value;
+    specialShown.value = shown.includes(name) ? shown.filter((n) => n !== name) : [...shown, name];
+}
 </script>
 
 <template>
-    <v-list density="compact">
-        <v-list-subheader>Nodes</v-list-subheader>
-        <v-list-item
+    <v-list
+        v-model:opened="openGroups"
+        density="compact"
+        class="machine-list"
+    >
+        <v-list-subheader>Machines</v-list-subheader>
+        <v-list-group
             v-for="group in machineGroups"
             :key="group.name"
-            :title="group.plural"
+            :value="group.name"
         >
-            <template #prepend>
-                <ItemIcon
-                    :src="group.icon"
-                    :alt="group.name"
-                    :size="24"
+            <template #activator="{ props }">
+                <v-list-item
+                    v-bind="props"
+                    :title="group.plural"
+                >
+                    <template #prepend>
+                        <ItemIcon
+                            :src="group.icon"
+                            :alt="group.name"
+                            :size="24"
+                        />
+                    </template>
+                </v-list-item>
+            </template>
+
+            <PaletteEntry
+                v-for="recipe in group.standard"
+                :key="recipe.id"
+                kind="recipe"
+                :data="recipe"
+            />
+
+            <template v-if="group.alternate.length">
+                <div class="group-label">
+                    Alternate · {{ group.alternate.length }}
+                </div>
+                <PaletteEntry
+                    v-for="recipe in group.alternate"
+                    :key="recipe.id"
+                    kind="recipe"
+                    :data="recipe"
                 />
             </template>
 
-            <v-menu
-                activator="parent"
-                location="end"
-                :close-on-content-click="true"
-            >
-                <v-list
-                    density="compact"
-                    class="recipe-flyout"
+            <template v-if="group.special.length">
+                <v-list-item
+                    class="special-toggle text-medium-emphasis"
+                    :append-icon="specialShown.includes(group.name) ? 'mdi-chevron-up' : 'mdi-chevron-down'"
+                    :aria-expanded="specialShown.includes(group.name)"
+                    @click="toggleSpecial(group.name)"
                 >
-                    <v-list-item
-                        v-for="recipe in group.recipes"
+                    Event &amp; alien · {{ group.special.length }}
+                </v-list-item>
+                <template v-if="specialShown.includes(group.name)">
+                    <PaletteEntry
+                        v-for="recipe in group.special"
                         :key="recipe.id"
-                        @click="addRecipe(recipe)"
-                    >
-                        <template #prepend>
-                            <ItemIcon
-                                :src="recipe.item.icon"
-                                :alt="recipe.item.name"
-                            />
-                        </template>
-                        <div>{{ recipe.name }}</div>
-                        <div
-                            v-if="recipe.name !== recipe.item.name"
-                            class="text-caption text-medium-emphasis"
-                        >
-                            Makes {{ recipe.item.name }}
-                        </div>
-                        <RecipeSummary
-                            :recipe="recipe"
-                            class="mt-1"
-                        />
-                    </v-list-item>
-                </v-list>
-            </v-menu>
-        </v-list-item>
+                        kind="recipe"
+                        :data="recipe"
+                    />
+                </template>
+            </template>
+        </v-list-group>
     </v-list>
 </template>
 
 <style scoped>
-.recipe-flyout :deep(.v-list-item) {
-  min-height: unset;
-  padding-block: 8px;
+/* Recipes use the full drawer width instead of Vuetify's nested indent. */
+.machine-list :deep(.v-list-group__items) {
+  --indent-padding: 0px;
+  background: rgba(var(--v-theme-on-surface), 0.03);
+}
+.group-label,
+.special-toggle {
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+.group-label {
+  padding: 10px 16px 2px;
+  color: rgba(var(--v-theme-on-surface), 0.6);
+  border-top: 1px solid rgba(var(--v-theme-on-surface), 0.08);
+}
+.special-toggle {
+  min-height: 36px;
+  border-top: 1px solid rgba(var(--v-theme-on-surface), 0.08);
 }
 </style>

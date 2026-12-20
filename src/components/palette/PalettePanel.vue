@@ -32,8 +32,8 @@ function addFirst() {
         <div class="palette-filter">
             <v-text-field
                 v-model="query"
-                placeholder="Filter recipes, resources…"
-                aria-label="Filter the palette"
+                placeholder="Filter the palette"
+                aria-label="Filter recipes, resources and logistics"
                 prepend-inner-icon="mdi-magnify"
                 density="compact"
                 variant="outlined"

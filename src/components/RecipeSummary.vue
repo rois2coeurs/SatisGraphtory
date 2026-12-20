@@ -1,9 +1,16 @@
 <script setup>
+import { computed } from 'vue';
 import ItemIcon from './common/ItemIcon.vue';
 
-defineProps({
+// One-line formula: inputs → product (+ byproducts), with icons.
+const props = defineProps({
     recipe: { type: Object, required: true },
 });
+
+const outputs = computed(() => [
+    { item: props.recipe.item, quantity: props.recipe.quantity },
+    ...(props.recipe.byproducts || []),
+]);
 </script>
 
 <template>
@@ -23,13 +30,25 @@ defineProps({
             />
             <span class="qty">{{ input.quantity }}</span>
         </template>
-        <span class="op">=</span>
-        <ItemIcon
-            :src="recipe.item.icon"
-            :alt="recipe.item.name"
-            :size="16"
-        />
-        <span class="qty">{{ recipe.quantity }}</span>
+        <span
+            class="op"
+            aria-label="makes"
+        >→</span>
+        <template
+            v-for="(output, index) in outputs"
+            :key="output.item.id"
+        >
+            <span
+                v-if="index > 0"
+                class="op"
+            >+</span>
+            <ItemIcon
+                :src="output.item.icon"
+                :alt="output.item.name"
+                :size="16"
+            />
+            <span class="qty">{{ output.quantity }}</span>
+        </template>
     </div>
 </template>
 
