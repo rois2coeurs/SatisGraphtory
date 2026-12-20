@@ -2,7 +2,7 @@
 // running dev app and times edits, redraws, simulation ticks and snapshots.
 //
 //   npx vite --port 5189 --strictPort          # in another shell
-//   node tools/bench/render-bench.mjs [url] [--port 9349] [--tiles 22,73]
+//   node tools/bench/render-bench.mjs [url] [--port 9349] [--tiles 22,73] [--zoom 1]
 //
 // Needs a dev build (it drives window.__sgEngine, set by GraphCanvas.vue in
 // dev only) and the screenshot driver's requirements (Node 22+, firefox).
@@ -17,6 +17,8 @@ const opt = (name, fallback) => {
 const url = args.find((a) => /^https?:/.test(a)) || 'http://localhost:5189/';
 const port = Number(opt('port', 9349));
 const tileCounts = opt('tiles', '22,73').split(',').map(Number);
+// zoom the measurements run at (1: every label shown)
+const zoom = Number(opt('zoom', 1));
 
 // Runs in the page: replaces the graph with `tiles` copies of the default
 // graph laid out in a grid. Returns node and link counts.
@@ -44,6 +46,7 @@ const BUILD = (tiles) => `(async () => {
         base.links.forEach((l) => links.push({ ...l, sourceId: ids.get(l.sourceId), targetId: ids.get(l.targetId) }));
     }
     engine.replaceGraphData({ satisgraphtory: { version: 0.03 }, graphData: { nodes, links } });
+    engine.inputSvg.call(engine.zoom_handler.scaleTo, ${zoom});
     await new Promise((r) => setTimeout(r, 1500));
     return JSON.stringify({ nodes: engine.graphData.nodes.length, links: engine.graphData.links.length });
 })()`;
