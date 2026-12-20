@@ -21,7 +21,7 @@ const basics = [
     },
     {
         icon: "mdi-ray-start-arrow",
-        text: "Hold Shift and drag from one machine to another to add a belt.",
+        text: "Drag the green arrow on a machine's right edge (shown on hover) to another machine to add a belt, or Shift-drag from the machine.",
     },
     {
         icon: "mdi-tune-variant",

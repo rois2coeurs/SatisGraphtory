@@ -4,6 +4,7 @@ import {
     effectiveOutputSlots,
     node_clicked,
     node_mouse_down,
+    node_pointer_down,
     node_mouse_out,
     node_mouse_over,
     node_mouse_up,
@@ -218,7 +219,7 @@ export const updateGraph = (engine) => {
             drag_drag(engine, d, event);
         })
         .on("end", function (event, d) {
-            drag_end(engine, d);
+            drag_end(engine, d, event);
             engine.isDraggingNode = false;
             // let the simulation cool down and stop instead of ticking
             // forever; at once when every node is pinned
@@ -280,6 +281,9 @@ export const updateGraph = (engine) => {
         })
         .on("mouseout", function () {
             node_mouse_out(engine, this);
+        })
+        .on("pointerdown", function (event, d) {
+            node_pointer_down(engine, d, event);
         })
         .on("mousedown", function (event, d) {
             node_mouse_down(engine, d, this, event);

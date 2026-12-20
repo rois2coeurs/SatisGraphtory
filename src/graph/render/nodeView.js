@@ -23,7 +23,7 @@ import constants from "../constants";
 import { isLogisticOrContainer } from "../nodeKinds";
 import { rowById } from "../tableIndex";
 import { spliceUtil } from "../util";
-import { open_missing_item_menu } from "../nodeActions";
+import { effectiveOutputSlots, open_missing_item_menu } from "../nodeActions";
 import { formatThroughput } from "./throughput";
 import { efficiencyStatus, nodeItemStatus, statusGlyph } from "./status";
 import { appendText, estimateWidth, formatRate, tierLabel } from "./text";
@@ -56,6 +56,14 @@ const COMPACT = {
     rateSize: 20,
     rateIconSize: 22,
     bottomPadding: 8,
+};
+
+// The connect handle: a dot with an arrow, and a larger invisible hit area
+// for fingers.
+const HANDLE = {
+    radius: 9,
+    hitRadius: 17,
+    glyph: "M-4,0H4M1,-3.5L4.5,0L1,3.5",
 };
 
 // Card of the far zoom level: the plate only.
@@ -144,6 +152,19 @@ export const buildNodes = (engine, enter) => {
         .attr("id", (d) => "node-level-accessor-" + d.id);
     enter.append("g").attr("class", "node-label-compact");
     enter.append("g").classed(constants.nodeRequirementsIconClass, true);
+
+    // connect handle on the right (output) edge, shown on hover and
+    // selection (canvas.css): dragging it draws a link like Shift-drag
+    // (nodeActions.js node_pointer_down). The body is scaled up at the
+    // lower zoom levels so it keeps a usable size on screen.
+    const handle = enter
+        .append("g")
+        .attr("class", "connect-handle")
+        .attr("transform", "translate(" + NODE.halfWidth + ",0)");
+    const body = handle.append("g").attr("class", "connect-handle-body");
+    body.append("circle").attr("class", "connect-handle-hit").attr("r", HANDLE.hitRadius);
+    body.append("circle").attr("class", "connect-handle-dot").attr("r", HANDLE.radius);
+    body.append("path").attr("class", "connect-handle-glyph").attr("d", HANDLE.glyph);
 };
 
 // --- efficiency arc -----------------------------------------------------
@@ -420,6 +441,8 @@ export const nodeViewModel = (engine, d) => ({
     missingIn: missingItemsOf(engine, d, "in"),
     missingOut: missingItemsOf(engine, d, "out"),
     fluid: d.transportType === "pipe",
+    // nothing can leave it (a sink storage): no connect handle
+    noOutputs: !!d.instance && effectiveOutputSlots(d) === 0,
 });
 
 // Last view model drawn into a node's <g> (element -> { datum, key }).
@@ -444,6 +467,7 @@ export const renderNodeLabel = (engine, g, d) => {
     // an underfed input row, for the card's border when the rows are
     // hidden (mid / far zoom)
     g.classed("node-rows-under", vm.rows.some((row) => row.status === "under"));
+    g.classed("no-outputs", vm.noOutputs);
 
     const label = g.select(".node-label");
     label.selectAll("*").remove();

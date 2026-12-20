@@ -157,7 +157,7 @@ export const close_context_menu = (engine) => {
 export const setHover = (engine, hover) => {
     const current = engine.state.hover;
     if (!hover && !current) return;
-    if (hover && (engine.interaction.shiftHeld || engine.isDraggingNode)) hover = null;
+    if (hover && (engine.interaction.linkDrag || engine.isDraggingNode)) hover = null;
     if (hover && current && current.target === hover.target) return;
     engine.setState({ hover });
 };
@@ -168,7 +168,10 @@ export const node_mouse_over = (engine, d, element) => {
     d3.select(element).classed(constants.graphNodeHoverClass, true);
     const card = d3.select(element).select(".node-card").node() || element;
     const rect = card.getBoundingClientRect();
-    setHover(engine, { kind: "node", target: d, x: rect.right + 8, y: rect.top, left: rect.left - 8 });
+    // clear of the connect handle (shown now, by the hover class)
+    const handle = d3.select(element).select(".connect-handle").node();
+    const right = Math.max(rect.right, handle ? handle.getBoundingClientRect().right : 0);
+    setHover(engine, { kind: "node", target: d, x: right + 8, y: rect.top, left: rect.left - 8 });
 };
 
 export const node_mouse_out = (engine, element) => {
@@ -177,18 +180,29 @@ export const node_mouse_out = (engine, element) => {
     setHover(engine, null);
 };
 
+// A press on a node's connect handle (nodeView.js) starts a link drag, like
+// Shift. Pointer events come before the mouse / touch events d3.drag
+// listens to, so this works for the mouse, pens and touch alike.
+export const node_pointer_down = (engine, d, event) => {
+    if (event.button !== 0 || !event.isPrimary) return;
+    const target = event.target;
+    if (!(target && target.closest && target.closest(".connect-handle"))) return;
+    engine.interaction.linkDrag = true;
+    engine.interaction.sourceId = d.id;
+};
+
 export const node_mouse_down = (engine, d, element, event) => {
     if (event.shiftKey) {
-        engine.interaction.shiftHeld = true;
+        engine.interaction.linkDrag = true;
         engine.interaction.sourceId = d.id;
-    } else {
+    } else if (!engine.interaction.linkDrag) {
         d3.select(element).classed(constants.graphNodeGrabbedClass, true);
     }
 };
 
 export const node_mouse_up = (engine) => {
     // Only triggered if it's not a drag
-    engine.interaction.shiftHeld = false;
+    engine.interaction.linkDrag = false;
 };
 
 // Refreshes the overclock label of every node.

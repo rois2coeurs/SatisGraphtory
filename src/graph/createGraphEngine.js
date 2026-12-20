@@ -114,8 +114,9 @@ export function createGraphEngine({ tables, initialGraph }) {
         // Mouse/keyboard state of the current gesture (nodeActions.js,
         // mouseEvents.js, keyboardEvents.js).
         interaction: {
-            // Shift was down on mousedown over a node: dragging draws a link.
-            shiftHeld: false,
+            // The press on a node started a link drag (Shift held, or the
+            // press was on its connect handle): dragging draws a link.
+            linkDrag: false,
             // Id of the node the link drag started from.
             sourceId: null,
             // Node the link drag started from / node under the mouse.

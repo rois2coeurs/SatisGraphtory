@@ -227,3 +227,59 @@
     vector-effect: non-scaling-stroke;
     stroke-width: 12px;
 }
+
+/* --- connect handle (render/nodeView.js) ---
+   On the right edge of a hovered or selected node; dragging it draws a
+   link. Bigger at the lower zoom levels so it stays grabbable. */
+.graph-canvas .connect-handle {
+    display: none;
+    cursor: crosshair;
+}
+.graph-canvas .graphNodeHoverClass .connect-handle,
+.graph-canvas .selected-node .connect-handle {
+    display: inline;
+}
+.graph-canvas .no-outputs .connect-handle {
+    display: none;
+}
+.graph-canvas .connect-handle-hit {
+    fill: transparent;
+}
+.graph-canvas .connect-handle-dot {
+    fill: var(--sg-accent);
+    stroke: var(--sg-card);
+    stroke-width: 2px;
+    vector-effect: non-scaling-stroke;
+}
+.graph-canvas .connect-handle-glyph {
+    fill: none;
+    stroke: #fff;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    pointer-events: none;
+}
+.dark .graph-canvas .connect-handle-glyph {
+    stroke: #1f1f1f;
+}
+.graph-canvas .connect-handle:hover .connect-handle-dot {
+    stroke: var(--sg-text);
+}
+.graph-canvas .connect-handle-body {
+    transition: transform 0.1s;
+}
+.graph-canvas .connect-handle:hover .connect-handle-body {
+    transform: scale(1.2);
+}
+.graph-canvas .zoom-mid .connect-handle-body {
+    transform: scale(1.6);
+}
+.graph-canvas .zoom-mid .connect-handle:hover .connect-handle-body {
+    transform: scale(1.9);
+}
+.graph-canvas .zoom-far .connect-handle-body {
+    transform: scale(2.6);
+}
+.graph-canvas .zoom-far .connect-handle:hover .connect-handle-body {
+    transform: scale(3);
+}
