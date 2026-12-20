@@ -29,6 +29,7 @@ import { renderLinkLabel, renderLinkLabels } from "./render/linkView";
 import { setInfiniteSource, setInfiniteSourceConfig } from "./infiniteSource";
 import { buildShareCode } from "./codec";
 import constants from "./constants";
+import { findFreeSpot } from "./placement";
 import { fromDocument, takeSnapshot, toCompact } from "./snapshot";
 import { installEditorControls } from "./editorControls";
 import { rebuildAdjacency } from "./algorithms";
@@ -36,6 +37,7 @@ import {
     deselectAll,
     selectAllNodes,
     selectNode,
+    selectPath,
     startBoxSelection,
     syncSelectionClasses,
 } from "./selection";
@@ -140,6 +142,8 @@ export function createGraphEngine({ tables, initialGraph }) {
     engine.selectAll = () => selectAllNodes(engine);
     // Plain-click selection of one node (toggles off if it is the only one).
     engine.selectNode = (node) => selectNode(engine, node);
+    // Select one belt or pipe (and nothing else).
+    engine.selectLink = (link) => selectPath(engine, link);
     engine.closeContextMenu = () => close_context_menu(engine);
     engine.closeMissingItemMenu = () => engine.setState({ missingItemMenu: null });
 
@@ -241,6 +245,31 @@ export function createGraphEngine({ tables, initialGraph }) {
         add_node(engine, nodeData);
     };
 
+    // Canvas coordinates of a point given in client (window) pixels.
+    engine.clientToCanvas = ([clientX, clientY]) => {
+        const rect = engine.svgElement.getBoundingClientRect();
+        return d3.zoomTransform(engine.inputSvg.node())
+            .invert([clientX - rect.left, clientY - rect.top]);
+    };
+
+    // Adds a node on the free spot nearest to `clientPoint` ([x, y] in
+    // client pixels, e.g. where a palette entry was dropped): one undo step.
+    engine.addNodeAt = (nodeData, clientPoint) => {
+        const at = engine.clientToCanvas(clientPoint);
+        engine.batch(() => {
+            add_node(engine, nodeData);
+            const others = engine.graphData.nodes.filter((node) => node !== nodeData);
+            const [x, y] = findFreeSpot(others, at, {
+                step: constants.gridSize,
+                spacing: constants.placementSpacing,
+                snap: engine.state.snapToGrid,
+            });
+            nodeData.x = nodeData.fx = x;
+            nodeData.y = nodeData.fy = y;
+            engine.updateGraphHelper();
+        });
+    };
+
     engine.resetCamera = () => {
         engine.inputSvg
             .transition()
@@ -303,20 +332,34 @@ export function createGraphEngine({ tables, initialGraph }) {
         setCamera(transform, duration);
     };
 
-    // Pan so node `nodeId` is in the middle of the view, keeping the zoom.
-    // Returns false when there is no such node.
-    engine.centerOn = (nodeId, { duration = constants.fitDurationMs } = {}) => {
-        const node = engine.graphData && engine.graphData.nodes.find((n) => n.id === nodeId);
+    // Pan so graph point (x, y) is in the middle of the view, keeping the
+    // zoom. Returns false when the view has no size yet.
+    const centerOnPoint = (x, y, duration) => {
         const { width, height } = viewSize();
-        if (!node || !width || !height) return false;
+        if (!width || !height) return false;
         const k = d3.zoomTransform(engine.inputSvg.node()).k;
-        const x = node.fx ?? node.x ?? 0;
-        const y = node.fy ?? node.y ?? 0;
         setCamera(
             d3.zoomIdentity.translate(width / 2 - k * x, height / 2 - k * y).scale(k),
             duration,
         );
         return true;
+    };
+    const nodePosition = (node) => [node.fx ?? node.x ?? 0, node.fy ?? node.y ?? 0];
+
+    // Pan so node `nodeId` is in the middle of the view, keeping the zoom.
+    // Returns false when there is no such node.
+    engine.centerOn = (nodeId, { duration = constants.fitDurationMs } = {}) => {
+        const node = engine.graphData && engine.graphData.nodes.find((n) => n.id === nodeId);
+        if (!node) return false;
+        return centerOnPoint(...nodePosition(node), duration);
+    };
+
+    // Same for the midpoint of `link` (a belt or pipe of graphData.links).
+    engine.centerOnLink = (link, { duration = constants.fitDurationMs } = {}) => {
+        if (!link || !engine.graphData || !engine.graphData.links.includes(link)) return false;
+        const [x0, y0] = nodePosition(link.source);
+        const [x1, y1] = nodePosition(link.target);
+        return centerOnPoint((x0 + x1) / 2, (y0 + y1) / 2, duration);
     };
 
     // Zoom factor of one zoom-in step (buttons and +/- keys).
