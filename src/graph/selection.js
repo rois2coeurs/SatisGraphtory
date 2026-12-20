@@ -114,6 +114,21 @@ export const togglePathSelection = (engine, path, pathGroupEl) => {
         .attr("display", "inherit");
 };
 
+// Select link `path` (and nothing else), e.g. from the factory summary.
+export const selectPath = (engine, path) => {
+    deselectAll(engine);
+    if (!engine.graphLinksGroup) return;
+    const groupEl = engine.graphLinksGroup
+        .selectAll("." + constants.lineParentObjectClass)
+        .filter((d) => d === path)
+        .node();
+    if (!groupEl) return;
+    engine.setState({ selectedPath: path });
+    d3.select(groupEl)
+        .selectAll("." + constants.lineStylingFullClass)
+        .attr("display", "inherit");
+};
+
 // Shift-drag on empty canvas draws a rectangle; nodes whose centre falls
 // inside it get selected (Shift+Ctrl adds to the existing selection).
 export const startBoxSelection = (engine, event) => {
