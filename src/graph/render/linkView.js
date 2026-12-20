@@ -4,10 +4,14 @@
 //
 //   buildLinks(engine, enter)      static structure of newly added links
 //                                  (enter: their "#path-parent..." groups)
+//   linkViewModel(engine, d)       what the label of one link shows (plain
+//                                  data, compared to skip unchanged links)
 //   renderLinkLabel(engine, g, d)  the label of one link (g: d3 selection
-//                                  of its .link-label group)
+//                                  of its .link-label group); does nothing
+//                                  when its view model is unchanged
 //   renderLinkLabels(engine)       renderLinkLabel for every link
-//   positionLinks(engine, links)   per tick: line ends and label position
+//   positionLink(engine, el, d)    line ends and label position of one link
+//                                  (el: its .link-data-class element)
 import * as d3 from "d3";
 import constants from "../constants";
 import { open_context_menu, setHover } from "../nodeActions";
@@ -101,16 +105,35 @@ const rowsOf = (d) => {
     });
 };
 
-// Redraws the label of one link. Rows within capacity are left out when
+// What the label of link `d` shows. Rows within capacity are left out when
 // "Show all belts" is off.
-export const renderLinkLabel = (engine, g, d) => {
-    g.selectAll("*").remove();
+export const linkViewModel = (engine, d) => {
     const showAll = engine.state.showAllBelts !== false;
     const rows = rowsOf(d).filter((row) => showAll || row.status !== "ok");
-    const tier = tierLabel(d.instance);
+    return { tier: tierLabel(d.instance), rows };
+};
+
+// Last view model drawn into a link label (element -> { datum, key }).
+const drawn = new WeakMap();
+
+// Redraws the label of one link, unless what it shows is unchanged since
+// the last call; returns whether it redrew.
+export const renderLinkLabel = (engine, g, d) => {
+    const element = g.node();
+    if (!element) return false;
+    const vm = linkViewModel(engine, d);
+    const key = JSON.stringify(vm);
+    const last = drawn.get(element);
+    if (last && last.datum === d && last.key === key) return false;
+    drawn.set(element, { datum: d, key });
+
+    g.selectAll("*").remove();
+    const { tier, rows } = vm;
     g.classed("link-has-problems", rows.some((row) => row.status !== "ok"));
     d._labelSize = null;
-    if (!tier && !rows.length) return;
+    // the label's size decides where it sits (positionLink)
+    d._layoutDirty = true;
+    if (!tier && !rows.length) return true;
 
     const rowWidth = (row) => LABEL.iconSize + LABEL.iconGap + estimateWidth(row.text, LABEL.rowSize);
     const width =
@@ -160,6 +183,7 @@ export const renderLinkLabel = (engine, g, d) => {
         });
         y += LABEL.rowHeight;
     });
+    return true;
 };
 
 // renderLinkLabel for every link of the graph.
@@ -239,23 +263,20 @@ const withNeighbours = (engine, node) => [
     ...(engine.nodeOut[node.id] || []),
 ];
 
-// Per simulation tick: every path of each link group follows its line, and
-// the label sits beside the line's middle. `links` is the selection of
-// .link-data-class groups.
-export const positionLinks = (engine, links) => {
-    links.each(function (d) {
-        const nearby = new Set([
-            ...withNeighbours(engine, d.source),
-            ...withNeighbours(engine, d.target),
-        ]);
-        const geometry = linkGeometry(d, [...nearby]);
-        d._geometry = geometry;
-        const group = d3.select(this);
-        group
-            .selectAll("path")
-            .attr("d", `M ${geometry.x1} ${geometry.y1} L ${geometry.x2} ${geometry.y2}`);
-        group
-            .select(".link-label")
-            .attr("transform", `translate(${geometry.mx},${geometry.my})`);
-    });
+// Puts every path of link `d` (its .link-data-class element `element`) on
+// its line and its label beside the line's middle. Call when the link's
+// nodes, their cards, their neighbours or the label changed.
+export const positionLink = (engine, element, d) => {
+    const nearby = new Set([
+        ...withNeighbours(engine, d.source),
+        ...withNeighbours(engine, d.target),
+    ]);
+    const geometry = linkGeometry(d, [...nearby]);
+    d._geometry = geometry;
+    const path = `M ${geometry.x1} ${geometry.y1} L ${geometry.x2} ${geometry.y2}`;
+    const group = d3.select(element);
+    group.selectAll("path").attr("d", path);
+    group
+        .select(".link-label")
+        .attr("transform", `translate(${geometry.mx},${geometry.my})`);
 };

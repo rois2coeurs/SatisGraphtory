@@ -3,9 +3,12 @@
 // /min and one "actual/max" row per input item.
 //
 //   buildNodes(engine, enter)      static structure of newly added nodes
+//   nodeViewModel(engine, d)       what the labels of one node show (plain
+//                                  data, compared to skip unchanged nodes)
 //   renderNodeLabel(engine, g, d)  everything that depends on the node's
 //                                  tier, overclock, links and rates, for one
-//                                  node (g: d3 selection of its <g>)
+//                                  node (g: d3 selection of its <g>); does
+//                                  nothing when its view model is unchanged
 //   renderNodeLabels(engine)       renderNodeLabel for every node
 //
 // The card's size is kept in d._box (graph units, relative to the node's
@@ -128,9 +131,12 @@ export const buildNodes = (engine, enter) => {
 
 // Ring around a machine: its efficiency (0..1) as a clockwise arc from the
 // top, coloured by status; the empty track shows the rest.
-const renderEfficiencyArc = (g, d) => {
-    const efficiency = Math.max(0, Math.min(1, d.efficiency || 0));
-    const status = efficiencyStatus(d.efficiency);
+const arcOf = (d) => ({
+    efficiency: Math.max(0, Math.min(1, d.efficiency || 0)),
+    status: efficiencyStatus(d.efficiency),
+});
+
+const renderEfficiencyArc = (g, { efficiency, status }) => {
     g.select("." + constants.overclockedArcClass)
         .attr("d", arcPath({ startAngle: 0, endAngle: efficiency * 2 * Math.PI }))
         .attr("class", constants.overclockedArcClass + " status-" + status);
@@ -145,8 +151,7 @@ const captionParts = (d) => {
     return { tier, overclock };
 };
 
-const renderCaption = (label, d) => {
-    const { tier, overclock } = captionParts(d);
+const renderCaption = (label, d, { tier, overclock }) => {
     if (!tier && !overclock) return false;
     const text = appendText(label, {
         cls: "node-caption",
@@ -175,8 +180,7 @@ const mainOutput = (d) => {
     return { icon, perMinute: (d.itemsPerMinute || {})[itemId] || 0 };
 };
 
-const renderRate = (label, d) => {
-    const output = mainOutput(d);
+const renderRate = (label, output) => {
     if (!output) return false;
     const text = formatRate(output.perMinute) + "/min";
     const iconGap = 4;
@@ -278,11 +282,10 @@ const MISSING_ITEM_SIDES = {
     },
 };
 
-// Arrow + one icon per distinct missing item on one side of a node: items
-// the node accepts (in) / produces (out) that no connected node provides /
-// takes. Clicking an icon opens the missing-item menu (MissingItemMenu.vue)
-// listing the nodes it can be linked to.
-const renderMissingItems = (engine, element, d, sideName) => {
+// Distinct items missing on one side of a node: items the node accepts
+// (in) / produces (out) that no connected node provides / takes, as
+// [{ id, icon, name }] (one per icon).
+const missingItemsOf = (engine, d, sideName) => {
     const side = MISSING_ITEM_SIDES[sideName];
     const remainingIds = (d[side.own] || []).slice();
     (engine[side.neighbours][d.id] || [])
@@ -291,7 +294,25 @@ const renderMissingItems = (engine, element, d, sideName) => {
         .forEach((id) => {
             spliceUtil(remainingIds, id);
         });
-    if (remainingIds.length === 0) return;
+    const itemAccessor = engine.tables().item;
+    const shownIcons = new Set();
+    const items = [];
+    remainingIds
+        .map((item) => rowById(itemAccessor, item))
+        .forEach((remaining) => {
+            if (!remaining || shownIcons.has(remaining.icon)) return;
+            shownIcons.add(remaining.icon);
+            items.push({ id: remaining.id, icon: remaining.icon, name: remaining.name });
+        });
+    return items;
+};
+
+// Arrow + one icon per missing item on one side of a node. Clicking an icon
+// opens the missing-item menu (MissingItemMenu.vue) listing the nodes it can
+// be linked to.
+const renderMissingItems = (engine, element, items, sideName) => {
+    if (items.length === 0) return;
+    const side = MISSING_ITEM_SIDES[sideName];
 
     element
         .append("svg:image")
@@ -303,68 +324,91 @@ const renderMissingItems = (engine, element, d, sideName) => {
         .attr("height", MISSING_ITEM_SIZE)
         .attr("width", MISSING_ITEM_SIZE);
 
-    const itemAccessor = engine.tables().item;
-    const shownIcons = new Set();
-    let index = 0;
-    remainingIds
-        .map((item) => rowById(itemAccessor, item))
-        .forEach((remaining) => {
-            if (!remaining || shownIcons.has(remaining.icon)) return;
-            shownIcons.add(remaining.icon);
-            element
-                .append("svg:image")
-                .classed(constants.nodeRequirementsSubIconClass, true)
-                .classed("missing-item-icon", true)
-                .style("cursor", "pointer")
-                .on("mousedown", function (event) {
-                    event.stopImmediatePropagation();
-                })
-                .on("click", function (event, d) {
-                    event.stopImmediatePropagation();
-                    open_missing_item_menu(engine, d, remaining.id, sideName, event);
-                })
-                .attr("xlink:href", remaining.icon)
-                .attr("x", side.iconX(index++))
-                .attr("y", MISSING_ITEM_Y)
-                .attr("height", MISSING_ITEM_SIZE)
-                .attr("width", MISSING_ITEM_SIZE)
-                .append("title")
-                .text(side.tooltip(remaining.name));
-        });
+    items.forEach((remaining, index) => {
+        element
+            .append("svg:image")
+            .classed(constants.nodeRequirementsSubIconClass, true)
+            .classed("missing-item-icon", true)
+            .style("cursor", "pointer")
+            .on("mousedown", function (event) {
+                event.stopImmediatePropagation();
+            })
+            .on("click", function (event, d) {
+                event.stopImmediatePropagation();
+                open_missing_item_menu(engine, d, remaining.id, sideName, event);
+            })
+            .attr("xlink:href", remaining.icon)
+            .attr("x", side.iconX(index))
+            .attr("y", MISSING_ITEM_Y)
+            .attr("height", MISSING_ITEM_SIZE)
+            .attr("width", MISSING_ITEM_SIZE)
+            .append("title")
+            .text(side.tooltip(remaining.name));
+    });
 };
 
 // --- per node ------------------------------------------------------------
 
+// What the labels of node `d` show, as plain data: two nodes with equal
+// view models (JSON) look the same.
+export const nodeViewModel = (engine, d) => ({
+    arc: isLogisticOrContainer(d) ? null : arcOf(d),
+    caption: captionParts(d),
+    output: mainOutput(d),
+    rows: rowsOf(d),
+    missingIn: missingItemsOf(engine, d, "in"),
+    missingOut: missingItemsOf(engine, d, "out"),
+    fluid: d.transportType === "pipe",
+});
+
+// Last view model drawn into a node's <g> (element -> { datum, key }).
+const drawn = new WeakMap();
+
 // Redraws everything of one node that depends on its tier, overclock,
-// links and rates. `g` is the d3 selection of the node's <g>.
+// links and rates. `g` is the d3 selection of the node's <g>. Skips the
+// node when what it shows hasn't changed since the last call; returns
+// whether it redrew.
 export const renderNodeLabel = (engine, g, d) => {
-    if (!isLogisticOrContainer(d)) renderEfficiencyArc(g, d);
+    const element = g.node();
+    if (!element) return false;
+    const vm = nodeViewModel(engine, d);
+    const key = JSON.stringify(vm);
+    const last = drawn.get(element);
+    if (last && last.datum === d && last.key === key && d._box) return false;
+    drawn.set(element, { datum: d, key });
+
+    if (vm.arc) renderEfficiencyArc(g, vm.arc);
+    g.select("." + constants.graphNodeClass).classed(constants.fluidLogisticNodeClass, vm.fluid);
 
     const label = g.select(".node-label");
     label.selectAll("*").remove();
 
     let bottom = NODE.plateRadius + 6;
     let y = NODE.captionY;
-    if (renderCaption(label, d)) {
+    if (renderCaption(label, d, vm.caption)) {
         bottom = NODE.captionY + NODE.captionSize / 2;
         y = NODE.rateY;
     }
-    if (renderRate(label, d)) {
+    if (renderRate(label, vm.output)) {
         bottom = NODE.rateY + NODE.rateSize / 2;
         y = NODE.rowStartY;
     } else if (y === NODE.rateY) {
         y = NODE.rateY + 1;
     }
-    const lastRow = renderRows(label, rowsOf(d), y);
+    const lastRow = renderRows(label, vm.rows, y);
     if (lastRow !== null) bottom = lastRow + NODE.rowSize / 2;
 
-    d._box = {
+    const box = {
         x0: -NODE.halfWidth,
         x1: NODE.halfWidth,
         y0: NODE.top,
         y1: bottom + NODE.bottomPadding,
     };
-    const { x0, y0, x1, y1 } = d._box;
+    // a new card size moves the ends of its belts (graphActions.js
+    // positionGraph)
+    if (!d._box || d._box.y1 !== box.y1) d._layoutDirty = true;
+    d._box = box;
+    const { x0, y0, x1, y1 } = box;
     g.select(".node-card")
         .attr("x", x0)
         .attr("y", y0)
@@ -378,8 +422,9 @@ export const renderNodeLabel = (engine, g, d) => {
 
     const missing = g.select("." + constants.nodeRequirementsIconClass);
     missing.selectAll("*").remove();
-    renderMissingItems(engine, missing, d, "in");
-    renderMissingItems(engine, missing, d, "out");
+    renderMissingItems(engine, missing, vm.missingIn, "in");
+    renderMissingItems(engine, missing, vm.missingOut, "out");
+    return true;
 };
 
 // renderNodeLabel for every node of the graph.

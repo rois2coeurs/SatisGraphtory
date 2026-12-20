@@ -20,7 +20,7 @@ import { rebuildAdjacency } from "./algorithms";
 import { useExperimentalFeature } from "./util";
 import { isLogisticOrContainer } from "./nodeKinds";
 import { buildNodes, renderNodeLabels } from "./render/nodeView";
-import { buildLinks, positionLinks, renderLinkLabels } from "./render/linkView";
+import { buildLinks, positionLink, renderLinkLabels } from "./render/linkView";
 
 // Recomputes the rates of the whole graph (see rateSolver.js). The caller
 // repaints (efficiency arcs, labels) afterwards.
@@ -91,15 +91,12 @@ export const initSimulation = (engine) => {
     );
 };
 
-// Renders the graph (enter/update/exit joins) and restarts the simulation.
-export const updateGraph = (engine) => {
-    const { simulation, graphNodesGroup, graphLinksGroup } = engine;
-    let nodes = engine.graphData.nodes;
-    let links = engine.graphData.links;
-
+// Derived model fields the drawing reads: adjacency, open slots, the items
+// of splitters / mergers / storages.
+const refreshModel = (engine) => {
     rebuildAdjacency(engine);
 
-    nodes.forEach((node) => {
+    engine.graphData.nodes.forEach((node) => {
         const input_slots = node.instance.input_slots;
         const output_slots = effectiveOutputSlots(node);
         node.open_in_slots = input_slots - (engine.nodeIn[node.id] || []).length;
@@ -107,6 +104,108 @@ export const updateGraph = (engine) => {
     });
 
     recalculateStorageContainers(engine);
+};
+
+// Node / link datum -> its element (.node-data-class / .link-data-class).
+const nodeElements = new WeakMap();
+const linkElements = new WeakMap();
+
+// engine.linksByNodeId: node id -> links touching it, rebuilt by every join.
+const indexLinks = (engine, links) => {
+    const linksByNodeId = new Map();
+    engine.linksByNodeId = linksByNodeId;
+    const add = (id, link) => {
+        if (!linksByNodeId.has(id)) linksByNodeId.set(id, []);
+        linksByNodeId.get(id).push(link);
+    };
+    links.forEach((link) => {
+        add(link.source.id, link);
+        add(link.target.id, link);
+    });
+};
+
+// Moves what moved since the last call: the <g> of every node whose position
+// changed (or whose card changed size: d._layoutDirty), and every link
+// touching such a node or one of its neighbours (a link's label avoids the
+// cards of both ends' neighbours), or whose label changed. Cheap when
+// nothing moved, so it runs on every simulation tick and after every redraw.
+export const positionGraph = (engine) => {
+    const moved = [];
+    engine.graphData.nodes.forEach((node) => {
+        // what a simulation tick does to a pinned node, for redraws while
+        // the simulation is stopped
+        if (node.fx != null) node.x = node.fx;
+        if (node.fy != null) node.y = node.fy;
+        if (node.x === node._px && node.y === node._py && !node._layoutDirty) return;
+        node._px = node.x;
+        node._py = node.y;
+        node._layoutDirty = false;
+        moved.push(node);
+        const element = nodeElements.get(node);
+        if (element) element.setAttribute("transform", "translate(" + node.x + "," + node.y + ")");
+    });
+
+    const dirty = new Set();
+    const linksByNodeId = engine.linksByNodeId || new Map();
+    moved.forEach((node) => {
+        [node, ...(engine.nodeIn[node.id] || []), ...(engine.nodeOut[node.id] || [])].forEach((n) => {
+            (linksByNodeId.get(n.id) || []).forEach((link) => dirty.add(link));
+        });
+    });
+    engine.graphData.links.forEach((link) => {
+        if (link._layoutDirty) dirty.add(link);
+    });
+    dirty.forEach((link) => {
+        link._layoutDirty = false;
+        const element = linkElements.get(link);
+        if (element) positionLink(engine, element, link);
+    });
+};
+
+// The simulation only has work while some node is free (not pinned) or a
+// node is being dragged.
+const needsSimulation = (engine) =>
+    engine.isDraggingNode ||
+    engine.graphData.nodes.some((node) => node.fx == null || node.fy == null);
+
+// Restarts the simulation when it has work (see needsSimulation), else
+// stops it and places everything at once.
+export const settleSimulation = (engine) => {
+    const { simulation } = engine;
+    if (needsSimulation(engine)) {
+        // Reheat, but target alpha 0 so the simulation decays and stops
+        // (d3 stops below alphaMin). A non-zero alphaTarget kept it ticking
+        // at 60fps forever, rewriting every node/link attribute each frame
+        // even when idle (#5).
+        simulation
+            .alpha(Math.max(simulation.alpha(), constants.simulationAlpha))
+            .alphaTarget(engine.isDraggingNode ? constants.simulationAlpha : 0)
+            .restart();
+    } else {
+        simulation.stop();
+    }
+    positionGraph(engine);
+};
+
+// Redraws the labels from the last analysis (only those whose content
+// changed) and moves what that resized. No join and no refreshModel: the
+// nodes and links are unchanged since the last updateGraph, which derived
+// the model fields from them (recalculateStorageContainers is idempotent and
+// costs as much as the solver on big graphs).
+export const refreshGraph = (engine) => {
+    renderNodeLabels(engine);
+    renderLinkLabels(engine);
+    positionGraph(engine);
+};
+
+// Renders the graph (enter/update/exit joins; only changed labels are
+// redrawn) and restarts the simulation when it has work.
+export const updateGraph = (engine) => {
+    const { simulation, graphNodesGroup, graphLinksGroup } = engine;
+    let nodes = engine.graphData.nodes;
+    let links = engine.graphData.links;
+
+    refreshModel(engine);
 
     const drag = d3
         .drag()
@@ -121,8 +220,13 @@ export const updateGraph = (engine) => {
         .on("end", function (event, d) {
             drag_end(engine, d);
             engine.isDraggingNode = false;
-            // let the simulation cool down and stop instead of ticking forever
+            // let the simulation cool down and stop instead of ticking
+            // forever; at once when every node is pinned
             if (!event.active) simulation.alphaTarget(0);
+            if (!needsSimulation(engine)) {
+                simulation.stop();
+                positionGraph(engine);
+            }
         });
 
     let graphNodesData = graphNodesGroup
@@ -191,16 +295,14 @@ export const updateGraph = (engine) => {
 
     // merge
     graphNodesData = graphNodesEnter.merge(graphNodesData);
+    graphNodesData.each(function (d) {
+        nodeElements.set(d, this);
+    });
+    // new nodes are placed by positionGraph
+    graphNodesEnter.each((d) => {
+        d._layoutDirty = true;
+    });
     renderNodeLabels(engine);
-
-    // tint splitters/mergers/containers that have committed to carrying
-    // fluid, so it's visually obvious they're pipe-only
-    graphNodesData
-        .select("." + constants.graphNodeClass)
-        .classed(
-            constants.fluidLogisticNodeClass,
-            (d) => d.transportType === "pipe",
-        );
 
     // links
     let graphLinksData = graphLinksGroup
@@ -226,43 +328,40 @@ export const updateGraph = (engine) => {
 
     // merge
     graphLinksData = graphLinksEnter.merge(graphLinksData);
+    graphLinksData.each(function (d) {
+        linkElements.set(d, this);
+    });
+    // re-place every link: its ends' neighbours (whose cards its label
+    // avoids) may have changed
+    links.forEach((d) => {
+        d._layoutDirty = true;
+    });
+    indexLinks(engine, links);
     renderLinkLabels(engine);
 
     simulation
         .nodes(nodes)
         .on("tick", () => {
-            handleTick(engine, graphNodesData, graphLinksData, simulation);
+            handleTick(engine, simulation);
         });
 
     simulation.force("link").links(links);
-    // Reheat, but target alpha 0 so the simulation decays and stops (d3 stops
-    // below alphaMin). A non-zero alphaTarget kept it ticking at 60fps forever,
-    // rewriting every node/link attribute each frame even when idle (#5).
-    simulation
-        .alpha(Math.max(simulation.alpha(), constants.simulationAlpha))
-        .alphaTarget(engine.isDraggingNode ? constants.simulationAlpha : 0)
-        .restart();
+    settleSimulation(engine);
 };
 
 export const zoom_actions = (graphObjects, event) => {
     graphObjects.attr("transform", event.transform);
 };
 
-export const handleTick = (engine, graphNodesData, graphLinksData, simulation) => {
-    //update circle positions each tick of the simulation
+export const handleTick = (engine, simulation) => {
+    // move what moved: nodes, and lines from card edge to card edge with
+    // their labels
+    positionGraph(engine);
+
+    // push linked free nodes apart horizontally (source left of target)
     const k = 100 * simulation.alpha();
-    graphNodesData
-        .attr("transform", function (d) {
-            return "translate(" + d.x + "," + d.y + ")";
-        });
-
-    // lines from card edge to card edge, labels at their middle
-    positionLinks(engine, graphLinksData);
-
-    graphLinksData
-        .selectAll("." + constants.lineObjectClass)
-        .each(function (d) {
-            d.source.vx += k;
-            d.target.vx -= k;
-        });
+    engine.graphData.links.forEach((d) => {
+        d.source.vx += k;
+        d.target.vx -= k;
+    });
 };

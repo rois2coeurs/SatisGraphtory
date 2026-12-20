@@ -5,6 +5,7 @@ import { svgKeyDown, svgKeyUp } from "./keyboardEvents";
 import {
     analyzeGraph,
     initSimulation,
+    refreshGraph,
     updateGraph,
     zoom_actions,
 } from "./graphActions";
@@ -99,6 +100,9 @@ export function createGraphEngine({ tables, initialGraph }) {
         dragLabel: null,
         zoom_handler: null,
         simulation: null,
+        // node id -> links touching it, for moving only what moved
+        // (graphActions.js positionGraph).
+        linksByNodeId: null,
 
         // --- transient interaction state (not reactive) ---
         // Mouse/keyboard state of the current gesture (nodeActions.js,
@@ -200,8 +204,9 @@ export function createGraphEngine({ tables, initialGraph }) {
         if (!engine.graphData || !engine.graphNodesGroup) return;
         rebuildAdjacency(engine);
         analyzeGraph(engine);
-        // analyzeGraph only computes; redraw the labels from its results.
-        updateGraph(engine);
+        // analyzeGraph only computes; redraw the labels that changed (no
+        // join, no simulation reheat: the analysis adds and removes nothing).
+        refreshGraph(engine);
         syncSelectionClasses(engine);
         engine.state.revision += 1;
     };
