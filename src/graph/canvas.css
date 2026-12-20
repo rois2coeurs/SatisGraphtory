@@ -164,3 +164,19 @@
 .graph-canvas .selected-node .node-card {
     fill: color-mix(in srgb, var(--sg-accent) 10%, var(--sg-card));
 }
+
+/* --- night only --- */
+/* many item icons are dark grey: a light halo keeps them visible on the
+   dark cards and canvas */
+.dark .graph-canvas .node-rate-icon,
+.dark .graph-canvas image.nodeLimitingThroughputText,
+.dark .graph-canvas .lineLimitedThroughputClass,
+.dark .graph-canvas .nodeByproductIconClass,
+.dark .graph-canvas .missing-item-icon,
+.dark .graph-canvas .missing-item-arrow {
+    filter: drop-shadow(0 0 1.5px rgba(255, 255, 255, 0.75));
+}
+/* the palette's blue is dark on the night card: use its lighter tint */
+.dark .graph-canvas .overclockedArcClass.status-ok {
+    stroke: var(--status-ok-night);
+}

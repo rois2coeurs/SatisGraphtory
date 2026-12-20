@@ -28,7 +28,7 @@ const statusVars = Object.fromEntries(
     Object.entries(constants.status).flatMap(([name, { color }]) => [
         [`--status-${name}`, color],
         [`--status-${name}-day`, d3.color(color).darker(name === "ok" ? 0.3 : 1.1).formatHex()],
-        [`--status-${name}-night`, d3.color(color).brighter(name === "ok" ? 1.3 : 0.3).formatHex()],
+        [`--status-${name}-night`, d3.color(color).brighter(name === "ok" ? 0.8 : 0.3).formatHex()],
     ]),
 );
 

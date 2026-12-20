@@ -57,12 +57,18 @@ const content = computed(() => {
     return describeLink(hover.target, itemName);
 });
 
+const canvasTop = () => {
+    const svg = props.engine.svgElement;
+    return svg ? svg.getBoundingClientRect().top : 0;
+};
+
 const style = computed(() => {
     const hover = shown.value;
     if (!hover) return {};
     const fitsRight = hover.x + MAX_WIDTH < window.innerWidth;
     return {
-        top: Math.max(8, Math.min(hover.y, window.innerHeight - 160)) + "px",
+        // stay inside the canvas (not over the app bar)
+        top: Math.max(canvasTop() + 8, Math.min(hover.y, window.innerHeight - 160)) + "px",
         ...(fitsRight
             ? { left: hover.x + "px" }
             : { right: window.innerWidth - hover.left + "px" }),
