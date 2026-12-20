@@ -1,8 +1,8 @@
 <script setup>
 import { computed } from 'vue';
-import { useDatabaseStore } from '../stores/database';
-import ItemIcon from './common/ItemIcon.vue';
-import { useAddNode } from '../composables/useAddNode';
+import { useDatabaseStore } from '../../stores/database';
+import ItemIcon from '../common/ItemIcon.vue';
+import { useAddNode } from '../../composables/useAddNode';
 
 const db = useDatabaseStore();
 

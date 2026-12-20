@@ -1,9 +1,9 @@
 <script setup>
 import { computed } from 'vue';
-import { useDatabaseStore } from '../stores/database';
-import RecipeSummary from './RecipeSummary.vue';
-import ItemIcon from './common/ItemIcon.vue';
-import { useAddNode } from '../composables/useAddNode';
+import { useDatabaseStore } from '../../stores/database';
+import RecipeSummary from '../RecipeSummary.vue';
+import ItemIcon from '../common/ItemIcon.vue';
+import { useAddNode } from '../../composables/useAddNode';
 
 const db = useDatabaseStore();
 const machineGroups = computed(() => db.machinesByClass);

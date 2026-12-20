@@ -4,8 +4,7 @@ import { useDisplay } from 'vuetify';
 import { useDatabaseStore } from './stores/database';
 import { clearShareHash, loadSharedGraphFromHash } from './graph/util';
 import { useSchematicsStore } from './stores/schematics';
-import MachineList from './components/MachineList.vue';
-import ResourceNodeList from './components/ResourceNodeList.vue';
+import PalettePanel from './components/palette/PalettePanel.vue';
 import GraphCanvas from './components/GraphCanvas.vue';
 import InspectorPanel from './components/inspector/InspectorPanel.vue';
 import NodeContextMenu from './components/NodeContextMenu.vue';
@@ -155,11 +154,7 @@ onUnmounted(() => {
             >
                 {{ error }}
             </div>
-            <template v-else-if="ready && engine">
-                <MachineList />
-                <v-divider />
-                <ResourceNodeList />
-            </template>
+            <PalettePanel v-else-if="ready && engine" />
             <div
                 v-else
                 class="pa-4"
