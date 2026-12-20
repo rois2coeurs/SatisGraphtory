@@ -1,10 +1,12 @@
 <script setup>
 import { computed } from 'vue';
 import { useDatabaseStore } from '../../stores/database';
-import ItemIcon from '../common/ItemIcon.vue';
-import { useAddNode } from '../../composables/useAddNode';
+import PaletteEntry from './PaletteEntry.vue';
+import { usePalette } from '../../composables/usePalette';
 
+// Miners and logistics of the palette, as expandable groups.
 const db = useDatabaseStore();
+const { openGroups } = usePalette();
 
 const minerSprings = computed(() => {
     if (!db.tables) return [];
@@ -13,94 +15,60 @@ const minerSprings = computed(() => {
 
 const logisticNodes = computed(() => db.logisticMachineNodes);
 const storageNode = computed(() => db.storageMachineNode);
-
-const { addMiner, addLogistic, addStorage } = useAddNode();
 </script>
 
 <template>
-    <v-list density="compact">
-        <v-list-item title="Miners">
-            <template #prepend>
-                <v-icon>mdi-pickaxe</v-icon>
+    <v-list
+        v-model:opened="openGroups"
+        density="compact"
+        class="resource-list"
+    >
+        <v-list-group value="miners">
+            <template #activator="{ props }">
+                <v-list-item
+                    v-bind="props"
+                    title="Miners"
+                    prepend-icon="mdi-pickaxe"
+                />
             </template>
+            <PaletteEntry
+                v-for="spring in minerSprings"
+                :key="spring.id"
+                kind="miner"
+                :data="spring"
+            />
+        </v-list-group>
 
-            <v-menu
-                activator="parent"
-                location="end"
-                :close-on-content-click="false"
-            >
-                <v-list density="compact">
-                    <v-list-item
-                        v-for="spring in minerSprings"
-                        :key="spring.id"
-                        :title="spring.item.name"
-                    >
-                        <template #prepend>
-                            <ItemIcon
-                                :src="spring.item.icon"
-                                :alt="spring.item.name"
-                            />
-                        </template>
-
-                        <v-menu
-                            activator="parent"
-                            location="end"
-                            :close-on-content-click="true"
-                            submenu
-                        >
-                            <v-list density="compact">
-                                <v-list-item
-                                    v-for="purity in spring.purities"
-                                    :key="purity.id"
-                                    :title="purity.name"
-                                    @click="addMiner(spring, purity.name)"
-                                />
-                            </v-list>
-                        </v-menu>
-                    </v-list-item>
-                </v-list>
-            </v-menu>
-        </v-list-item>
-
-        <v-list-item title="Logistics">
-            <template #prepend>
-                <v-icon>mdi-source-branch</v-icon>
+        <v-list-group value="logistics">
+            <template #activator="{ props }">
+                <v-list-item
+                    v-bind="props"
+                    title="Logistics"
+                    prepend-icon="mdi-source-branch"
+                />
             </template>
-
-            <v-menu
-                activator="parent"
-                location="end"
-                :close-on-content-click="true"
-            >
-                <v-list density="compact">
-                    <v-list-item
-                        v-for="node in logisticNodes"
-                        :key="node.id"
-                        :title="node.name"
-                        @click="addLogistic(node)"
-                    >
-                        <template #prepend>
-                            <ItemIcon
-                                :src="node.icon"
-                                :alt="node.name"
-                            />
-                        </template>
-                    </v-list-item>
-                    <v-list-item
-                        v-if="storageNode"
-                        title="Storage"
-                        subtitle="Item source or sink"
-                        @click="addStorage"
-                    >
-                        <template #prepend>
-                            <ItemIcon
-                                :src="storageNode.icon"
-                                alt="Storage"
-                            />
-                        </template>
-                    </v-list-item>
-                </v-list>
-            </v-menu>
-        </v-list-item>
+            <PaletteEntry
+                v-for="node in logisticNodes"
+                :key="node.id"
+                kind="logistic"
+                :data="node"
+            />
+            <PaletteEntry
+                v-if="storageNode"
+                kind="storage"
+                :data="storageNode"
+            />
+        </v-list-group>
     </v-list>
 </template>
+
+<style scoped>
+/* Same title indent as the machine groups (24px image + 16px gap). */
+.resource-list {
+  --v-list-prepend-gap: 16px;
+}
+.resource-list :deep(.v-list-group__items) {
+  --indent-padding: 0px;
+  background: rgba(var(--v-theme-on-surface), 0.03);
+}
+</style>

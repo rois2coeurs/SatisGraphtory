@@ -5,6 +5,7 @@ import { useDatabaseStore } from './stores/database';
 import { clearShareHash, loadSharedGraphFromHash } from './graph/util';
 import { useSchematicsStore } from './stores/schematics';
 import PalettePanel from './components/palette/PalettePanel.vue';
+import PaletteDropTarget from './components/palette/PaletteDropTarget.vue';
 import GraphCanvas from './components/GraphCanvas.vue';
 import InspectorPanel from './components/inspector/InspectorPanel.vue';
 import NodeContextMenu from './components/NodeContextMenu.vue';
@@ -193,6 +194,7 @@ onUnmounted(() => {
                     v-if="ready && engine"
                     @search="searchOpen = true"
                 />
+                <PaletteDropTarget v-if="ready && engine" />
                 <ZoomControls v-if="ready && engine" />
                 <HelpCenter v-if="ready" />
                 <NodeContextMenu v-if="ready && engine" />
