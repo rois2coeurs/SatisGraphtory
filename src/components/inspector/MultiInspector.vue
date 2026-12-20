@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue';
 import constants from '../../graph/constants';
 import { adjacentTier } from '../../graph/nodeActions';
 import { isLogisticOrContainer } from '../../graph/nodeKinds';
+import { round2 } from '../../graph/util';
 import { useEngine } from '../../composables/useEngine';
 import { useSchematicsStore } from '../../stores/schematics';
 import ItemIcon from '../common/ItemIcon.vue';
@@ -43,7 +44,8 @@ const downgradable = computed(() => nodes.value.filter(node => adjacentTier(node
 // Overclock field: the producers' overclock when they share one, else 100.
 const overclock = ref(100);
 const sharedOverclock = computed(() => {
-    const values = new Set(producers.value.map(node => node.overclock ?? 100));
+    // at most 2 decimals: saved overclocks can be 7.000000000000001
+    const values = new Set(producers.value.map(node => round2(node.overclock ?? 100)));
     return values.size === 1 ? [...values][0] : null;
 });
 watch(() => engine.state.selectionVersion, () => {

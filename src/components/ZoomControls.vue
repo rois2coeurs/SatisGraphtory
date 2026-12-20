@@ -64,7 +64,8 @@ const buttons = [
     position: absolute;
     bottom: 16px;
     right: 16px;
-    z-index: 1100;
+    /* above the canvas, below Vuetify's drawers, scrims and sheets (1000+) */
+    z-index: 5;
 }
 
 /* base .key style lives in app.css */

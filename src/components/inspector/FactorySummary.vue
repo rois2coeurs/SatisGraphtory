@@ -1,5 +1,14 @@
+<script>
+import { reactive } from 'vue';
+
+// group key -> index of the member shown last. Module-level: selecting a
+// node replaces this view with the node inspector, and the next click after
+// coming back must go on to the following member.
+const cursor = reactive(new Map());
+</script>
+
 <script setup>
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import constants from '../../graph/constants';
 import { summarizeFactory } from '../../graph/factorySummary';
 import { rowById } from '../../graph/tableIndex';
@@ -12,7 +21,9 @@ import { linkTitle, nodeTitle } from './labels';
 
 // Inspector with nothing selected: the factory summary (what the graph
 // makes, what it takes in, its machines and its problems), from the live
-// analysis. Clicking a problem selects the node or belt and centres it.
+// analysis. Alike problems are grouped into one row; clicking a row selects
+// the node or belt and centres it, and further clicks step through the
+// group ("2 of 22").
 const engine = useEngine();
 const db = useDatabaseStore();
 
@@ -49,27 +60,45 @@ const machines = computed(() =>
     })),
 );
 
-const nodeById = (id) => engine.graphData.nodes.find((n) => n.id === id);
-const percent = (efficiency) => `${Math.round((efficiency || 0) * 100)}%`;
+const nodesById = computed(() => {
+    engine.state.revision;
+    return new Map((engine.graphData?.nodes || []).map((n) => [n.id, n]));
+});
+const nodeById = (id) => nodesById.value.get(id);
+const pct = (efficiency) => Math.round((efficiency || 0) * 100);
+// "54%", or "40–54%" over a group
+const percent = (range) => {
+    const low = pct(range?.min);
+    const high = pct(range?.max);
+    return low === high ? `${low}%` : `${low}–${high}%`;
+};
 const itemList = (ids) => ids.map(itemName).join(', ');
+// "Iron Ingot 20.1 of 37.5 /min" (with "each" for a group whose members
+// agree), or "short of Iron Ingot" when they differ
+const flow = (g, short) => {
+    const same = round2(g.actual?.min) === round2(g.actual?.max) && round2(g.max?.min) === round2(g.max?.max);
+    if (!same) return `${short} ${itemList(g.items)}`;
+    return `${itemList(g.items)} ${round2(g.actual?.min)} of ${round2(g.max?.min)} /min${g.count > 1 ? ' each' : ''}`;
+};
 
-// One line of text per problem kind: [title, detail].
-const describe = (p) => {
-    const node = nodeById(p.nodeId);
+// One line of text per problem group: [title, detail].
+const describe = (g) => {
+    const first = g.problems[0];
+    const node = nodeById(first.nodeId);
     const name = node ? nodeTitle(node) : 'Node';
-    switch (p.kind) {
+    switch (g.kind) {
     case 'missingInput':
-        return [name, `No ${itemList(p.items)} coming in`];
+        return [name, `No ${itemList(g.items)} coming in`];
     case 'underfed':
         return [
             name,
-            `Underfed, runs at ${percent(p.efficiency)}` +
-                (p.items.length ? `: ${itemList(p.items)} ${round2(p.actual)} of ${round2(p.max)} /min` : ''),
+            `Underfed, runs at ${percent(g.efficiency)}` +
+                (g.items.length ? `: ${flow(g, 'short of')}` : ''),
         ];
     case 'overCapacity':
         return [
-            `${linkTitle(p.link)} to ${nodeTitle(p.link.target)}`,
-            `Over capacity: ${itemList(p.items)} ${round2(p.actual)} of ${round2(p.max)} /min`,
+            `${linkTitle(first.link)} to ${nodeTitle(first.link.target)}`,
+            `Over capacity: ${flow(g, 'too much')}`,
         ];
     case 'unconnected':
         return [name, 'Not connected'];
@@ -84,14 +113,23 @@ const describe = (p) => {
     }
 };
 
-const problems = computed(() =>
-    summary.value.problems.map((p) => {
-        const [title, detail] = describe(p);
-        const status = constants.status[p.status];
+// Rows shown before "Show all".
+const ROW_LIMIT = 20;
+const showAll = ref(false);
+
+const problemCount = computed(() => summary.value.problems.length);
+const groups = computed(() => summary.value.problemGroups);
+const shownGroups = computed(() =>
+    (showAll.value ? groups.value : groups.value.slice(0, ROW_LIMIT)).map((g) => {
+        const [title, detail] = describe(g);
+        const status = constants.status[g.status];
+        const many = g.count > 1;
         return {
-            ...p,
+            key: g.key,
+            count: g.count,
             title,
             detail,
+            ariaLabel: `${many ? `${g.count} × ` : ''}${title}: ${detail}. Show ${many ? 'next ' : ''}on canvas`,
             color: status.color,
             glyph: status.glyph,
             statusLabel: status.label,
@@ -99,12 +137,29 @@ const problems = computed(() =>
     }),
 );
 
+const position = (row) => (cursor.has(row.key) ? (cursor.get(row.key) % row.count) + 1 : 0);
+const countLabel = (row) => {
+    const at = position(row);
+    if (at) return row.count > 1 ? `${at} of ${row.count}` : '';
+    return row.count > 1 ? `× ${row.count}` : '';
+};
+
 const subtitle = computed(() => {
     if (isEmpty.value) return 'Nothing placed yet';
     const count = summary.value.machineCount;
-    const n = problems.value.length;
+    const n = problemCount.value;
     return `${count} machine${count === 1 ? '' : 's'} · ${n ? `${n} problem${n === 1 ? '' : 's'}` : 'no problems'}`;
 });
+
+// Shows the next member of a group (looked up by key: rows are memoised,
+// so their click handlers may outlive the group objects).
+function showNext(key) {
+    const group = groups.value.find((g) => g.key === key);
+    if (!group) return;
+    const next = cursor.has(key) ? (cursor.get(key) + 1) % group.count : 0;
+    cursor.set(key, next);
+    show(group.problems[next]);
+}
 
 function show(problem) {
     if (problem.link) {
@@ -143,10 +198,10 @@ function show(problem) {
                 id="summary-problems"
                 class="section-title text-overline text-medium-emphasis"
             >
-                Problems ({{ problems.length }})
+                Problems ({{ problemCount }})
             </h3>
             <div
-                v-if="!problems.length"
+                v-if="!problemCount"
                 class="text-body-2 d-flex align-center ga-2"
             >
                 <span
@@ -162,13 +217,13 @@ function show(problem) {
                 class="pa-0 problem-list"
             >
                 <v-list-item
-                    v-for="p in problems"
+                    v-for="p in shownGroups"
                     :key="p.key"
+                    v-memo="[p.title, p.detail, p.count, p.color, countLabel(p)]"
                     class="px-1 problem"
-                    :title="p.title"
                     :subtitle="p.detail"
-                    :aria-label="`${p.title}: ${p.detail}. Show on canvas`"
-                    @click="show(p)"
+                    :aria-label="p.ariaLabel"
+                    @click="showNext(p.key)"
                 >
                     <template #prepend>
                         <span
@@ -185,6 +240,13 @@ function show(problem) {
                             />
                         </span>
                     </template>
+                    <template #title>
+                        {{ p.title }}
+                        <span
+                            v-if="countLabel(p)"
+                            class="count numbers text-caption text-medium-emphasis ml-1"
+                        >{{ countLabel(p) }}</span>
+                    </template>
                     <template #append>
                         <v-icon
                             icon="mdi-crosshairs-gps"
@@ -194,6 +256,15 @@ function show(problem) {
                     </template>
                 </v-list-item>
             </v-list>
+            <v-btn
+                v-if="groups.length > ROW_LIMIT"
+                variant="text"
+                size="small"
+                class="mt-1"
+                @click="showAll = !showAll"
+            >
+                {{ showAll ? 'Show fewer' : `Show all ${groups.length}` }}
+            </v-btn>
         </section>
 
         <section aria-labelledby="summary-outputs">
@@ -316,6 +387,9 @@ section + section {
     width: 16px;
     font-size: 14px;
     font-weight: 700;
+}
+.count {
+    white-space: nowrap;
 }
 .problem :deep(.v-list-item-subtitle) {
     -webkit-line-clamp: 2;

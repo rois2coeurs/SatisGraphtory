@@ -39,41 +39,11 @@ body {
 .overclockedArcClass {
     shape-rendering: geometricPrecision;
 }
-.graphMachineNode {
-    fill: #ffc246;
-    stroke: #ff3d00;
-    stroke-width: 1px;
-}
 .graphNodeHoverClass {
     cursor: pointer;
 }
-.graphNodeHoverClass .graphMachineNode {
-    fill: #ff9100;
-}
-.selected-node .graphMachineNode {
-    fill: #c56200;
-}
-.graphMachineNode.fluid-logistic-node {
-    fill: #4fc3f7;
-}
-.graphNodeHoverClass .graphMachineNode.fluid-logistic-node {
-    fill: #29b6f6;
-}
-.selected-node .graphMachineNode.fluid-logistic-node {
-    fill: #0277bd;
-}
-.nodeByproductIconClass {
-    border-radius: 50%;
-    filter: drop-shadow(0 0 0 white) drop-shadow(0 0 2px white);
-}
 .graphNodeGrabbedClass {
     cursor: grabbing !important;
-}
-.line-object {
-    stroke-width: 2px;
-}
-.line-object.hidden {
-    stroke-width: 0px;
 }
 svg#mainRender {
     font-family: var(--ui-font);
@@ -82,12 +52,6 @@ svg#mainRender {
     width: 100%;
     /* theme colour `canvas` (main.js): light grey by day, dark grey by night */
     background-color: rgb(var(--v-theme-canvas));
-}
-.hiddenGraphElement {
-    display: none;
-}
-.dev-icon {
-    border-radius: 50%;
 }
 .selection-box {
     fill: rgba(2, 119, 189, 0.12);

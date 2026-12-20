@@ -21,11 +21,14 @@ const queueOverclock = useDebouncedPatch((node, { overclock }) => engine.setOver
 
 // Show the node's overclock (when selected, or changed elsewhere, e.g. by
 // Alt+wheel); a field being typed in isn't rewritten with its own value,
-// nor by the live analysis while the edit is pending.
+// nor by the live analysis while the edit is pending. Shown with at most
+// 2 decimals: saved overclocks can be 7.000000000000001.
 watch(() => [props.node, engine.state.revision], ([node], [previousNode] = []) => {
-    const overclock = node.overclock ?? 100;
+    const overclock = round2(node.overclock ?? 100);
     if (node !== previousNode) sliderValue.value = overclock;
-    else if (!queueOverclock.pending(node) && Number(sliderValue.value) !== overclock) sliderValue.value = overclock;
+    else if (!queueOverclock.pending(node) && round2(Number(sliderValue.value)) !== overclock) {
+        sliderValue.value = overclock;
+    }
 }, { immediate: true });
 
 function onOverclockChange() {
@@ -205,7 +208,7 @@ function handleRateChange(row, value) {
 
 <style scoped>
 .overclock-input {
-  max-width: 90px;
+  max-width: 112px;
 }
 
 .throughput-section {
