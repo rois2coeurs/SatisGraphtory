@@ -138,6 +138,13 @@
 .graph-canvas .link-label {
     pointer-events: none;
 }
+/* Shift-drag line (mouseEvents.js): hidden between drags */
+.graph-canvas .dragline {
+    stroke-width: 2px;
+}
+.graph-canvas .dragline.hidden {
+    stroke-width: 0;
+}
 .graph-canvas .link-label-backdrop {
     fill: var(--sg-halo);
     fill-opacity: 0.88;
