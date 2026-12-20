@@ -72,23 +72,29 @@ export function installEditorControls(engine) {
         return true;
     };
 
-    engine.copySelection = () => {
+    // JSON of the selected nodes and the links between them, or null.
+    const serializeSelection = () => {
         const nodes = getSelectedNodes(engine);
-        if (!nodes.length) return false;
+        if (!nodes.length) return null;
         const ids = new Set(nodes.map((n) => n.id));
         const links = engine.graphData.links.filter(
             (l) => ids.has(l.source.id) && ids.has(l.target.id),
         );
-        engine.clipboard = JSON.stringify(toCompact({ nodes, links }, engine.tables()));
+        return JSON.stringify(toCompact({ nodes, links }, engine.tables()));
+    };
+
+    engine.copySelection = () => {
+        const json = serializeSelection();
+        if (!json) return false;
+        engine.clipboard = json;
         engine.pasteCount = 0;
         return true;
     };
 
-    engine.pasteClipboard = () => {
-        if (!engine.clipboard) return false;
-        engine.pasteCount += 1;
-        const offset = constants.pasteOffset * engine.pasteCount;
-        const compact = JSON.parse(engine.clipboard);
+    // Adds a copy of the nodes (and links) in `json`, moved by `offset`,
+    // and selects it.
+    const pasteCompact = (json, offset) => {
+        const compact = JSON.parse(json);
         const idMap = new Map();
 
         compact.nodes.forEach((n) => {
@@ -113,6 +119,21 @@ export function installEditorControls(engine) {
         engine.graphData.links.push(...links);
         engine.updateGraphHelper();
         setSelectedNodes(engine, nodes);
+        return nodes;
+    };
+
+    engine.pasteClipboard = () => {
+        if (!engine.clipboard) return false;
+        engine.pasteCount += 1;
+        pasteCompact(engine.clipboard, constants.pasteOffset * engine.pasteCount);
         return true;
+    };
+
+    // Copies the selected nodes and the links between them next to the
+    // originals and selects the copies, leaving the clipboard alone.
+    // Returns the copies (an empty list when nothing is selected).
+    engine.duplicateSelection = () => {
+        const json = serializeSelection();
+        return json ? pasteCompact(json, constants.duplicateOffset) : [];
     };
 }

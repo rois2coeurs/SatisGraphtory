@@ -1,3 +1,4 @@
+import { isLogisticOrContainer } from '../../graph/nodeKinds';
 import { isStorageNode } from '../../graph/storage';
 
 // User-facing names of nodes and links, shared by the inspector views.
@@ -15,9 +16,13 @@ export function nodeTitle(node) {
     return data.recipe?.name || node.instance?.name || 'Machine';
 }
 
-// The machine of a node: "Constructor", "Miner", "Splitter"...
-export const machineName = (node) =>
-    node.machine?.name || node.instance?.name || 'Machine';
+// The machine of a node: "Constructor", "Miner", "Splitter", "Storage"...
+export function machineName(node) {
+    if (isStorageNode(node)) return 'Storage';
+    // the class of splitters and mergers is "Logistic": name the node instead
+    if (isLogisticOrContainer(node)) return node.data?.recipe?.name || node.instance?.name || 'Logistic';
+    return node.machine?.name || node.instance?.name || 'Machine';
+}
 
 // Machine icon of a node (its tier's icon when it has one).
 export const machineIcon = (node) => node.instance?.icon || node.machine?.icon;

@@ -3,6 +3,7 @@ import { computed } from 'vue';
 import { useEngine } from '../../composables/useEngine';
 import NodeInspector from './NodeInspector.vue';
 import LinkInspector from './LinkInspector.vue';
+import MultiInspector from './MultiInspector.vue';
 import InspectorEmpty from './InspectorEmpty.vue';
 
 // Contents of the inspector: the view for the current selection (one node,
@@ -28,6 +29,7 @@ const view = computed(() => {
             v-else-if="view === 'link'"
             :link="engine.state.selectedPath"
         />
+        <MultiInspector v-else-if="view === 'multi'" />
         <InspectorEmpty v-else />
     </div>
 </template>

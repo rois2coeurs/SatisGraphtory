@@ -53,14 +53,14 @@ export function createGraphEngine({ tables, initialGraph }) {
     // write them but never add new ones.
     const engine = {
         // Reactive UI state read by the Vue components: snapToGrid,
-        // showAllBelts, selectedNode / selectedPath / selectedCount
-        // (selection.js), contextMenu, missingItemMenu (nodeActions.js),
+        // showAllBelts, selectedNode / selectedPath / selectedCount /
+        // selectionVersion (selection.js), contextMenu, missingItemMenu (nodeActions.js),
         // canUndo / canRedo (editorControls.js).
         // `revision` counts model changes (every markChanged(), so every
         // redraw, set* method and mouse edit) and analyses: read it in a
         // computed / watch to re-evaluate when a node or its rates change
         // (nodes themselves aren't reactive).
-        state: shallowReactive({ snapToGrid: true, revision: 0 }),
+        state: shallowReactive({ snapToGrid: true, revision: 0, selectionVersion: 0 }),
         // Game data tables (database store).
         tables,
 
@@ -524,10 +524,38 @@ export function createGraphEngine({ tables, initialGraph }) {
         engine.updateGraphHelper();
     };
 
+    // Inside engine.batch() the redraw is deferred to the end of the batch.
+    let batchDepth = 0;
+    let batchNeedsRedraw = false;
+
     engine.updateGraphHelper = () => {
+        if (batchDepth) {
+            batchNeedsRedraw = true;
+            return;
+        }
         updateGraph(engine);
         syncSelectionClasses(engine);
         engine.markChanged();
+    };
+
+    // Runs `fn()` (several edits through the public methods) as one undo
+    // step, redrawing once at the end. Earlier pending edits get their own
+    // history entry first. Returns what `fn` returns.
+    engine.batch = (fn) => {
+        if (!batchDepth) engine.flushChanges();
+        batchDepth += 1;
+        try {
+            return fn();
+        } finally {
+            batchDepth -= 1;
+            if (!batchDepth) {
+                if (batchNeedsRedraw) {
+                    batchNeedsRedraw = false;
+                    engine.updateGraphHelper();
+                }
+                engine.flushChanges();
+            }
+        }
     };
 
     // Empties the svg element (createGraph then redraws into it and
