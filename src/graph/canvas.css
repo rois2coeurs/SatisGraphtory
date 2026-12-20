@@ -3,6 +3,14 @@
    The status palette comes from constants.status as --status-* variables
    set on .graph-canvas (GraphCanvas.vue). */
 
+/* drags and long-presses on the canvas must not select text or open the
+   iOS callout; the rest of the UI keeps normal text selection */
+.graph-canvas {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
 .graph-canvas {
     --sg-text: #1f1f1f;
     --sg-muted: #5c5c5c;

@@ -16,12 +16,7 @@ body {
     height: 100vh;
     width: 100vw;
     font-family: var(--ui-font);
-    -webkit-touch-callout: none;
-    -webkit-user-select: none;
-    -khtml-user-select: none;
-    -moz-user-select: none;
-    -ms-user-select: none;
-    user-select: none;
+    /* text stays selectable outside the canvas (graph/canvas.css) */
     background-color: #f8f8f8;
     display: flex;
 }
