@@ -4,7 +4,7 @@ import { useEngine } from '../../composables/useEngine';
 import NodeInspector from './NodeInspector.vue';
 import LinkInspector from './LinkInspector.vue';
 import MultiInspector from './MultiInspector.vue';
-import InspectorEmpty from './InspectorEmpty.vue';
+import FactorySummary from './FactorySummary.vue';
 
 // Contents of the inspector: the view for the current selection (one node,
 // one belt or pipe, several nodes, or nothing).
@@ -30,7 +30,7 @@ const view = computed(() => {
             :link="engine.state.selectedPath"
         />
         <MultiInspector v-else-if="view === 'multi'" />
-        <InspectorEmpty v-else />
+        <FactorySummary v-else />
     </div>
 </template>
 
