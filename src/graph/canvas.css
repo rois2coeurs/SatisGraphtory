@@ -138,6 +138,13 @@
 .graph-canvas .link-label {
     pointer-events: none;
 }
+/* Shift-drag line (mouseEvents.js): hidden between drags */
+.graph-canvas .dragline {
+    stroke-width: 2px;
+}
+.graph-canvas .dragline.hidden {
+    stroke-width: 0;
+}
 .graph-canvas .link-label-backdrop {
     fill: var(--sg-halo);
     fill-opacity: 0.88;
@@ -222,6 +229,15 @@
 .graph-canvas .zoom-far .link-over .belt-line,
 .graph-canvas .zoom-far .link-over .pipe-line {
     stroke-width: 3px;
+}
+/* arrowheads (fixed 12 user units, createGraphEngine.js defs) would shrink
+   to a few pixels: draw them 2.5x, scaled about their tip (10, 0) so they
+   still end at the card (about 13px on screen at k 0.45, 5px at 0.15) */
+.graph-canvas .zoom-far .link-arrow {
+    overflow: visible;
+}
+.graph-canvas .zoom-far .link-arrow path {
+    transform: translate(10px, 0) scale(2.5) translate(-10px, 0);
 }
 .graph-canvas .zoom-far .line-object-hitbox {
     vector-effect: non-scaling-stroke;

@@ -9,7 +9,7 @@ import { assignMissingIds, nextFreeId } from '../src/graph/nodeActions.js';
 import { analyzeGraph } from '../src/graph/graphActions.js';
 import { recalculateStorageContainers } from '../src/graph/edgeActions.js';
 import { rebuildAdjacency } from '../src/graph/algorithms.js';
-import { summarizeFactory } from '../src/graph/factorySummary.js';
+import { groupProblems, summarizeFactory } from '../src/graph/factorySummary.js';
 
 let tables;
 
@@ -142,7 +142,59 @@ describe('summarizeFactory', () => {
 
     it('is empty for an empty graph', () => {
         expect(summarizeFactory({ nodes: [], links: [] })).toEqual({
-            outputs: [], inputs: [], machines: [], machineCount: 0, problems: [],
+            outputs: [], inputs: [], machines: [], machineCount: 0, problems: [], problemGroups: [],
         });
+    });
+});
+
+describe('groupProblems', () => {
+    it('groups alike problems of a graph', () => {
+        const summary = fromCompact({
+            nodes: [
+                // three unconnected Iron Rod constructors, one overclocked:
+                // same recipe, same group
+                machine(1, 'Iron Rod'),
+                machine(2, 'Iron Rod', 150),
+                machine(3, 'Iron Rod'),
+                machine(4, 'Iron Plate'),
+                // two plate machines fed by one miner: both underfed alike
+                miner(5, 'Iron Ore'),
+                machine(6, 'Iron Ingot'),
+                splitter(7),
+                machine(8, 'Iron Plate'),
+                machine(9, 'Iron Plate'),
+            ],
+            links: [link(5, 6), link(6, 7), link(7, 8), link(7, 9)],
+        });
+
+        const groups = summary.problemGroups;
+        expect(groups.map((g) => [g.kind, g.count, g.problems.map((p) => p.nodeId)])).toEqual([
+            ['underfed', 2, [8, 9]],
+            ['unconnected', 3, [1, 2, 3]],
+            ['unconnected', 1, [4]],
+        ]);
+        expect(groups[0].items).toEqual([itemId('Iron Ingot')]);
+        expect(groups[0].efficiency.min).toBeCloseTo(groups[0].efficiency.max);
+        expect(groups[1].efficiency).toBeUndefined();
+        // every problem is in exactly one group
+        expect(groups.reduce((n, g) => n + g.count, 0)).toBe(summary.problems.length);
+    });
+
+    it('keeps kind order, biggest group first, and ranges the numbers', () => {
+        const p = (kind, subject, efficiency) =>
+            ({ kind, status: 'under', subject, items: [1], efficiency });
+        const groups = groupProblems([
+            p('missingInput', 'recipe:9', 0),
+            p('underfed', 'recipe:1', 0.5),
+            p('underfed', 'recipe:2', 0.7),
+            p('underfed', 'recipe:2', 0.4),
+        ]);
+        expect(groups.map((g) => [g.kind, g.subject, g.count])).toEqual([
+            ['missingInput', 'recipe:9', 1],
+            ['underfed', 'recipe:2', 2],
+            ['underfed', 'recipe:1', 1],
+        ]);
+        expect(groups[1].efficiency).toEqual({ min: 0.4, max: 0.7 });
+        expect(groups[1].actual).toBeUndefined();
     });
 });
