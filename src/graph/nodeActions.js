@@ -198,9 +198,12 @@ export const updateAllOverclockCalculations = (engine) => {
     );
 };
 
-// The overclock label of a node.
+// The overclock labels of a node (full and compact caption).
 export const overclockLabelElement = (engine, node) =>
-    engine.graphNodesGroup.select("#node-overclock-accessor-" + node.id);
+    engine.graphNodesGroup
+        .selectAll(".node-data-class")
+        .filter((d) => d === node)
+        .selectAll("." + constants.overclockedTextClass);
 
 // Alt+wheel on node `d` (its <g> element `element`): overclock +-`step`
 // percent, clamped to constants.minOverclock..maxOverclock. Returns the new
@@ -209,7 +212,7 @@ export const adjustOverclock = (d, element, step) => {
     const next = Math.round((d.overclock ?? 100) + step);
     d.overclock = Math.min(constants.maxOverclock, Math.max(constants.minOverclock, next));
     updateOverclock(
-        d3.select(element).select("." + constants.overclockedTextClass),
+        d3.select(element).selectAll("." + constants.overclockedTextClass),
     );
     return d.overclock;
 };

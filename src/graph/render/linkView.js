@@ -129,7 +129,11 @@ export const renderLinkLabel = (engine, g, d) => {
 
     g.selectAll("*").remove();
     const { tier, rows } = vm;
-    g.classed("link-has-problems", rows.some((row) => row.status !== "ok"));
+    const problems = rows.some((row) => row.status !== "ok");
+    g.classed("link-has-problems", problems);
+    // the line itself shows the status too (labels are hidden when zoomed
+    // out, see semanticZoom.js)
+    d3.select(element.parentNode).classed("link-over", rows.some((row) => row.status === "over"));
     d._labelSize = null;
     // the label's size decides where it sits (positionLink)
     d._layoutDirty = true;

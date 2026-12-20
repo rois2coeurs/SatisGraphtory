@@ -10,9 +10,14 @@
 //                                  node (g: d3 selection of its <g>); does
 //                                  nothing when its view model is unchanged
 //   renderNodeLabels(engine)       renderNodeLabel for every node
+//   applyNodeBoxes(engine)         card sizes for engine.zoomLevel
 //
-// The card's size is kept in d._box (graph units, relative to the node's
-// centre) for the belt geometry (linkView.js) and the link-target outline.
+// Each node has two labels: .node-label (everything, shown at full zoom)
+// and .node-label-compact (larger caption and main output only, shown at
+// mid zoom); see semanticZoom.js. The card is sized for the zoom level:
+// d._boxes holds the box of each level and d._box the current one (graph
+// units, relative to the node's centre), read by the belt geometry
+// (linkView.js) and the link-target outline.
 import * as d3 from "d3";
 import constants from "../constants";
 import { isLogisticOrContainer } from "../nodeKinds";
@@ -42,6 +47,19 @@ export const NODE = {
     bottomPadding: 10,
     cornerRadius: 12,
 };
+
+// The compact label of the mid zoom level: bigger text, fewer lines.
+const COMPACT = {
+    captionY: 59,
+    captionSize: 18,
+    rateY: 84,
+    rateSize: 20,
+    rateIconSize: 22,
+    bottomPadding: 8,
+};
+
+// Card of the far zoom level: the plate only.
+const FAR_BOX_BOTTOM = -NODE.top;
 
 // Box of a node whose labels were not drawn yet.
 export const DEFAULT_NODE_BOX = {
@@ -124,6 +142,7 @@ export const buildNodes = (engine, enter) => {
         .append("g")
         .attr("class", "node-label")
         .attr("id", (d) => "node-level-accessor-" + d.id);
+    enter.append("g").attr("class", "node-label-compact");
     enter.append("g").classed(constants.nodeRequirementsIconClass, true);
 };
 
@@ -151,12 +170,13 @@ const captionParts = (d) => {
     return { tier, overclock };
 };
 
-const renderCaption = (label, d, { tier, overclock }) => {
+// `geometry`: NODE or COMPACT.
+const renderCaption = (label, { tier, overclock }, geometry = NODE) => {
     if (!tier && !overclock) return false;
     const text = appendText(label, {
         cls: "node-caption",
-        y: NODE.captionY,
-        size: NODE.captionSize,
+        y: geometry.captionY,
+        size: geometry.captionSize,
         anchor: "middle",
     });
     if (tier) text.append("tspan").attr("class", "node-tier").text(tier);
@@ -164,7 +184,6 @@ const renderCaption = (label, d, { tier, overclock }) => {
     if (overclock) {
         text.append("tspan")
             .classed(constants.overclockedTextClass, true)
-            .attr("id", "node-overclock-accessor-" + d.id)
             .text(overclock);
     }
     return true;
@@ -180,11 +199,11 @@ const mainOutput = (d) => {
     return { icon, perMinute: (d.itemsPerMinute || {})[itemId] || 0 };
 };
 
-const renderRate = (label, output) => {
+const renderRate = (label, output, geometry = NODE) => {
     if (!output) return false;
     const text = formatRate(output.perMinute) + "/min";
     const iconGap = 4;
-    const width = NODE.rateIconSize + iconGap + estimateWidth(text, NODE.rateSize);
+    const width = geometry.rateIconSize + iconGap + estimateWidth(text, geometry.rateSize);
     const x = -width / 2;
     if (output.icon) {
         label
@@ -192,18 +211,60 @@ const renderRate = (label, output) => {
             .attr("class", "node-rate-icon")
             .attr("xlink:href", output.icon)
             .attr("x", x)
-            .attr("y", NODE.rateY - NODE.rateIconSize / 2)
-            .attr("width", NODE.rateIconSize)
-            .attr("height", NODE.rateIconSize);
+            .attr("y", geometry.rateY - geometry.rateIconSize / 2)
+            .attr("width", geometry.rateIconSize)
+            .attr("height", geometry.rateIconSize);
     }
     appendText(label, {
         cls: "node-rate",
-        x: x + NODE.rateIconSize + iconGap,
-        y: NODE.rateY,
-        size: NODE.rateSize,
+        x: x + geometry.rateIconSize + iconGap,
+        y: geometry.rateY,
+        size: geometry.rateSize,
         text,
     });
     return true;
+};
+
+// The compact label (mid zoom); returns the bottom of its card.
+const renderCompactLabel = (label, vm) => {
+    let bottom = FAR_BOX_BOTTOM;
+    if (renderCaption(label, vm.caption, COMPACT)) {
+        bottom = COMPACT.captionY + COMPACT.captionSize / 2 + COMPACT.bottomPadding;
+    }
+    if (renderRate(label, vm.output, COMPACT)) {
+        bottom = COMPACT.rateY + COMPACT.rateSize / 2 + COMPACT.bottomPadding;
+    }
+    return Math.max(bottom, FAR_BOX_BOTTOM);
+};
+
+// Sizes the card and outline of a node to `box`.
+const setCardBox = (g, { x0, y0, x1, y1 }) => {
+    g.select(".node-card")
+        .attr("x", x0)
+        .attr("y", y0)
+        .attr("width", x1 - x0)
+        .attr("height", y1 - y0);
+    g.select(".node-outline")
+        .attr("x", x0 - 4)
+        .attr("y", y0 - 4)
+        .attr("width", x1 - x0 + 8)
+        .attr("height", y1 - y0 + 8);
+};
+
+// Current box of a node for the zoom level, from its d._boxes.
+const pickBox = (engine, d) => d._boxes[engine.zoomLevel] || d._boxes.full;
+
+// After a zoom level change: every card takes the box of the new level and
+// is marked for re-placing its belts (graphActions.js positionGraph).
+export const applyNodeBoxes = (engine) => {
+    engine.graphNodesGroup.selectAll(".node-data-class").each(function (d) {
+        if (!d._boxes) return;
+        const box = pickBox(engine, d);
+        if (box === d._box) return;
+        d._box = box;
+        d._layoutDirty = true;
+        setCardBox(d3.select(this), box);
+    });
 };
 
 // Rows of a node: [{ key, icon, text, status }]. Machines list their inputs
@@ -380,12 +441,16 @@ export const renderNodeLabel = (engine, g, d) => {
     if (vm.arc) renderEfficiencyArc(g, vm.arc);
     g.select("." + constants.graphNodeClass).classed(constants.fluidLogisticNodeClass, vm.fluid);
 
+    // an underfed input row, for the card's border when the rows are
+    // hidden (mid / far zoom)
+    g.classed("node-rows-under", vm.rows.some((row) => row.status === "under"));
+
     const label = g.select(".node-label");
     label.selectAll("*").remove();
 
     let bottom = NODE.plateRadius + 6;
     let y = NODE.captionY;
-    if (renderCaption(label, d, vm.caption)) {
+    if (renderCaption(label, vm.caption)) {
         bottom = NODE.captionY + NODE.captionSize / 2;
         y = NODE.rateY;
     }
@@ -398,27 +463,22 @@ export const renderNodeLabel = (engine, g, d) => {
     const lastRow = renderRows(label, vm.rows, y);
     if (lastRow !== null) bottom = lastRow + NODE.rowSize / 2;
 
-    const box = {
-        x0: -NODE.halfWidth,
-        x1: NODE.halfWidth,
-        y0: NODE.top,
-        y1: bottom + NODE.bottomPadding,
+    const compact = g.select(".node-label-compact");
+    compact.selectAll("*").remove();
+    const compactBottom = renderCompactLabel(compact, vm);
+
+    const side = { x0: -NODE.halfWidth, x1: NODE.halfWidth, y0: NODE.top };
+    d._boxes = {
+        far: { ...side, y1: FAR_BOX_BOTTOM },
+        mid: { ...side, y1: compactBottom },
+        full: { ...side, y1: bottom + NODE.bottomPadding },
     };
+    const box = pickBox(engine, d);
     // a new card size moves the ends of its belts (graphActions.js
     // positionGraph)
     if (!d._box || d._box.y1 !== box.y1) d._layoutDirty = true;
     d._box = box;
-    const { x0, y0, x1, y1 } = box;
-    g.select(".node-card")
-        .attr("x", x0)
-        .attr("y", y0)
-        .attr("width", x1 - x0)
-        .attr("height", y1 - y0);
-    g.select(".node-outline")
-        .attr("x", x0 - 4)
-        .attr("y", y0 - 4)
-        .attr("width", x1 - x0 + 8)
-        .attr("height", y1 - y0 + 8);
+    setCardBox(g, box);
 
     const missing = g.select("." + constants.nodeRequirementsIconClass);
     missing.selectAll("*").remove();

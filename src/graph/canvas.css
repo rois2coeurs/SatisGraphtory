@@ -150,6 +150,13 @@
     stroke: none;
 }
 
+/* a belt asked to carry more than its max: thicker, in the status colour */
+.graph-canvas .link-over .belt-line,
+.graph-canvas .link-over .pipe-line {
+    stroke: var(--status-over);
+    stroke-width: 4.5px;
+}
+
 /* --- hover and selection --- */
 .graph-canvas .graphNodeHoverClass .node-outline {
     stroke: var(--sg-accent);
@@ -179,4 +186,44 @@
 /* the palette's blue is dark on the night card: use its lighter tint */
 .dark .graph-canvas .overclockedArcClass.status-ok {
     stroke: var(--status-ok-night);
+}
+
+/* --- semantic zoom (render/semanticZoom.js) ---
+   The zoomed root <g> has zoom-far, zoom-mid or zoom-full. Text shows only
+   where it is legible; the tooltip gives the details at every level. */
+.graph-canvas .zoom-full .node-label-compact,
+.graph-canvas .zoom-mid .node-label,
+.graph-canvas .zoom-mid .link-label,
+.graph-canvas .zoom-far .node-label,
+.graph-canvas .zoom-far .node-label-compact,
+.graph-canvas .zoom-far .link-label,
+.graph-canvas .zoom-far .nodeRequirementsIconClass,
+.graph-canvas .zoom-far .byproduct-badges {
+    display: none;
+}
+/* input rows are hidden: a dashed card border says one is underfed
+   (surplus inputs are left to the tooltip: common, and rarely a problem) */
+.graph-canvas .zoom-mid .node-rows-under .node-card,
+.graph-canvas .zoom-far .node-rows-under .node-card {
+    stroke: var(--status-under);
+    stroke-width: 2.5px;
+    stroke-dasharray: 6 4;
+}
+/* far out: rings and belts keep a visible width on screen */
+.graph-canvas .zoom-far .overclockedArcClass,
+.graph-canvas .zoom-far .efficiency-track {
+    stroke-width: 9;
+}
+.graph-canvas .zoom-far .belt-line,
+.graph-canvas .zoom-far .pipe-line {
+    vector-effect: non-scaling-stroke;
+    stroke-width: 1.5px;
+}
+.graph-canvas .zoom-far .link-over .belt-line,
+.graph-canvas .zoom-far .link-over .pipe-line {
+    stroke-width: 3px;
+}
+.graph-canvas .zoom-far .line-object-hitbox {
+    vector-effect: non-scaling-stroke;
+    stroke-width: 12px;
 }
