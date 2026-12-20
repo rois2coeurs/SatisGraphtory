@@ -26,6 +26,7 @@ export function installEditorControls(engine) {
 
     const restore = (entry) => {
         const { nodes, links } = fromCompact(JSON.parse(entry.json), engine.tables());
+        const wasEmpty = !(engine.graphData && engine.graphData.nodes.length);
         engine.deselectAll();
         engine.setState({ contextMenu: null });
 
@@ -45,6 +46,13 @@ export function installEditorControls(engine) {
         // normalised something)
         history.undo[history.undo.length - 1].key = engine.snapshot().key;
         updateHistoryState();
+
+        // undoing a Clear (or redoing past one) brings a graph back into a
+        // view that was reset for an empty canvas: show it. Other undos keep
+        // the camera where the user put it.
+        if (wasEmpty && nodes.length) {
+            engine.fitToGraph(undefined, { duration: constants.fitDurationMs });
+        }
     };
 
     engine.on("change", commitHistory);
