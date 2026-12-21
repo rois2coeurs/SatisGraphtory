@@ -9,7 +9,7 @@
 // in topological order of the condensation. A group of one node is solved by
 // its kind (calc* below) and its output split over its outgoing links
 // (distributeToLinks); a loop is solved by fixed-point iteration
-// (solveCycle). Every group pushes throughput entries (see rateMath.js) to
+// (solveCycle, or solveMachineCycle when it contains machines). Every group pushes throughput entries (see rateMath.js) to
 // the nodes it feeds, in `ctx.provided[nodeId]`.
 import {
     buildCondensation,
@@ -301,10 +301,6 @@ const calcNode = (ctx, node, origin) => {
 // item, limited by belt speeds, and pushes the resulting entries to the
 // targets.
 const distributeToLinks = (ctx, node, origin, entries) => {
-    const itemsProduced = Array.from(
-        new Set(entries.map((entry) => entry.throughput.item)),
-    );
-
     const allLinkPairs = [];
     (ctx.condensation.outgoing[origin] || []).forEach((outgoingGroup) => {
         ctx.condensation.groups[outgoingGroup].forEach((targetNode) => {
@@ -317,6 +313,19 @@ const distributeToLinks = (ctx, node, origin, entries) => {
             });
         });
     });
+    splitOverLinks(entries, allLinkPairs, (pair, entry) => {
+        ctx.provided[pair.target] = ctx.provided[pair.target] || [];
+        ctx.provided[pair.target].push(entry);
+    });
+};
+
+// Splits `entries` over the links of `allLinkPairs` ({ target, speed, link }),
+// item by item, limited by belt speeds: writes the links' throughput and
+// hands each resulting entry to deliver(pair, entry).
+const splitOverLinks = (entries, allLinkPairs, deliver) => {
+    const itemsProduced = Array.from(
+        new Set(entries.map((entry) => entry.throughput.item)),
+    );
 
     itemsProduced.forEach((item) => {
         const itemEntries = entries.filter(
@@ -356,7 +365,6 @@ const distributeToLinks = (ctx, node, origin, entries) => {
             const fraction = fractions.get(pair) || 1;
             const beltPerSecond = pair.speed / 60;
             const beltPerMinute = beltPerSecond * 60;
-            ctx.provided[pair.target] = ctx.provided[pair.target] || [];
 
             itemEntries.forEach((itemEntry) => {
                 const entry = clone(itemEntry);
@@ -381,7 +389,7 @@ const distributeToLinks = (ctx, node, origin, entries) => {
                     (beforeBelt / (totalItemThroughput || 1)) * beltPerMinute,
                     beforeBelt * 60 * fraction,
                 );
-                ctx.provided[pair.target].push(entry);
+                deliver(pair, entry);
             });
         });
     });
@@ -464,7 +472,7 @@ const writeLoopLinkThroughput = (ctx, link, sourceId, itemsAtNode, guardEmpty) =
     });
 };
 
-// Solves a group of several nodes (a loop of splitters / mergers).
+// Solves a group of several nodes that are all splitters / mergers.
 const solveCycle = (ctx, group, origin) => {
     const loopNodes = new Set(group.map((node) => node.id));
     const outgoingGroups = ctx.condensation.outgoing[origin] || [];
@@ -548,6 +556,105 @@ const solveCycle = (ctx, group, origin) => {
     });
 };
 
+// Relative change below which a loop with machines counts as settled.
+const MACHINE_LOOP_TOLERANCE = 1e-9;
+
+// Solves a group containing machines (e.g. a byproduct fed back into the
+// machine that makes it, or into an earlier one). Every node is computed by
+// its kind, as in a single-node group, again and again in a fixed order,
+// each time with what came from upstream groups plus what the loop's own
+// links carried on the last pass, until nothing changes any more.
+const solveMachineCycle = (ctx, group, origin) => {
+    const loopNodes = new Set(group.map((node) => node.id));
+    const external = {};
+    group.forEach((node) => {
+        external[node.id] = ctx.provided[node.id] || [];
+    });
+
+    // Outgoing links of every loop node, inside and outside the loop.
+    const linkPairsOf = {};
+    group.forEach((node) => {
+        linkPairsOf[node.id] = (ctx.nodeOut[node.id] || []).map((target) => {
+            const link = singleLink(ctx, node.id, target.id);
+            return { target: target.id, speed: link.instance.speed, link };
+        });
+    });
+
+    // Starting with the nodes fed from outside, so a pass carries the
+    // incoming items as far as it can.
+    const order = [];
+    const queue = group.filter((node) => external[node.id].length);
+    const seen = new Set(queue.map((node) => node.id));
+    group.forEach((node) => {
+        if (!queue.length && !seen.has(node.id)) {
+            queue.push(node);
+            seen.add(node.id);
+        }
+        while (queue.length) {
+            const current = queue.shift();
+            order.push(current);
+            (ctx.nodeOut[current.id] || []).forEach((next) => {
+                if (!loopNodes.has(next.id) || seen.has(next.id)) return;
+                seen.add(next.id);
+                queue.push(group.find((n) => n.id === next.id));
+            });
+        }
+    });
+
+    // link -> entries it carried on the last pass (links inside the loop)
+    let carried = new Map();
+    let leaving = [];
+    const state = () =>
+        order.map((node) => node.itemsPerMinute || {});
+    const settled = (before, after) =>
+        before.every((rates, index) => {
+            const next = after[index];
+            const items = new Set([...Object.keys(rates), ...Object.keys(next)]);
+            return Array.from(items).every((item) => {
+                const a = rates[item] || 0;
+                const b = next[item] || 0;
+                return Math.abs(a - b) <= MACHINE_LOOP_TOLERANCE * Math.max(1, Math.abs(a), Math.abs(b));
+            });
+        });
+
+    for (let i = 0; i < MAX_LOOP_ITERATIONS; i++) {
+        const before = state();
+        leaving = [];
+        order.forEach((node) => {
+            const fromLoop = [];
+            (ctx.nodeIn[node.id] || []).forEach((source) => {
+                if (!loopNodes.has(source.id)) return;
+                const link = singleLink(ctx, source.id, node.id);
+                fromLoop.push(...(carried.get(link) || []));
+            });
+            ctx.provided[node.id] = [...external[node.id], ...fromLoop];
+            delete node.itemThroughPut;
+            const entries = calcNode(ctx, node, origin);
+
+            const pairs = linkPairsOf[node.id];
+            pairs.forEach((pair) => {
+                delete pair.link.itemThroughPut;
+                if (loopNodes.has(pair.target)) carried.set(pair.link, []);
+            });
+            splitOverLinks(entries, pairs, (pair, entry) => {
+                if (loopNodes.has(pair.target)) {
+                    carried.get(pair.link).push(entry);
+                } else {
+                    leaving.push([pair.target, entry]);
+                }
+            });
+        });
+        if (i > 0 && settled(before, state())) break;
+    }
+
+    // What each loop node received on the final pass stays readable, as for
+    // any other node; what leaves the loop goes to the next groups.
+    leaving.forEach(([target, entry]) => {
+        ctx.provided[target] = ctx.provided[target] || [];
+        ctx.provided[target].push(entry);
+    });
+};
+
 // --- entry point ----------------------------------------------------------
 
 // Clears and recomputes the rate fields of all nodes and links.
@@ -572,6 +679,7 @@ export const solveRates = (graph, { optimize = false } = {}) => {
     });
 
     const ctx = {
+        nodeIn: graph.nodeIn,
         nodeOut: graph.nodeOut,
         linkByPair: buildLinkByPair(graph.links),
         condensation,
@@ -585,8 +693,10 @@ export const solveRates = (graph, { optimize = false } = {}) => {
         if (group.length === 1) {
             const entries = calcNode(ctx, group[0], origin);
             distributeToLinks(ctx, group[0], origin, entries);
-        } else {
+        } else if (group.every((node) => isSplitter(node) || isMerger(node))) {
             solveCycle(ctx, group, origin);
+        } else {
+            solveMachineCycle(ctx, group, origin);
         }
     });
 

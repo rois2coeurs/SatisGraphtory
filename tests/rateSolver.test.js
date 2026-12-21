@@ -220,6 +220,36 @@ describe('rate calculation (characterization)', () => {
         }
     }
 
+    it('solves a loop through a machine (byproduct fed back to its own input)', () => {
+        // 30 acid/min from outside + the blender's 10/min byproduct = the 40
+        // it needs: it runs at 100 % and makes 25 cells/min.
+        const merger = (id) => ({ id, kind: 'logistic', nodeId: machineNode('Merger'), overclock: 100 });
+        const compact = {
+            nodes: [
+                source(1, 'Sulfuric Acid', 30), source(2, 'Uranium', 50), source(3, 'Concrete', 15),
+                merger(4), machine(5, 'Encased Uranium Cell'), sink(6),
+            ],
+            links: [
+                pipe(1, 4), pipe(4, 5), link(2, 5, 'Item Belt Mk 2'), link(3, 5),
+                link(5, 6, 'Item Belt Mk 2', 'Encased Uranium Cell'), pipe(5, 4, 'Sulfuric Acid'),
+            ],
+        };
+        const { nodes, links } = deserializeGraphFromShare(migrateCompactFromIds(compact, tables), tables);
+        const t = makeEngine(nodes, links);
+        recalculateStorageContainers(t);
+        analyzeGraph(t, false);
+        const byId = Object.fromEntries(t.graphData.nodes.map((n) => [n.id, n]));
+        const cell = item('Encased Uranium Cell');
+        const acid = item('Sulfuric Acid');
+        expect(byId[5].efficiency).toBeCloseTo(1, 6);
+        expect(byId[5].itemsPerMinute[cell]).toBeCloseTo(25, 6);
+        expect(byId[5].itemsPerMinute[acid]).toBeCloseTo(10, 6);
+        expect(byId[4].itemsPerMinute[acid]).toBeCloseTo(40, 6);
+        const toSink = t.graphData.links.find((l) => l.source.id === 5 && l.target.id === 6);
+        expect(Object.keys(toSink.itemThroughPut)).toEqual([String(cell)]);
+        expect(toSink.itemThroughPut[cell].actual).toBeCloseTo(25, 6);
+    });
+
     it('is stable when analyzed twice', () => {
         const t = loadCompact('splitterMerger');
         const first = run(t, false);
