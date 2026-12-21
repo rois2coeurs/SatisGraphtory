@@ -308,6 +308,41 @@
     transform: scale(3);
 }
 
+/* --- output ports (ports.js, render/nodeView.js) ---
+   A machine with byproducts has one handle per output item, stacked on
+   the right edge; a port whose item already goes elsewhere is dimmed.
+   Smaller at the far zoom level than a single handle so they don't
+   overlap. */
+.graph-canvas .output-port .connect-handle-dot {
+    fill: var(--sg-card);
+    stroke: var(--sg-accent);
+    stroke-width: 2.5px;
+}
+.graph-canvas .output-port:hover .connect-handle-dot {
+    stroke: var(--sg-text);
+}
+.graph-canvas .output-port-icon {
+    pointer-events: none;
+}
+.graph-canvas .output-port.port-used {
+    opacity: 0.45;
+}
+.graph-canvas .output-port.port-used .connect-handle-dot {
+    stroke-dasharray: 3 2;
+}
+.graph-canvas .zoom-mid .output-port .connect-handle-body {
+    transform: scale(1.3);
+}
+.graph-canvas .zoom-mid .output-port:hover .connect-handle-body {
+    transform: scale(1.5);
+}
+.graph-canvas .zoom-far .output-port .connect-handle-body {
+    transform: scale(1.4);
+}
+.graph-canvas .zoom-far .output-port:hover .connect-handle-body {
+    transform: scale(1.6);
+}
+
 /* --- connect mode (connectMode.js) ---
    The picked source is ringed in the accent colour; the nodes it can be
    linked to get a dashed accent ring. */

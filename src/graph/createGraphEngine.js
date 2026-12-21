@@ -130,6 +130,9 @@ export function createGraphEngine({ tables, initialGraph }) {
             linkDrag: false,
             // Id of the node the link drag started from.
             sourceId: null,
+            // Item of the output port the link drag started from
+            // (ports.js), or null: canLink then guesses the item.
+            linkItem: null,
             // Node the link drag started from / node under the mouse.
             mouseDragSource: null,
             mouseOverNode: null,

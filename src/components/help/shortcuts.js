@@ -9,6 +9,7 @@ export const SHORTCUT_GROUPS = [
         title: 'Edit',
         items: [
             { label: 'Connect two machines with a belt', combos: [['Drag a machine\'s green arrow → machine'], ['Shift', 'Drag node → node']] },
+            { label: 'Belt for one output of a machine with a byproduct', combos: [['Drag that output\'s handle → machine']] },
             { label: 'Connect mode: pick a source, then a target', combos: [['C']] },
             { label: 'Overclock +1% / −1%', combos: [['Alt', 'Wheel on a machine']] },
             { label: 'Overclock +10% / −10%', combos: [['Alt', 'Shift', 'Wheel on a machine']] },

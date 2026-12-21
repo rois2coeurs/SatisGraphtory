@@ -177,3 +177,68 @@ describe('linkCandidates', () => {
             .toEqual([plates]);
     });
 });
+
+// Output ports (ports.js): a link drawn from the port of one output item
+// of a machine with byproducts carries that item.
+describe('canLink from an output port', () => {
+    it('carries the port item rather than the guessed one', () => {
+        const e = makeEngine();
+        const refinery = e.recipe('Plastic');
+        const splitter = e.logistic('Splitter');
+        expect(canLink(e, refinery, splitter).carriesItem).toBe(itemId('Plastic'));
+        const check = canLink(e, refinery, splitter, { item: itemId('Heavy Oil Residue') });
+        expect(check).toMatchObject({
+            ok: true,
+            item: itemId('Heavy Oil Residue'),
+            carriesItem: itemId('Heavy Oil Residue'),
+            transportType: 'pipe',
+        });
+        addPath(e, refinery, splitter, { item: itemId('Heavy Oil Residue') });
+        expect(e.graphData.links[0].carriesItem).toBe(itemId('Heavy Oil Residue'));
+        expect(splitter.transportType).toBe('pipe');
+    });
+
+    it('refuses a port whose item already goes elsewhere', () => {
+        const e = makeEngine();
+        const refinery = e.recipe('Plastic');
+        addPath(e, refinery, e.logistic('Splitter'), { item: itemId('Plastic') });
+        expect(canLink(e, refinery, e.logistic('Splitter'), { item: itemId('Plastic') }).reason)
+            .toBe('Plastic of Refinery already goes elsewhere');
+        expect(canLink(e, refinery, e.logistic('Splitter'), { item: itemId('Heavy Oil Residue') }).ok)
+            .toBe(true);
+    });
+
+    it('counts an old link that names no item as the main product', () => {
+        const e = makeEngine();
+        const refinery = e.recipe('Plastic');
+        addPath(e, refinery, e.logistic('Splitter'));
+        e.graphData.links[0].carriesItem = null;
+        expect(canLink(e, refinery, e.logistic('Splitter'), { item: itemId('Plastic') }).ok)
+            .toBe(false);
+    });
+
+    it('refuses a target that does not use the port item', () => {
+        const e = makeEngine();
+        const refinery = e.recipe('Plastic');
+        expect(canLink(e, refinery, e.recipe('Petroleum Coke'), { item: itemId('Plastic') }).reason)
+            .toBe("Refinery doesn't use Plastic");
+        expect(canLink(e, refinery, e.recipe('Petroleum Coke'), { item: itemId('Heavy Oil Residue') }).ok)
+            .toBe(true);
+    });
+
+    it('refuses to send a fluid port into a belt merger', () => {
+        const e = makeEngine();
+        const refinery = e.recipe('Plastic');
+        const merger = e.logistic('Merger');
+        addPath(e, e.miner('Iron Ore'), merger);
+        expect(canLink(e, refinery, merger, { item: itemId('Heavy Oil Residue') }).reason)
+            .toBe("Can't connect a pipe to a belt");
+        expect(canLink(e, refinery, merger, { item: itemId('Plastic') }).ok).toBe(true);
+    });
+
+    it('ignores the option for a node without ports', () => {
+        const e = makeEngine();
+        const check = canLink(e, e.miner('Iron Ore'), e.recipe('Iron Ingot'), { item: itemId('Iron Ore') });
+        expect(check).toMatchObject({ ok: true, carriesItem: null });
+    });
+});

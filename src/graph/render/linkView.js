@@ -19,6 +19,7 @@ import { pathMouseClick } from "../edgeActions";
 import { formatThroughput } from "./throughput";
 import { isApproximate, linkItemStatus, statusGlyph } from "./status";
 import { nodeBox } from "./nodeView";
+import { linkPortItem, outputPorts, portPosition } from "../ports";
 import { appendText, estimateWidth, tierLabel } from "./text";
 
 // Geometry, in graph units.
@@ -34,6 +35,8 @@ const LABEL = {
 };
 // gap between a card and the end of a line
 const END_GAP = 3;
+// Gap between an output port's spot on the card edge and its belts.
+const PORT_GAP = END_GAP;
 // gap between a line and its label
 const LABEL_GAP = 3;
 
@@ -208,8 +211,13 @@ const exitDistance = (box, ux, uy) => {
 // Ends of the visible line of link `d` (card edge to card edge) and its
 // middle. Falls back to the node centres when the cards overlap.
 export const linkGeometry = (d, nearby = [d.source, d.target]) => {
-    const { x: sx, y: sy } = d.source;
     const { x: tx, y: ty } = d.target;
+    // a link from an output port (ports.js) starts at that port
+    const port = outputPorts(d.source).length
+        ? portPosition(d.source, linkPortItem(d))
+        : null;
+    if (port) return portLinkGeometry(d, port, nearby);
+    const { x: sx, y: sy } = d.source;
     const dx = tx - sx;
     const dy = ty - sy;
     const length = Math.hypot(dx, dy);
@@ -226,6 +234,37 @@ export const linkGeometry = (d, nearby = [d.source, d.target]) => {
             y2 = ty - uy * end;
         }
     }
+    return withLabel(d, { x1, y1, x2, y2 }, nearby);
+};
+
+// Ends of link `d` drawn from the output port at `port` (relative to the
+// source's centre): from the port's spot on the card edge to the
+// target's card edge.
+const portLinkGeometry = (d, port, nearby) => {
+    const { x: tx, y: ty } = d.target;
+    const x1 = d.source.x + port.x + PORT_GAP;
+    const y1 = d.source.y + port.y;
+    const dx = tx - x1;
+    const dy = ty - y1;
+    const length = Math.hypot(dx, dy);
+    let x2 = tx, y2 = ty;
+    if (length > 0) {
+        const ux = dx / length;
+        const uy = dy / length;
+        const end = exitDistance(nodeBox(d.target), -ux, -uy) + END_GAP;
+        if (end < length) {
+            x2 = tx - ux * end;
+            y2 = ty - uy * end;
+        }
+    }
+    return withLabel(d, { x1, y1, x2, y2 }, nearby);
+};
+
+// The line's ends and its middle, where the label of link `d` goes.
+const withLabel = (d, { x1, y1, x2, y2 }, nearby) => {
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const length = Math.hypot(dx, dy);
     // The label sits beside the line (above it, or right of a vertical
     // line) so the line and its arrow stay visible; on the other side when
     // that one runs into a card (of the source, the target or one of
