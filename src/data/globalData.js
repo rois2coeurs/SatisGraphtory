@@ -7409,15 +7409,36 @@ const globalData = {
             "id": 3
         },
         {
-            "name": "S",
+            "name": "Mk.4",
             "rank": 3,
+            "representation": "IV",
+            "hidden": false,
+            "id": 4
+        },
+        {
+            "name": "Mk.5",
+            "rank": 4,
+            "representation": "V",
+            "hidden": false,
+            "id": 5
+        },
+        {
+            "name": "Mk.6",
+            "rank": 5,
+            "representation": "VI",
+            "hidden": false,
+            "id": 6
+        },
+        {
+            "name": "S",
+            "rank": 6,
             "representation": "S",
             "hidden": false,
             "id": 7
         },
         {
             "name": "M",
-            "rank": 4,
+            "rank": 7,
             "representation": "M",
             "hidden": false,
             "id": 8
@@ -7453,6 +7474,36 @@ const globalData = {
             "hidden": false,
             "key": "Build_ConveyorBeltMk3_C",
             "id": 2
+        },
+        {
+            "name": "Item Belt Mk 4",
+            "speed": 480,
+            "machine_version_id": 4,
+            "rank": 3,
+            "transport_type": "belt",
+            "hidden": false,
+            "key": "Build_ConveyorBeltMk4_C",
+            "id": 5
+        },
+        {
+            "name": "Item Belt Mk 5",
+            "speed": 780,
+            "machine_version_id": 5,
+            "rank": 4,
+            "transport_type": "belt",
+            "hidden": false,
+            "key": "Build_ConveyorBeltMk5_C",
+            "id": 6
+        },
+        {
+            "name": "Item Belt Mk 6",
+            "speed": 1200,
+            "machine_version_id": 6,
+            "rank": 5,
+            "transport_type": "belt",
+            "hidden": false,
+            "key": "Build_ConveyorBeltMk6_C",
+            "id": 7
         },
         {
             "name": "Pipeline Mk.1",
