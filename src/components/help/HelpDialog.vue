@@ -21,7 +21,7 @@ const basics = [
     },
     {
         icon: "mdi-ray-start-arrow",
-        text: "Drag the green arrow on a machine's right edge (shown on hover) to another machine to add a belt, or Shift-drag from the machine. Without a mouse, turn on Connect (C) in the canvas controls and tap two machines. On a touch screen, hold a finger on a machine or belt for its menu.",
+        text: "Drag the green arrow on a machine's right edge (shown on hover) to another machine to add a belt, or Shift-drag from the machine. A machine with a byproduct has one handle per output: drag the one showing the item the belt should carry. Without a mouse, turn on Connect (C) in the canvas controls and tap two machines. On a touch screen, hold a finger on a machine or belt for its menu.",
     },
     {
         icon: "mdi-tune-variant",

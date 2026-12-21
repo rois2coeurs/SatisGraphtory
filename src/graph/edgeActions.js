@@ -10,6 +10,7 @@ import { spliceUtil } from "./util";
 import { effectiveOutputSlots } from "./nodeActions";
 import { isFluidItemId, transportTypeForItem } from "./fluidItems";
 import { rowById } from "./tableIndex";
+import { claimedPortItems, outputPorts } from "./ports";
 import { applyStorageConfig, storageSinkItemId } from "./storage";
 import { isLogistic, isLogisticOrContainer, isMerger, isStorageNode } from "./nodeKinds";
 
@@ -226,10 +227,11 @@ const itemNames = (engine, ids) => {
 const refuse = (reason) => ({ ok: false, reason });
 
 // Whether a link `source` -> `target` can be added, without changing
-// anything. Returns { ok: true, item, carriesItem, transportType } (item:
+// anything. `options.item`: the output port (ports.js) the link is drawn
+// from, so the link carries that item instead of a guessed one. Returns { ok: true, item, carriesItem, transportType } (item:
 // id of the item the link would carry, or null when not known yet), or
 // { ok: false, reason } with a short message for the user.
-export const canLink = (engine, source, target) => {
+export const canLink = (engine, source, target, options = {}) => {
     if (source.id === target.id) {
         return refuse("Can't connect a node to itself");
     }
@@ -276,7 +278,21 @@ export const canLink = (engine, source, target) => {
     const itemsTable = engine.tables().item;
 
     let carriesItem = null;
-    if (sourceOut.length > 1) {
+    const portItem = options.item ?? null;
+    const hasPort =
+        portItem !== null &&
+        outputPorts(source).some((port) => port.itemId === portItem);
+    if (hasPort) {
+        if (claimedPortItems(engine, source).has(portItem)) {
+            return refuse(
+                `${itemNames(engine, [portItem])} of ${nodeLabel(source)} already goes elsewhere`,
+            );
+        }
+        if (sinkItemId !== null && sinkItemId !== portItem) {
+            return refuse(`Storage only takes ${itemNames(engine, [sinkItemId])}`);
+        }
+        carriesItem = portItem;
+    } else if (sourceOut.length > 1) {
         const claimedItems = new Set(
             engine.graphData.links
                 .filter((l) => l.source.id === source.id)
@@ -308,7 +324,10 @@ export const canLink = (engine, source, target) => {
     // splitter/merger/container that's already carrying pipes (or belts)
     // has empty allowedIn/allowedOut until the first edge actually
     // connects it, so its item lists alone can't tell us what it carries.
-    let transportType = source.transportType || target.transportType || null;
+    // A port says what the link carries, hence its transport type.
+    let transportType = hasPort
+        ? transportTypeForItem(rowById(itemsTable, portItem))
+        : source.transportType || target.transportType || null;
     if (!transportType) {
         if (carriesItem !== null) {
             transportType = transportTypeForItem(
@@ -347,14 +366,15 @@ export const canLink = (engine, source, target) => {
         (isLogisticOrContainer(target) && !targetChecker) ||
         isMerger(source) ||
         isMerger(target);
+    const sentItems = hasPort ? [portItem] : sourceOut;
     const sharedItems = (target.allowedIn || []).filter((value) =>
-        sourceOut.includes(value),
+        sentItems.includes(value),
     );
     if (!connectsWithoutItems && sharedItems.length === 0) {
-        if (sourceOut.length === 0) {
+        if (sentItems.length === 0) {
             return refuse(`${nodeLabel(source)} has nothing to send`);
         }
-        return refuse(`${nodeLabel(target)} doesn't use ${itemNames(engine, sourceOut)}`);
+        return refuse(`${nodeLabel(target)} doesn't use ${itemNames(engine, sentItems)}`);
     }
 
     const item =
@@ -392,9 +412,9 @@ export const linkCandidates = (engine, node, itemId, side) =>
         .sort((a, b) => a.distance - b.distance);
 
 // Adds the link `source` -> `target` (replacing a reverse link) when
-// canLink allows it. Returns the canLink result.
-export const addPath = (engine, source, target) => {
-    const check = canLink(engine, source, target);
+// canLink allows it (`options`: as for canLink). Returns the canLink result.
+export const addPath = (engine, source, target, options = {}) => {
+    const check = canLink(engine, source, target, options);
     if (!check.ok) return check;
     const { carriesItem, transportType } = check;
 

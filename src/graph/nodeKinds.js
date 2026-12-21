@@ -39,6 +39,10 @@ export const isLogisticOrContainer = (node) =>
 export const isPassThrough = (node) =>
     !isStorageNode(node) && isLogisticOrContainer(node);
 
+// A recipe machine (not a miner / extractor, not a logistic node).
+export const isProducer = (node) =>
+    !!node && !isLogisticOrContainer(node) && !!(node.data && node.data.recipe) && !node.data.node;
+
 export const isSplitter = (node) =>
     isLogistic(node) && !!node.instance && node.instance.name === SPLITTER_NAME;
 

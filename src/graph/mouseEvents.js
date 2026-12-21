@@ -2,6 +2,7 @@ import { addPath, canLink } from "./edgeActions";
 import * as d3 from "d3";
 import constants from "./constants";
 import { nodeBox } from "./render/nodeView";
+import { portPosition } from "./ports";
 
 export const drag_start = (engine, d, simulation, event) => {
     if (engine.interaction.linkDrag) {
@@ -115,7 +116,7 @@ const updateLinkFeedback = (engine, hovered, pointer) => {
     const source = engine.interaction.mouseDragSource;
     const check =
         source && hovered && hovered !== source
-            ? canLink(engine, source, hovered)
+            ? canLink(engine, source, hovered, { item: engine.interaction.linkItem })
             : null;
     engine.interaction.linkCheck = check;
     const state = check ? (check.ok ? "valid" : "invalid") : null;
@@ -156,14 +157,21 @@ export const drag_drag = (engine, d, event) => {
         const pointer = pointerOf(event);
         const mouse = d3.pointer(pointer, engine.svgGroup.node());
         updateLinkFeedback(engine, nodeUnderPointer(pointer), pointer);
+        // from the output port it was drawn from, else the node's centre
+        const port =
+            engine.interaction.linkItem !== null
+                ? portPosition(d, engine.interaction.linkItem)
+                : null;
+        const startX = d.x + (port ? port.x : 0);
+        const startY = d.y + (port ? port.y : 0);
         engine.dragLine
             .classed("hidden", false)
             .attr(
                 "d",
                 "M" +
-                    d.x +
+                    startX +
                     "," +
-                    d.y +
+                    startY +
                     "L" +
                     mouse[0] +
                     "," +
@@ -198,7 +206,9 @@ export const drag_end = (engine, d, event) => {
             const source = engine.interaction.mouseDragSource;
             // a drop back on the source just cancels the link
             if (target !== source) {
-                const result = addPath(engine, source, target);
+                const result = addPath(engine, source, target, {
+                    item: engine.interaction.linkItem,
+                });
                 if (!result.ok) engine.notify(result.reason, { color: "warning" });
             }
         }
@@ -233,6 +243,7 @@ export const drag_end = (engine, d, event) => {
     engine.groupDrag = null;
     Object.assign(engine.interaction, {
         linkDrag: false,
+        linkItem: null,
         longPressed: false,
         wasMoved: false,
         wasFixed: false,

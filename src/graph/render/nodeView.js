@@ -20,7 +20,7 @@
 // (linkView.js) and the link-target outline.
 import * as d3 from "d3";
 import constants from "../constants";
-import { isLogisticOrContainer } from "../nodeKinds";
+import { isLogisticOrContainer, isProducer } from "../nodeKinds";
 import { rowById } from "../tableIndex";
 import { spliceUtil } from "../util";
 import { effectiveOutputSlots, open_missing_item_menu } from "../nodeActions";
@@ -28,6 +28,7 @@ import { formatThroughput } from "./throughput";
 import { efficiencyStatus, nodeItemStatus, statusGlyph } from "./status";
 import { appendText, estimateWidth, formatRate, tierLabel } from "./text";
 import { nodeAriaLabel } from "./describe";
+import { PORT_X, claimedPortItems, outputPorts, portY } from "../ports";
 
 // Geometry, in graph units.
 export const NODE = {
@@ -67,6 +68,13 @@ const HANDLE = {
     glyph: "M-4,0H4M1,-3.5L4.5,0L1,3.5",
 };
 
+// An output port (ports.js): a larger dot holding the item's icon.
+const PORT = {
+    radius: 12,
+    hitRadius: 17,
+    iconSize: 18,
+};
+
 // Card of the far zoom level: the plate only.
 const FAR_BOX_BOTTOM = -NODE.top;
 
@@ -82,9 +90,6 @@ export const nodeBox = (d) => d._box || DEFAULT_NODE_BOX;
 
 export { tierLabel };
 
-// a recipe machine (not a miner / extractor, not a logistic node)
-const isProducer = (d) =>
-    !isLogisticOrContainer(d) && !!(d.data && d.data.recipe) && !d.data.node;
 
 // --- static structure -------------------------------------------------
 
@@ -160,14 +165,51 @@ export const buildNodes = (engine, enter) => {
     // selection (canvas.css): dragging it draws a link like Shift-drag
     // (nodeActions.js node_pointer_down). The body is scaled up at the
     // lower zoom levels so it keeps a usable size on screen.
-    const handle = enter
-        .append("g")
-        .attr("class", "connect-handle")
-        .attr("transform", "translate(" + NODE.halfWidth + ",0)");
-    const body = handle.append("g").attr("class", "connect-handle-body");
-    body.append("circle").attr("class", "connect-handle-hit").attr("r", HANDLE.hitRadius);
-    body.append("circle").attr("class", "connect-handle-dot").attr("r", HANDLE.radius);
-    body.append("path").attr("class", "connect-handle-glyph").attr("d", HANDLE.glyph);
+    // A machine with byproducts gets one handle per output item instead
+    // (ports.js), showing the item's icon.
+    enter.each(function (d) {
+        const ports = outputPorts(d);
+        const node = d3.select(this);
+        if (!ports.length) {
+            const handle = node
+                .append("g")
+                .attr("class", "connect-handle")
+                .attr("transform", "translate(" + NODE.halfWidth + ",0)");
+            const body = handle.append("g").attr("class", "connect-handle-body");
+            body.append("circle").attr("class", "connect-handle-hit").attr("r", HANDLE.hitRadius);
+            body.append("circle").attr("class", "connect-handle-dot").attr("r", HANDLE.radius);
+            body.append("path").attr("class", "connect-handle-glyph").attr("d", HANDLE.glyph);
+            return;
+        }
+        node.classed("multi-port", true);
+        ports.forEach((port, index) => {
+            const handle = node
+                .append("g")
+                .attr("class", "connect-handle output-port")
+                .attr("data-item", port.itemId)
+                .attr("transform", "translate(" + PORT_X + "," + portY(index, ports.length) + ")");
+            handle.append("title").text("Drag to connect " + port.name);
+            const body = handle.append("g").attr("class", "connect-handle-body");
+            body.append("circle").attr("class", "connect-handle-hit").attr("r", PORT.hitRadius);
+            body.append("circle").attr("class", "connect-handle-dot").attr("r", PORT.radius);
+            body
+                .append("svg:image")
+                .attr("class", "output-port-icon")
+                .attr("xlink:href", port.icon)
+                .attr("x", -PORT.iconSize / 2)
+                .attr("y", -PORT.iconSize / 2)
+                .attr("width", PORT.iconSize)
+                .attr("height", PORT.iconSize);
+        });
+    });
+};
+
+// Marks the output ports whose item a link already carries.
+const renderPorts = (g, usedPorts) => {
+    if (!usedPorts) return;
+    g.selectAll(".output-port").classed("port-used", function () {
+        return usedPorts.includes(Number(this.getAttribute("data-item")));
+    });
 };
 
 // --- efficiency arc -----------------------------------------------------
@@ -457,6 +499,10 @@ export const nodeViewModel = (engine, d) => ({
     fluid: d.transportType === "pipe",
     // nothing can leave it (a sink storage): no connect handle
     noOutputs: !!d.instance && effectiveOutputSlots(d) === 0,
+    // items of its output ports already on a link (ports.js)
+    usedPorts: outputPorts(d).length
+        ? [...claimedPortItems(engine, d)].sort((a, b) => a - b)
+        : null,
     aria: nodeAriaLabel(d, (id) => {
         const row = rowById(engine.tables().item, Number(id));
         return row ? row.name : "item";
@@ -486,6 +532,7 @@ export const renderNodeLabel = (engine, g, d) => {
     // hidden (mid / far zoom)
     g.classed("node-rows-under", vm.rows.some((row) => row.status === "under"));
     g.classed("no-outputs", vm.noOutputs);
+    renderPorts(g, vm.usedPorts);
     g.attr("aria-label", vm.aria);
 
     const label = g.select(".node-label");

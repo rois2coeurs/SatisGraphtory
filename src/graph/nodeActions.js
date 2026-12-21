@@ -196,16 +196,21 @@ export const node_mouse_out = (engine, element) => {
 };
 
 // A press on a node's connect handle (nodeView.js), or on any node in
-// connect mode, starts a link drag, like Shift. Pointer events come before
+// connect mode, starts a link drag, like Shift. A press on an output port
+// sets engine.interaction.linkItem, the item the link will carry. Pointer events come before
 // the mouse / touch events d3.drag listens to, so this works for the mouse,
 // pens and touch alike.
 export const node_pointer_down = (engine, d, event) => {
     if (event.button !== 0 || !event.isPrimary) return;
     const target = event.target;
-    const onHandle = !!(target && target.closest && target.closest(".connect-handle"));
-    if (!onHandle && !engine.state.connectMode) return;
+    const handle = target && target.closest ? target.closest(".connect-handle") : null;
+    engine.interaction.linkItem = null;
+    if (!handle && !engine.state.connectMode) return;
     engine.interaction.linkDrag = true;
     engine.interaction.sourceId = d.id;
+    // an output port (ports.js): the link carries its item
+    const item = handle ? handle.getAttribute("data-item") : null;
+    if (item !== null && item !== "") engine.interaction.linkItem = Number(item);
 };
 
 export const node_mouse_down = (engine, d, element, event) => {
